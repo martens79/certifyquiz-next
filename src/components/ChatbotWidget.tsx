@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { getAccessToken } from "@/lib/apiClient";
+import { sanitizeAnalyticsUrl } from "@/lib/analytics-privacy";
 import { useQuizTutor } from "@/components/quiz/QuizTutorContext";
 
 interface Message {
@@ -246,7 +247,7 @@ export default function ChatbotWidget() {
           messages: updatedMessages,
           lang,
           pagePath: typeof window !== "undefined" ? window.location.pathname : "",
-          pageUrl: typeof window !== "undefined" ? window.location.href : "",
+          pageUrl: typeof window !== "undefined" ? sanitizeAnalyticsUrl(window.location.href) : "",
           ...(quizTutorData ? { quizContext: quizTutorData } : {}),
         }),
       });
