@@ -218,10 +218,3 @@ test("cambio lingua da una pagina con prefisso: il token resta disponibile", asy
   expect(page.url()).not.toContain(TOKEN);
   expect(new Set(env.validated)).toEqual(new Set([TOKEN]));
 });
-
-test("le altre pagine continuano a chiedere l'accesso quando la sessione è scaduta", async ({ page }) => {
-  const env = await setup(page, { staleSession: true });
-  await page.goto("/it/quiz-home");
-  await expect.poll(() => path(page), { timeout: 30000 }).toBe("/it/login");
-  expect(env.errors).toEqual([]);
-});

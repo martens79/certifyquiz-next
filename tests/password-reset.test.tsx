@@ -234,3 +234,52 @@ test("storage non disponibile: la pagina funziona e l'URL resta invariato", asyn
   assert.equal(page.state.href, `${ORIGIN}${PATHS.it}?token=${TOKEN}`);
   assert.equal(page.inputs().length, 2);
 });
+
+// Sessione scaduta: le due protezioni, provate senza dipendere dall'ordine delle richieste di una pagina vera.
+const GUARDED: [string, boolean][] = [["/it/quiz-home", false], ["/profile", false], ["/it/reset-password", true], ["/reset-password", true], ["/fr/forgot-password", true], ["/forgot-password", true]];
+const noSessionBoundary = { authGeneration: () => "g", assertAuthGeneration() {}, isExplicitlyLoggedOut: () => false, acceptExplicitLogin() {}, onAuthBoundaryChange: () => () => {} };
+
+test("AuthProvider: con sessione scaduta porta al login, tranne dalle pagine di recupero", async () => {
+  for (const [path, stays] of GUARDED) {
+    const redirects: string[] = [];
+    const window = { location: { pathname: path, search: "" } };
+    const { AuthProvider } = clientModule(
+      "../../src/components/auth/AuthProvider.tsx",
+      {
+        "next/navigation": { usePathname: () => path, useRouter: () => ({ replace: (to: string) => redirects.push(to) }) },
+        "@/lib/apiClient": { authMe: async () => { throw Object.assign(new Error("unauthorized"), { status: 401 }); } },
+        "@/lib/flags": { isPremiumLocked: () => false },
+        "@/lib/password-recovery": clientModule("../../src/lib/password-recovery.ts", {}, { window }),
+        "@/lib/auth-session": noSessionBoundary,
+        "@/lib/auth": { getToken: () => "expired", getUser: () => null, setUser() {}, clearToken() {}, onTokenChange: () => () => {}, onUserChange: () => () => {} },
+      },
+      { window, queueMicrotask },
+    );
+    await act(async () => { create(<AuthProvider><span /></AuthProvider>); });
+    assert.equal(redirects.length, stays ? 0 : 1, path);
+    if (!stays) assert.ok(redirects[0].includes("/login?"), redirects[0]);
+  }
+});
+
+test("apiFetch: con sessione scaduta porta al login, tranne dalle pagine di recupero", async () => {
+  for (const [path, stays] of GUARDED) {
+    let navigated: string | null = null;
+    const location = { pathname: path, get href() { return path; }, set href(to: string) { navigated = to; } };
+    const store = new Map([["cq:access", "expired"]]);
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } };
+    const window = { location, dispatchEvent: () => true, sessionStorage: storage };
+    const { apiFetch } = clientModule(
+      "../../src/lib/auth.ts",
+      {
+        "./quiz-storage": { clearAllProgressForUser() {} },
+        "./save-exam-outbox": { clearAwaitingIdentity() {} },
+        "./password-recovery": clientModule("../../src/lib/password-recovery.ts", {}, { window }),
+        "./auth-session": noSessionBoundary,
+      },
+      { window, location, localStorage: storage, sessionStorage: storage, CustomEvent: class { constructor(public type: string) {} }, FormData, fetch: async () => new Response("{}", { status: 401 }) },
+    );
+    await apiFetch("/push/inbox");
+    assert.equal(navigated === null, stays, path + " -> " + navigated);
+    assert.equal(store.has("cq:access"), false, "la sessione scaduta viene comunque rimossa");
+  }
+});
