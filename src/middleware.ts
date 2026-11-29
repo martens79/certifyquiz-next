@@ -92,6 +92,14 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // Reset password: il link contiene un token monouso. L'intestazione impedisce che l'indirizzo viaggi come
+  // referrer anche verso i file statici, richiesti prima che il browser legga il meta tag della pagina.
+  if (/^\/(?:(?:it|fr|es)\/)?reset-password$/.test(pathname)) {
+    const res = withLangCookie(NextResponse.next(), detectLocaleFromPath(pathname));
+    res.headers.set("Referrer-Policy", "no-referrer");
+    return res;
+  }
+
   // ---------------------------------------------------------------------
   // QUICK TRAPS
   // Spam / crawler weird paths / broken generated URLs

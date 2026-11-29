@@ -102,10 +102,21 @@ test("middleware: /en/reset-password reindirizza a /reset-password conservando i
   assert.equal(location.searchParams.get("token"), TOKEN);
 });
 
-test("middleware: le quattro pagine di reset non vengono reindirizzate", () => {
-  for (const path of Object.values(PATHS)) {
+test("middleware: le quattro pagine di reset non vengono reindirizzate e non inviano il referrer", () => {
+  for (const [lang, path] of Object.entries(PATHS)) {
     const res = middleware(new NextRequest(new URL(`${path}?token=${TOKEN}`, ORIGIN)));
     assert.equal(res.headers.get("location"), null, path);
+    assert.equal(res.headers.get("x-middleware-next"), "1", path);
+    assert.equal(res.headers.get("referrer-policy"), "no-referrer", path);
+    assert.equal(res.cookies.get("cq_lang")?.value, lang, path);
+  }
+});
+
+test("middleware: le altre pagine di autenticazione restano come prima", () => {
+  for (const path of ["/login", "/it/login", "/register", "/forgot-password", "/fr/forgot-password"]) {
+    const res = middleware(new NextRequest(new URL(path, ORIGIN)));
+    assert.equal(res.headers.get("location"), null, path);
+    assert.equal(res.headers.get("referrer-policy"), null, path);
   }
 });
 

@@ -17,6 +17,9 @@ type Seen = { url: string; headers: string; body: string };
 
 async function setup(page: Page, { code, consent = false, staleSession = false }: { code?: string; consent?: boolean; staleSession?: boolean } = {}) {
   const origin = new URL(test.info().project.use.baseURL!).origin;
+  // In locale i redirect del middleware usano "localhost": e' la stessa applicazione.
+  const own = new Set([origin, origin.replace("127.0.0.1", "localhost")]);
+  const isOwn = (url: string) => own.has(new URL(url).origin);
   const seen: Seen[] = [];
   const validated: string[] = [];
   const submitted: unknown[] = [];
@@ -28,7 +31,7 @@ async function setup(page: Page, { code, consent = false, staleSession = false }
   });
 
   // Tutto cio' che non e' l'applicazione sotto test viene simulato o bloccato.
-  await page.route((url) => url.origin !== origin, async (route) => {
+  await page.route((url) => !own.has(url.origin), async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname === "www.googletagmanager.com") {
       // Analytics finto che, come uno reale, registra l'indirizzo a ogni cambio di cronologia.
@@ -71,12 +74,14 @@ async function setup(page: Page, { code, consent = false, staleSession = false }
     }
   }, { consent, staleSession });
 
-  const external = () => seen.filter((r) => new URL(r.url).origin !== origin);
+  const external = () => seen.filter((r) => !isOwn(r.url));
   const carries = (r: Seen) => `${r.url} ${r.headers} ${r.body}`.includes(TOKEN);
-  return { origin, seen, validated, submitted, chat, errors, external, carries };
+  return { isOwn, seen, validated, submitted, chat, errors, external, carries };
 }
 
 const path = (page: Page) => new URL(page.url()).pathname;
+// Solo il modulo di reset: il footer ha un proprio modulo (newsletter).
+const fieldsOf = (page: Page) => page.locator("main form input");
 const tokenGone = (page: Page) => expect.poll(() => page.url().includes(TOKEN)).toBe(false);
 
 for (const t of LANGS) {
@@ -93,7 +98,7 @@ for (const t of LANGS) {
       await expect(page.locator('meta[name="referrer"]')).toHaveAttribute("content", "no-referrer");
 
       await page.reload();
-      const fields = page.locator("form input");
+      const fields = fieldsOf(page);
       await expect(fields).toHaveCount(2);
       expect(env.validated.length).toBeGreaterThan(1);
       expect(new Set(env.validated)).toEqual(new Set([TOKEN]));
@@ -121,7 +126,7 @@ for (const t of LANGS) {
         await setup(page, { code });
         await page.goto(`${t.link}?token=${TOKEN}`);
         await expect(page.getByText(t[code])).toBeVisible();
-        await expect(page.locator("form input")).toHaveCount(0);
+        await expect(fieldsOf(page)).toHaveCount(0);
         await tokenGone(page);
       });
     }
@@ -129,18 +134,18 @@ for (const t of LANGS) {
     test("una sessione scaduta non porta al login", async ({ page }) => {
       const env = await setup(page, { staleSession: true });
       await page.goto(`${t.link}?token=${TOKEN}`);
-      await expect(page.locator("form input")).toHaveCount(2);
+      await expect(fieldsOf(page)).toHaveCount(2);
       // La sessione viene verificata e rifiutata: si attende che l'app abbia reagito.
       await expect.poll(() => env.seen.some((r) => r.url.includes("/api/backend/auth/refresh"))).toBe(true);
       await page.waitForTimeout(2500);
       expect(path(page)).toBe(t.final);
-      await expect(page.locator("form input")).toHaveCount(2);
+      await expect(fieldsOf(page)).toHaveCount(2);
     });
 
     test("il token non raggiunge analytics, assistente o altri servizi", async ({ page }) => {
       const env = await setup(page, { consent: true });
       await page.goto(`${t.link}?token=${TOKEN}`);
-      await expect(page.locator("form input")).toHaveCount(2);
+      await expect(fieldsOf(page)).toHaveCount(2);
       await tokenGone(page);
       await page.waitForTimeout(1500);
       expect(env.external().filter((r) => /googletagmanager|google-analytics|facebook/.test(r.url))).toEqual([]);
@@ -153,7 +158,7 @@ for (const t of LANGS) {
       await page.getByRole("button", { name: /CertifyQuiz|assist/i }).last().click().catch(() => undefined);
 
       // Navigazione interna verso una pagina con analytics e ritorno con "indietro".
-      await page.locator(`header a[href="${t.lang === "en" ? "/" : `/${t.lang}`}"]`).first().click();
+      await page.locator(`header a[href="${t.lang === "en" ? "/" : `/${t.lang}`}"]:visible`).first().click();
       await expect.poll(() => env.external().some((r) => r.url.startsWith(ANALYTICS))).toBe(true);
       await page.goBack();
       await expect.poll(() => path(page)).toBe(t.final);
@@ -162,7 +167,7 @@ for (const t of LANGS) {
 
       expect(env.external().filter(env.carries).map((r) => r.url)).toEqual([]);
       // Verso l'applicazione stessa il token compare solo dove serve.
-      const own = env.seen.filter((r) => new URL(r.url).origin === env.origin && env.carries(r)).map((r) => new URL(r.url).pathname);
+      const own = env.seen.filter((r) => env.isOwn(r.url) && env.carries(r)).map((r) => new URL(r.url).pathname);
       const allowed = new Set([t.link, t.final, "/api/backend/auth/reset-password/validate", "/api/backend/auth/reset-password"]);
       expect(own.filter((p) => !allowed.has(p))).toEqual([]);
     });
@@ -179,20 +184,37 @@ test("/reset-password risponde senza prefisso e /en/reset-password conserva la q
   expect(location.searchParams.get("token")).toBe(TOKEN);
 });
 
-test("cambiando lingua il token resta disponibile", async ({ page }, info) => {
-  const env = await setup(page);
-  await page.goto(`/it/reset-password?token=${TOKEN}`);
-  await expect(page.locator("form input")).toHaveCount(2);
-  await tokenGone(page);
-  const selector = page.locator('select[aria-label="Language"]:visible').first();
-  test.skip(!(await selector.count()), `selettore lingua non visibile in ${info.project.name}`);
-  for (const next of [LANGS[2], LANGS[1], LANGS[3], LANGS[0]]) {
-    await page.locator('select[aria-label="Language"]:visible').first().selectOption(next.lang);
+const languageSelector = (page: Page) => page.locator('select[aria-label="Language"]:visible').first();
+
+for (const next of [LANGS[0], LANGS[2], LANGS[3]]) {
+  test(`dal link inglese, cambiando lingua in ${next.lang} il token resta disponibile`, async ({ page }) => {
+    const env = await setup(page);
+    await page.goto(`/en/reset-password?token=${TOKEN}`);
+    await expect(fieldsOf(page)).toHaveCount(2);
+    await tokenGone(page);
+    await languageSelector(page).selectOption(next.lang);
     await expect.poll(() => path(page)).toBe(next.final);
     await expect(page.getByRole("heading", { name: next.title })).toBeVisible();
-    await expect(page.locator("form input")).toHaveCount(2);
+    await expect(fieldsOf(page)).toHaveCount(2);
     expect(page.url()).not.toContain(TOKEN);
-  }
+    expect(new Set(env.validated)).toEqual(new Set([TOKEN]));
+  });
+}
+
+// Da una pagina con prefisso il selettore dell'header oggi passa da un redirect del middleware
+// (comportamento precedente, non modificato qui): il modulo deve comunque restare utilizzabile.
+test("cambio lingua da una pagina con prefisso: il token resta disponibile", async ({ page, baseURL }) => {
+  const env = await setup(page);
+  // Stesso nome host usato dai redirect locali, come avviene sul sito pubblico.
+  await page.goto(`${baseURL!.replace("127.0.0.1", "localhost")}/it/reset-password?token=${TOKEN}`);
+  await expect(fieldsOf(page)).toHaveCount(2);
+  await tokenGone(page);
+  const before = env.validated.length;
+  await languageSelector(page).selectOption("fr");
+  await expect.poll(() => env.validated.length).toBeGreaterThan(before);
+  await expect(fieldsOf(page)).toHaveCount(2);
+  expect(path(page)).toMatch(/\/reset-password$/);
+  expect(page.url()).not.toContain(TOKEN);
   expect(new Set(env.validated)).toEqual(new Set([TOKEN]));
 });
 
