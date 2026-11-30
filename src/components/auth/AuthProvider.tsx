@@ -11,6 +11,7 @@ import React, {
 import { usePathname, useRouter } from "next/navigation";
 import { authMe } from "@/lib/apiClient";
 import { isPremiumLocked } from "@/lib/flags";
+import { isPasswordRecoveryPath } from '@/lib/password-recovery';
 import { authGeneration, assertAuthGeneration, isExplicitlyLoggedOut, onAuthBoundaryChange } from '@/lib/auth-session';
 import {
   getToken,
@@ -201,6 +202,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (loading) return;
     if (!lostSession) return;
     if (pathname?.includes("/login")) return;
+    // Recupero password: chi ha una sessione scaduta deve poter restare sulla pagina.
+    if (isPasswordRecoveryPath(pathname)) return;
 
     const returnTo =
       typeof window !== "undefined"

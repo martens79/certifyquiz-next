@@ -2,6 +2,7 @@
 
 import { clearAllProgressForUser } from "./quiz-storage";
 import { clearAwaitingIdentity } from "./save-exam-outbox";
+import { isPasswordRecoveryPath } from './password-recovery';
 import { authGeneration, assertAuthGeneration, isExplicitlyLoggedOut, acceptExplicitLogin } from './auth-session';
 
 /** Chiave token principale (stessa usata da apiClient) */
@@ -238,7 +239,7 @@ export async function apiFetch(
         setUser(null);
         // Un visitatore guest puo' legittimamente ricevere 401 dagli endpoint
         // opzionali: il redirect serve solo quando una sessione esisteva.
-        if (redirectOnUnauthorized && hadToken && isBrowser()) {
+        if (redirectOnUnauthorized && hadToken && isBrowser() && !isPasswordRecoveryPath(location.pathname)) {
           const m = location.pathname.match(/^\/(it|en|fr|es)(?:\/|$)/i);
           const lang = (m?.[1]?.toLowerCase() || "it") as "it" | "en" | "fr" | "es";
           location.href = `/${lang}/login?redirect=${encodeURIComponent(location.pathname)}`;
