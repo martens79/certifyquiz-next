@@ -149,12 +149,13 @@ export default async function TermsPage(
 ) {
   const { lang: raw } = await props.params;
   const lang: Lang = ALL.includes(raw) ? raw : "it";
-  const digital = digitalContentTerms(lang, {
+  const seller = {
     address: process.env.SELLER_POSTAL_ADDRESS?.trim(),
     vatId: process.env.SELLER_VAT_ID?.trim(),
-  });
+  };
+  const digital = digitalContentTerms(lang, seller);
 
-  const withdrawal = withdrawalTerms(lang);
+  const withdrawal = withdrawalTerms(lang, seller);
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-10 text-slate-800">
@@ -179,6 +180,8 @@ export default async function TermsPage(
               {WITHDRAW_LABEL[lang]}
             </a>
           </p>
+          <h3 className="font-semibold">{withdrawal.formTitle}</h3>
+          <p className="whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 p-4">{withdrawal.form}</p>
         </div>
       </section>
 

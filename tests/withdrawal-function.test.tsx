@@ -5,6 +5,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import Footer from "../src/components/Footer";
+import PurchaseWithdrawalNotice from "../src/components/legal/PurchaseWithdrawalNotice";
+import { PURCHASE_NOTICE, withdrawalTermsAnchor } from "../src/lib/legal/purchase-withdrawal-notice";
 import { DeclarationStep, ReceiptStep, ReviewStep, type FormValues } from "../src/components/withdrawal/WithdrawalForm";
 import { WithdrawalDetail, WithdrawalList } from "../src/app/admin/withdrawals/AdminWithdrawalsClient";
 import { dueState, noteRequired, type AdminDetail } from "../src/lib/admin-withdrawals";
@@ -158,4 +160,48 @@ test("admin panel: deadlines, unverified identity, mandatory notes and no automa
   for (const part of ["già stato esercitato", "Niente rimborsi o disdette automatiche", "Testo dichiarazione", "Azione B", "Da verificare", "Nessun account trovato"]) {
     assert.ok(view.includes(part), part);
   }
+});
+
+test("every Premium, Dolphin and Octopus buy button shows the pre-contract withdrawal notice", () => {
+  const pricing = readFileSync("src/app/(marketing)/pricing/PremiumComingSoonView.tsx", "utf8");
+  const buttons = pricing.match(/onClick=\{(onCta|startCheckout)\}/g)?.length ?? 0;
+  const notices = pricing.match(/<PurchaseWithdrawalNotice /g)?.length ?? 0;
+  assert.equal(buttons, 4, "un nuovo pulsante di acquisto richiede la sua informativa");
+  assert.equal(notices, buttons);
+  assert.match(pricing, /<PurchaseWithdrawalNotice lang=\{lang\} kind="subscription" compact/);
+  assert.match(readFileSync("src/components/billing/BlackFridayOffer.tsx", "utf8"), /<PurchaseWithdrawalNotice lang=\{lang\} kind="subscription"/);
+  const packages = readFileSync("src/components/certification/CertificationPackageOffers.tsx", "utf8");
+  assert.equal(packages.match(/onClick=\{\(\) => checkout\(o\)\}/g)?.length, 1);
+  assert.match(packages, /\{blocked \? null : <PurchaseWithdrawalNotice lang=\{lang\} kind="package"/);
+});
+
+test("the notice informs clearly, links function and terms, separates renewal and never asks a waiver", () => {
+  const waiver = /scaric|download|télécharg|descarg|rinunci|waiv|renonc[ei]r? à|renunci|perd(i|ere|ez|erás|re) (il|your|votre|el|le) /i;
+  const renewal = { it: /disdetta del rinnovo automatico/, en: /cancelling automatic renewal/, fr: /résiliation du renouvellement automatique/, es: /cancelación de la renovación automática/ };
+  const oneOff = { it: /senza rinnovo automatico/, en: /no automatic renewal/, fr: /sans renouvellement automatique/, es: /sin renovación automática/ };
+  for (const lang of LANGS) {
+    for (const kind of ["subscription", "package"] as const) {
+      const out = html(createElement(PurchaseWithdrawalNotice, { lang, kind }));
+      assert.ok(out.includes("14") && out.includes(PURCHASE_NOTICE[lang].title), `${lang} ${kind}`);
+      assert.ok(out.includes(`href="${WITHDRAW_PATH[lang]}"`) && out.includes(WITHDRAW_LABEL[lang]));
+      assert.ok(out.includes(`href="${withdrawalTermsAnchor(lang)}"`));
+      assert.equal(out.match(/target="_blank"/g)?.length, 2, "non interrompe la scelta in corso");
+      assert.match(out, kind === "subscription" ? renewal[lang] : oneOff[lang]);
+      assert.doesNotMatch(out.replace(/<[^>]+>/g, " ").replaceAll(WITHDRAW_LABEL[lang], ""), waiver, `${lang} ${kind}: nessuna rinuncia per i servizi`);
+      assert.doesNotMatch(out, /type="checkbox"/);
+      const compact = html(createElement(PurchaseWithdrawalNotice, { lang, kind, compact: true }));
+      assert.ok(compact.includes("14") && compact.includes(`href="${withdrawalTermsAnchor(lang)}"`));
+    }
+  }
+});
+
+test("terms carry the model form for subscriptions and packages, with the seller address when configured", () => {
+  for (const lang of LANGS) {
+    const plain = withdrawalTerms(lang);
+    assert.ok(plain.formTitle && plain.form.includes("certifyquiz@gmail.com") && plain.form.includes("____"), lang);
+    assert.doesNotMatch(plain.form, /undefined|null/);
+    assert.ok(withdrawalTerms(lang, { address: "Via Prova 1" }).form.includes("Via Prova 1"));
+    assert.equal(withdrawalTermsAnchor(lang).endsWith("#withdrawal"), true);
+  }
+  assert.match(readFileSync("src/app/[lang]/terms/page.tsx", "utf8"), /\{withdrawal\.form\}/);
 });
