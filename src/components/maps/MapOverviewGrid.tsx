@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/lib/paths";
@@ -13,6 +13,8 @@ import { canDownloadMap } from "@/lib/map-access";
 import { checkoutOutcome, readPurchaseReturn, waitForPurchase, withoutPurchaseParams, type ConfirmationResult } from "@/lib/map-purchase";
 import { apiFetch } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
+import WithdrawalConsentCheckbox from "@/components/legal/WithdrawalConsentCheckbox";
+import { WITHDRAWAL_CONSENT_UI, withdrawalConsentPayload } from "@/lib/withdrawal-consent";
 import { trackEvent, trackFunnelEvent, userStatusFrom, type UserStatus } from "@/lib/analytics";
 
 /** Item arricchito lato server col logo preso dal registry certificazioni */
@@ -173,6 +175,41 @@ const ACTION_BASE =
 /** Pagina di login nella lingua corrente, con ritorno al percorso indicato. */
 const loginHref = (lang: Locale, returnTo: string) => withLang(lang, "/login?redirect=" + encodeURIComponent(returnTo));
 
+/**
+ * Secondo passo dell'acquisto: dichiarazione sul recesso (casella mai preselezionata) e conferma. Sta nella card
+ * solo dopo il clic su "Acquista", per non ripetere il testo in tutta la griglia.
+ */
+export function PurchaseConsentPanel({
+  lang, id, price, checked, invalid, buying, onChange, onProceed, onCancel, inputRef,
+}: {
+  lang: Locale;
+  id: string;
+  price: string;
+  checked: boolean;
+  invalid: boolean;
+  buying: boolean;
+  onChange: (checked: boolean) => void;
+  onProceed: () => void;
+  onCancel: () => void;
+  inputRef?: Ref<HTMLInputElement>;
+}) {
+  const t = LABELS[lang];
+  const ui = WITHDRAWAL_CONSENT_UI[lang];
+  return (
+    <div data-twa-hide="1" className="flex flex-col gap-2">
+      <WithdrawalConsentCheckbox lang={lang} id={id} checked={checked} invalid={invalid} onChange={onChange} inputRef={inputRef} />
+      <button type="button" onClick={onProceed} disabled={buying}
+        className={`${ACTION_BASE} border-transparent bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60`}>
+        {buying ? t.buying : `${ui.proceed} (${price})`}
+      </button>
+      <button type="button" onClick={onCancel} disabled={buying}
+        className="min-h-[44px] text-sm font-semibold text-slate-600 underline disabled:opacity-60">
+        {ui.cancel}
+      </button>
+    </div>
+  );
+}
+
 export function MapCard({
   lang,
   item,
@@ -197,6 +234,14 @@ export function MapCard({
   const showBuy = !!purchase && item.purchase_available === true && (access === "locked" || access === "trial");
   const price = new Intl.NumberFormat(lang, { style: "currency", currency: "EUR" }).format(item.price);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
+  const consentRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (confirming) consentRef.current?.focus();
+  }, [confirming]);
 
   // Tornando indietro dalla pagina Stripe il browser puo' ripristinare la pagina dalla cache con il pulsante
   // ancora in "Apertura pagamento…": si riattiva.
@@ -239,11 +284,32 @@ export function MapCard({
     });
   }
 
-  async function handleBuy() {
-    if (buying || !purchase || !showBuy) return;
-    const goToLogin = () => window.location.assign(loginHref(lang, window.location.pathname));
+  const goToLogin = () => window.location.assign(loginHref(lang, window.location.pathname));
+
+  /** Primo clic: accesso se serve, altrimenti apre il riquadro con la dichiarazione. Nessun pagamento qui. */
+  function handleBuy() {
+    if (!purchase || !showBuy) return;
     if (!purchase.signedIn) {
       goToLogin();
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    setConfirming(true);
+  }
+
+  function handleCancel() {
+    setConfirming(false);
+    setConsent(false);
+    setConsentMissing(false);
+    setError(null);
+  }
+
+  async function handleProceed() {
+    if (buying || !purchase || !showBuy) return;
+    if (!consent) {
+      setConsentMissing(true);
+      consentRef.current?.focus();
       return;
     }
     setBuying(true);
@@ -252,7 +318,7 @@ export function MapCard({
     try {
       const res = await apiFetch(
         `/maps/${encodeURIComponent(item.slug)}/checkout`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang }) },
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang, withdrawal_consent: withdrawalConsentPayload(lang) }) },
         // il rientro al login lo gestisce questa pagina, nella lingua corrente
         { redirectOnUnauthorized: false }
       );
@@ -267,7 +333,10 @@ export function MapCard({
       }
       if (outcome.type === "owned") {
         setNotice(t.alreadyOwned);
+        setConfirming(false);
         purchase.onAccessChanged();
+      } else if (outcome.type === "consent") {
+        setError(WITHDRAWAL_CONSENT_UI[lang].outdated);
       } else {
         setError(outcome.type === "pending" ? t.buyPending : t.buyError);
       }
@@ -393,11 +462,29 @@ export function MapCard({
           👁️ {t.preview}
         </a>
 
-        {showBuy ? (
-          <button type="button" onClick={handleBuy} disabled={buying} data-twa-hide="1"
-            className={`${ACTION_BASE} border-transparent bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60`}>
-            {buying ? t.buying : `${t.buy} (${price})`}
+        {showBuy && !confirming ? (
+          <button type="button" onClick={handleBuy} data-twa-hide="1"
+            className={`${ACTION_BASE} border-transparent bg-indigo-600 text-white hover:bg-indigo-700`}>
+            {`${t.buy} (${price})`}
           </button>
+        ) : null}
+
+        {showBuy && confirming ? (
+          <PurchaseConsentPanel
+            lang={lang}
+            id={`map-consent-${item.slug}`}
+            price={price}
+            checked={consent}
+            invalid={consentMissing}
+            buying={buying}
+            inputRef={consentRef}
+            onChange={(value) => {
+              setConsent(value);
+              if (value) setConsentMissing(false);
+            }}
+            onProceed={handleProceed}
+            onCancel={handleCancel}
+          />
         ) : null}
 
         {canDownloadMap(access) ? (
