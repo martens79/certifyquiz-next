@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "fix/google-callback-session-20261130": false,
       "fix/reset-password-en-20261129": false,
       "fix/lfs101-en-seo-metadata-20261121": false,
       "fix/blog-pagination-20261122": false,

@@ -101,14 +101,14 @@ async function setup(
   await page.route("https://checkout.stripe.test/**", (route) =>
     route.fulfill({ status: 200, contentType: "text/html", body: "<html><body><h1 id='stripe-stub'>Stripe stub</h1></body></html>" })
   );
-  // Google OAuth: il "provider" rimanda subito al callback del sito con un token finto.
+  // Google OAuth: il "provider" rimanda subito al callback del sito; la sessione viene dal cookie di refresh.
   await page.route("https://api.certifyquiz.com/api/auth/google**", async (route) => {
     const u = new URL(route.request().url());
     const redirect = u.searchParams.get("redirect") || "/";
     if (state.googleSetsCookie) state.refreshCookie = true; // il callback Google imposta il cookie di sessione
     await route.fulfill({
       status: 302,
-      headers: { location: `${BASE}/auth/callback?token=${TOKEN}&remember=1&redirect=${encodeURIComponent(redirect)}` },
+      headers: { location: `${BASE}/auth/callback?remember=1&redirect=${encodeURIComponent(redirect)}` },
     });
   });
   // Turnstile: widget finto che consegna subito un token.
@@ -205,20 +205,30 @@ test.describe("visitatore anonimo", () => {
   });
 
   // Gara sul callback Google: il bootstrap anonimo di AuthProvider (/auth/me senza token) puo' ricevere
-  // il suo 401 DOPO che il callback ha salvato il token. In produzione la sessione si salva col cookie
-  // di refresh; senza cookie (Preview su dominio diverso, cookie bloccati) il vecchio codice cancellava il token.
-  for (const [label, googleSetsCookie] of [["con cookie di refresh", true], ["senza cookie di refresh", false]] as const) {
-    test(`login con Google, 401 anonimo in ritardo, ${label}: la sessione sopravvive e il checkout riparte una volta`, async ({ page }) => {
-      const m = await setup(page, { anonMeDelayMs: 2500, googleSetsCookie });
-      await page.goto(PRICING);
-      await page.getByRole("button", { name: /log in or sign up to continue/i }).first().click();
-      await page.waitForURL(/\/login/);
-      await page.getByRole("link", { name: /continue with google/i }).click();
-      await page.waitForURL(STRIPE_URL);
-      expect(m.checkoutPosts).toHaveLength(1);
-      expect(m.unmocked).toEqual([]);
-    });
-  }
+  // il suo 401 DOPO che il callback ha salvato il token.
+  test("login con Google, 401 anonimo in ritardo: la sessione sopravvive e il checkout riparte una volta", async ({ page }) => {
+    const m = await setup(page, { anonMeDelayMs: 2500 });
+    await page.goto(PRICING);
+    await page.getByRole("button", { name: /log in or sign up to continue/i }).first().click();
+    await page.waitForURL(/\/login/);
+    await page.getByRole("link", { name: /continue with google/i }).click();
+    await page.waitForURL(STRIPE_URL);
+    expect(m.checkoutPosts).toHaveLength(1);
+    expect(m.unmocked).toEqual([]);
+  });
+
+  test("ritorno da Google senza cookie di sessione: si torna al login e nessun checkout parte", async ({ page }) => {
+    const m = await setup(page, { googleSetsCookie: false });
+    await page.goto(PRICING);
+    await page.getByRole("button", { name: /log in or sign up to continue/i }).first().click();
+    await page.waitForURL(/\/login/);
+    const back = page.waitForURL(/\/auth\/callback/);
+    await page.getByRole("link", { name: /continue with google/i }).click();
+    await back;
+    await page.waitForURL(/\/login\?/);
+    expect(new URL(page.url()).searchParams.get("redirect")).toContain("/pricing");
+    expect(m.checkoutPosts).toHaveLength(0);
+  });
 
   test("registrazione: il contesto resta nel giro login -> registrazione e il checkout riparte", async ({ page }) => {
     const m = await setup(page);
@@ -358,8 +368,9 @@ test.describe("utente autenticato", () => {
 test.describe("redirect e parametri ostili", () => {
   for (const evil of ["//evil.example", "/\\evil.example", "/%5Cevil.example", "https://evil.example", "/%2F%2Fevil.example"]) {
     test(`callback Google con redirect ${evil} resta sul sito`, async ({ page }) => {
-      await setup(page);
-      await page.goto(`/auth/callback?token=${TOKEN}&remember=1&redirect=${encodeURIComponent(evil)}`);
+      const m = await setup(page);
+      m.refreshCookie = true; // accesso riuscito: si verifica la destinazione dopo il ritorno
+      await page.goto(`/auth/callback?remember=1&redirect=${encodeURIComponent(evil)}`);
       await page.waitForLoadState("domcontentloaded");
       await page.waitForTimeout(1200);
       expect(new URL(page.url()).origin).toBe(new URL(BASE).origin);
