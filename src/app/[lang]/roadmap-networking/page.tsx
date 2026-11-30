@@ -1,4 +1,4 @@
-import NetworkingRoadmapPage from "@/components/roadmaps/NetworkingRoadmapPage";
+import NetworkingPathPage from "@/features/paths/NetworkingPathPage";
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 import { buildRoadmapMetadata } from "@/lib/roadmap-metadata";
@@ -45,5 +45,5 @@ export default async function Page({
 }) {
   const { lang } = await params;
   if (lang === "en") permanentRedirect("/roadmap-networking");
-  return <NetworkingRoadmapPage lang={lang} />;
+  return <NetworkingPathPage lang={lang} />;
 }

@@ -218,7 +218,7 @@ const LABELS: Record<Locale, {
   es: { step: "Nivel", recommended: "Certificación recomendada", alternatives: "Alternativas posibles", prerequisites: "Prerrequisitos", time: "Tiempo estimado de preparación", role: "Rol u objetivo relacionado", resources: "Quiz y página de certificación", reality: "Nota realista", mistakes: "Errores comunes", outcomes: "Resultados realistas", beginner: "Principiante", intermediate: "Intermedio", advanced: "Avanzado", previous: "Completar el nivel anterior o tener conocimientos equivalentes.", none: "No se requiere experiencia previa.", disclaimer: "Una certificación puede demostrar conocimientos, pero no garantiza automáticamente un empleo." },
 };
 
-function defaultPreparationTime(index: number, lang: Locale) {
+export function defaultPreparationTime(index: number, lang: Locale) {
   const unit = lang === "it" ? ["settimane", "mesi"] : lang === "fr" ? ["semaines", "mois"] : lang === "es" ? ["semanas", "meses"] : ["weeks", "months"];
   if (index === 0) return `2–4 ${unit[0]}`;
   if (index === 1) return `4–8 ${unit[0]}`;
