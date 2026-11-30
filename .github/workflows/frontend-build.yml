@@ -38,6 +38,10 @@ jobs:
         run: node --import tsx --test tests/ccst-r03-attempt-validation.test.tsx
         env:
           TSX_TSCONFIG_PATH: tsconfig.test.json
+      - name: Roadmap stage titles
+        run: node --import tsx --test tests/roadmap-step-title.test.tsx
+        env:
+          TSX_TSCONFIG_PATH: tsconfig.test.json
       - name: Isolate production-mode API rewrites
         run: |
           node -e "require('fs').writeFileSync(process.env.RUNNER_TEMP + '/cq-build.json', JSON.stringify({testRunId:'ccst-r02-buildvalidation20261024',backendOrigin:'http://127.0.0.1:9'}))"
