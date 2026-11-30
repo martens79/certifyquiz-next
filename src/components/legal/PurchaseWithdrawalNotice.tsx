@@ -1,3 +1,5 @@
+// `React` serve esplicito: alcuni test compilano i componenti con la trasformazione JSX classica.
+import * as React from "react";
 import type { Locale } from "@/lib/paths";
 import { PURCHASE_NOTICE, withdrawalTermsAnchor, type PurchaseKind } from "@/lib/legal/purchase-withdrawal-notice";
 import { WITHDRAW_LABEL, WITHDRAW_PATH } from "@/lib/withdrawal";
