@@ -30,11 +30,12 @@ test("localized profile aliases remain normalized", () => {
 });
 
 // Executes the current callback component/effect with explicit boundaries only.
-async function callback({ token = "synthetic", status = 200, networkError = false, changedGeneration = false }: { token?: string; status?: number; networkError?: boolean; changedGeneration?: boolean } = {}) {
-  const redirects: string[] = [], accepted: string[] = [], effects: Array<() => void> = [];
-  let generation = 0, requests = 0;
-  const params = new URLSearchParams({ redirect: complete });
-  if (token) params.set("token", token);
+type Scenario = { returning?: boolean; refreshStatus?: number; status?: number; networkError?: boolean; changedGeneration?: boolean; extra?: Record<string, string> };
+async function callback({ returning = true, refreshStatus = 200, status = 200, networkError = false, changedGeneration = false, extra = {} }: Scenario = {}) {
+  const redirects: string[] = [], accepted: string[] = [], requests: string[] = [], effects: Array<() => void> = [];
+  let generation = 0;
+  const params = new URLSearchParams({ redirect: complete, ...extra });
+  if (returning) params.set("remember", "1");
   const mocks: Record<string, unknown> = {
     react: { useEffect: (fn: () => void) => effects.push(fn), useRef: () => ({ current: false }) },
     "react/jsx-runtime": { jsx: () => null },
@@ -50,17 +51,31 @@ async function callback({ token = "synthetic", status = 200, networkError = fals
     module, exports: module.exports,
     require: (name: string) => { if (!(name in mocks)) throw Error(`Unmocked import ${name}`); return mocks[name]; },
     window: { history: { replaceState: () => {} } },
-    fetch: async () => { requests++; if (changedGeneration) generation++; if (networkError) throw Error("synthetic network failure"); return { ok: status === 200, json: async () => ({ user: { id: "synthetic" } }) }; },
+    fetch: async (url: string, init: { method: string; credentials: string; headers: Record<string, string> }) => {
+      requests.push(`${init.method} ${url}`);
+      assert.equal(init.credentials, "include");
+      if (changedGeneration) generation++;
+      if (networkError) throw Error("synthetic network failure");
+      if (url === "/auth/refresh") return { ok: refreshStatus === 200, json: async () => ({ token: "synthetic-session" }) };
+      assert.equal(init.headers.Authorization, "Bearer synthetic-session");
+      return { ok: status === 200, json: async () => ({ user: { id: "synthetic" } }) };
+    },
   });
   module.exports.default();
   effects.forEach(fn => fn());
   await new Promise(resolve => setImmediate(resolve));
   return { redirects, accepted, requests };
 }
-test("missing OAuth token returns to localized login with Complete choice", async () => {
-  const r = await callback({ token: "" });
+test("direct visit without sign-in parameters returns to localized login with Complete choice", async () => {
+  const r = await callback({ returning: false });
   assert.deepEqual(r.redirects, [buildPostAuthRecoveryHref(complete)]);
-  assert.equal(r.requests, 0);
+  assert.deepEqual(r.requests, []);
+});
+for (const refreshStatus of [401, 500]) test(`auth/refresh ${refreshStatus} preserves Complete return`, async () => {
+  const r = await callback({ refreshStatus });
+  assert.deepEqual(r.redirects, [buildPostAuthRecoveryHref(complete)]);
+  assert.deepEqual(r.requests, ["POST /auth/refresh"]);
+  assert.equal(r.accepted.length, 0);
 });
 for (const status of [401, 500]) test(`auth/me ${status} preserves Complete return`, async () => {
   const r = await callback({ status });
@@ -71,10 +86,11 @@ test("network failure preserves return", async () => {
   const r = await callback({ networkError: true });
   assert.deepEqual(r.redirects, [buildPostAuthRecoveryHref(complete)]);
 });
-test("successful OAuth still accepts token and returns directly", async () => {
-  const r = await callback();
+test("successful sign-in uses the refreshed session and returns directly", async () => {
+  const r = await callback({ extra: { token: "unused-query-value" } });
+  assert.deepEqual(r.requests, ["POST /auth/refresh", "GET /auth/me"]);
   assert.deepEqual(r.redirects, [complete]);
-  assert.deepEqual(r.accepted, ["synthetic"]);
+  assert.deepEqual(r.accepted, ["synthetic-session"]);
 });
 test("logout/session-generation change does not revive auth or redirect", async () => {
   const r = await callback({ changedGeneration: true });
