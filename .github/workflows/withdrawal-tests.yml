@@ -15,7 +15,7 @@ on:
       - 'src/lib/paths.ts'
       - 'src/app/admin/**'
       - 'src/app/**/terms/**'
-      - 'src/app/[[]lang]/[[]page]/**'
+      - 'src/app/*lang*/*page*/**'
       - 'content/legal/**'
       - 'tests/withdrawal-consent.test.tsx'
       - 'src/app/**/profile/**'
