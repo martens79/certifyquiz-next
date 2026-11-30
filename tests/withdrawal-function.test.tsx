@@ -4,6 +4,8 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import LegalPage from "../src/app/[lang]/[page]/page";
+import TermsPage from "../src/app/[lang]/terms/page";
 import Footer from "../src/components/Footer";
 import PurchaseWithdrawalNotice from "../src/components/legal/PurchaseWithdrawalNotice";
 import { PURCHASE_NOTICE, withdrawalTermsAnchor } from "../src/lib/legal/purchase-withdrawal-notice";
@@ -13,6 +15,7 @@ import { dueState, noteRequired, type AdminDetail } from "../src/lib/admin-withd
 import { digitalContentTerms } from "../src/lib/legal/digital-content-terms";
 import { withdrawalTerms } from "../src/lib/legal/withdrawal-terms";
 import { WITHDRAW_SLUG_BY_LANG } from "../src/lib/paths";
+import { legalPath } from "../src/lib/routes";
 import {
   CONFIRM_LABEL, OTHER_CONTRACT, WITHDRAW_COPY, WITHDRAW_LABEL, WITHDRAW_PATH,
   declarationFrom, errorKind, isReceipt, mailtoHref, missingFields, type Contract, type Receipt,
@@ -127,7 +130,7 @@ test("withdrawal is explained as different from cancelling renewal, in pages and
     assert.ok(terms.includes(WITHDRAW_LABEL[lang]) && terms.includes(CONFIRM_LABEL[lang]) && terms.includes("14"), lang);
     assert.ok(digitalContentTerms(lang).withdrawal[1].includes(WITHDRAW_LABEL[lang]), lang);
   }
-  assert.match(readFileSync("src/app/[lang]/terms/page.tsx", "utf8"), /<section id="withdrawal"/);
+  assert.match(readFileSync("src/components/legal/ConsumerTermsSections.tsx", "utf8"), /<section id="withdrawal"/);
 });
 
 test("no analytics or consent changes in the withdrawal feature", () => {
@@ -203,5 +206,31 @@ test("terms carry the model form for subscriptions and packages, with the seller
     assert.ok(withdrawalTerms(lang, { address: "Via Prova 1" }).form.includes("Via Prova 1"));
     assert.equal(withdrawalTermsAnchor(lang).endsWith("#withdrawal"), true);
   }
-  assert.match(readFileSync("src/app/[lang]/terms/page.tsx", "utf8"), /\{withdrawal\.form\}/);
+  assert.match(readFileSync("src/components/legal/ConsumerTermsSections.tsx", "utf8"), /\{withdrawal\.form\}/);
+});
+
+// Tutte le pagine termini raggiungibili dal sito: TSX (inglese e indirizzi /terms) e Markdown (footer IT, FR, ES).
+const TERMS_PAGES = {
+  "/it/termini": { lang: "it", render: () => LegalPage({ params: Promise.resolve({ lang: "it" as const, page: "termini" }) }) },
+  "/fr/conditions": { lang: "fr", render: () => LegalPage({ params: Promise.resolve({ lang: "fr" as const, page: "conditions" }) }) },
+  "/es/terminos": { lang: "es", render: () => LegalPage({ params: Promise.resolve({ lang: "es" as const, page: "terminos" }) }) },
+  "/terms": { lang: "en", render: () => TermsPage({ params: Promise.resolve({ lang: "en" as const }) }) },
+  "/fr/terms": { lang: "fr", render: () => TermsPage({ params: Promise.resolve({ lang: "fr" as const }) }) },
+  "/es/terms": { lang: "es", render: () => TermsPage({ params: Promise.resolve({ lang: "es" as const }) }) },
+} as const;
+
+test("every reachable terms page explains withdrawal, links the function and carries the model form", async () => {
+  for (const [path, { lang, render }] of Object.entries(TERMS_PAGES)) {
+    const page = html(await render());
+    assert.equal(page.split('id="withdrawal"').length - 1, 1, path);
+    assert.ok(page.includes(`href="${WITHDRAW_PATH[lang]}"`) && page.includes(withdrawalTerms(lang).formTitle), path);
+  }
+});
+
+test("the terms links of the footer and of the purchase notice lead to a page with that section", () => {
+  for (const lang of LANGS) {
+    assert.ok(legalPath(lang, "terms") in TERMS_PAGES, legalPath(lang, "terms"));
+    const [path, anchor] = withdrawalTermsAnchor(lang).split("#");
+    assert.ok(path in TERMS_PAGES && anchor === "withdrawal", withdrawalTermsAnchor(lang));
+  }
 });

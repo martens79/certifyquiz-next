@@ -5,9 +5,13 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import LegalPage from "../src/app/[lang]/[page]/page";
+import TermsPage from "../src/app/[lang]/terms/page";
+
 import WithdrawalConsentCheckbox from "../src/components/legal/WithdrawalConsentCheckbox";
 import { MapCard, PurchaseConsentPanel, type MapCardItem } from "../src/components/maps/MapOverviewGrid";
 import { digitalContentTerms } from "../src/lib/legal/digital-content-terms";
+import { legalPath } from "../src/lib/routes";
 import {
   WITHDRAWAL_CONSENT_TEXTS,
   WITHDRAWAL_CONSENT_UI,
@@ -106,4 +110,35 @@ test("terms: four languages, scope limited to PDF purchases, guarantee kept, no 
     const full = digitalContentTerms(lang, { address: "Via Prova 1", vatId: "IT000" });
     assert.ok(full.sellerLine.includes("Via Prova 1") && full.sellerLine.includes("IT000"));
   }
+});
+
+// Tutte le pagine termini raggiungibili dal sito: TSX (inglese e indirizzi /terms) e Markdown (footer IT, FR, ES).
+const TERMS_PAGES = {
+  "/it/termini": () => LegalPage({ params: Promise.resolve({ lang: "it" as const, page: "termini" }) }),
+  "/fr/conditions": () => LegalPage({ params: Promise.resolve({ lang: "fr" as const, page: "conditions" }) }),
+  "/es/terminos": () => LegalPage({ params: Promise.resolve({ lang: "es" as const, page: "terminos" }) }),
+  "/terms": () => TermsPage({ params: Promise.resolve({ lang: "en" as const }) }),
+  "/fr/terms": () => TermsPage({ params: Promise.resolve({ lang: "fr" as const }) }),
+  "/es/terms": () => TermsPage({ params: Promise.resolve({ lang: "es" as const }) }),
+};
+
+test("every reachable terms page carries the digital content section, once", async () => {
+  for (const [path, render] of Object.entries(TERMS_PAGES)) {
+    const html = renderToStaticMarkup(await render());
+    assert.equal(html.split('id="digital-content"').length - 1, 1, path);
+    assert.ok(html.includes("2019/770"), path);
+  }
+});
+
+test("the terms links of the footer and of the purchase step lead to a page with that section", () => {
+  for (const lang of LANGS) {
+    assert.ok(legalPath(lang, "terms") in TERMS_PAGES, legalPath(lang, "terms"));
+    const [path, anchor] = withdrawalTermsHref(lang).split("#");
+    assert.ok(path in TERMS_PAGES && anchor === "digital-content", withdrawalTermsHref(lang));
+  }
+});
+
+test("other legal pages do not show the consumer sections", async () => {
+  const html = renderToStaticMarkup(await LegalPage({ params: Promise.resolve({ lang: "it" as const, page: "privacy" }) }));
+  assert.doesNotMatch(html, /id="digital-content"/);
 });

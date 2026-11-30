@@ -1,9 +1,7 @@
 // src/app/[lang]/terms/page.tsx
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { digitalContentTerms } from "@/lib/legal/digital-content-terms";
-import { withdrawalTerms } from "@/lib/legal/withdrawal-terms";
-import { WITHDRAW_LABEL, WITHDRAW_PATH } from "@/lib/withdrawal";
+import ConsumerTermsSections from "@/components/legal/ConsumerTermsSections";
 
 // Data dell'ultima modifica reale del testo: va aggiornata a mano insieme ai termini.
 const UPDATED = "2026-11-30";
@@ -149,14 +147,6 @@ export default async function TermsPage(
 ) {
   const { lang: raw } = await props.params;
   const lang: Lang = ALL.includes(raw) ? raw : "it";
-  const seller = {
-    address: process.env.SELLER_POSTAL_ADDRESS?.trim(),
-    vatId: process.env.SELLER_VAT_ID?.trim(),
-  };
-  const digital = digitalContentTerms(lang, seller);
-
-  const withdrawal = withdrawalTerms(lang, seller);
-
   return (
     <main className="mx-auto max-w-3xl px-6 py-10 text-slate-800">
       <h1 className="text-2xl font-bold">{getLabel(T.title, lang)}</h1>
@@ -169,38 +159,7 @@ export default async function TermsPage(
       <Section title={getLabel(T.registration, lang)}>{getLabel(T.registrationTxt, lang)}</Section>
       <Section title={getLabel(T.payments, lang)}>{getLabel(T.paymentsTxt, lang)}</Section>
 
-      <section id="withdrawal" className="mt-6 scroll-mt-24">
-        <h2 className="text-lg font-semibold">{withdrawal.title}</h2>
-        <div className="mt-2 space-y-3 text-sm leading-6">
-          {withdrawal.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          <p>
-            <a className="font-semibold underline" href={WITHDRAW_PATH[lang]}>
-              {WITHDRAW_LABEL[lang]}
-            </a>
-          </p>
-          <h3 className="font-semibold">{withdrawal.formTitle}</h3>
-          <p className="whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 p-4">{withdrawal.form}</p>
-        </div>
-      </section>
-
-      <section id="digital-content" className="mt-6 scroll-mt-24">
-        <h2 className="text-lg font-semibold">{digital.title}</h2>
-        <div className="mt-2 space-y-3 text-sm leading-6">
-          <p>{digital.scope}</p>
-          <p>{digital.sellerLine}</p>
-          <p>{digital.delivery}</p>
-          <h3 className="font-semibold">{digital.withdrawalTitle}</h3>
-          {digital.withdrawal.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          <h3 className="font-semibold">{digital.guaranteeTitle}</h3>
-          <p>{digital.guarantee}</p>
-          <h3 className="font-semibold">{digital.formTitle}</h3>
-          <p className="whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 p-4">{digital.form}</p>
-        </div>
-      </section>
+      <ConsumerTermsSections lang={lang} />
 
       <Section title={getLabel(T.content, lang)}>{getLabel(T.contentTxt, lang)}</Section>
       <Section title={getLabel(T.liability, lang)}>{getLabel(T.liabilityTxt, lang)}</Section>
