@@ -13,6 +13,7 @@ import { useTwa } from "@/hooks/useTwa";
 import { reviewErrorsPath } from "@/lib/paths";
 import { needsPaymentRecovery, recoveryCopy, requestPortalUrl } from "@/lib/billing-recovery";
 import PaymentRecoveryNotice from "@/components/billing/PaymentRecoveryNotice";
+import { WITHDRAW_COPY, WITHDRAW_LABEL, WITHDRAW_PATH } from "@/lib/withdrawal";
 
 // 📈 Grafico andamento
 import {
@@ -1346,6 +1347,16 @@ const avatarBorderClass =
     </div>
   </div>
 )}
+{/* Recesso: distinto dalla gestione del rinnovo, visibile anche a chi non ha piu' l'abbonamento. */}
+<div className="rounded-2xl bg-white shadow ring-1 ring-black/5 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+  <p className="text-sm text-slate-700">{WITHDRAW_COPY[lang].notCancel}</p>
+  <Link
+    href={WITHDRAW_PATH[lang]}
+    className="inline-flex min-h-[44px] items-center justify-center rounded-lg border-2 border-slate-900 px-4 py-2 text-sm font-bold text-slate-900 hover:bg-slate-50 whitespace-nowrap"
+  >
+    {WITHDRAW_LABEL[lang]}
+  </Link>
+</div>
 
       {/* Streak status */}
 {(() => {

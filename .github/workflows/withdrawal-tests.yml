@@ -1,0 +1,36 @@
+name: Online withdrawal function (frontend)
+on:
+  pull_request:
+    paths:
+      - 'src/components/withdrawal/**'
+      - 'src/components/Footer.tsx'
+      - 'src/components/LocaleSwitcher.tsx'
+      - 'src/lib/withdrawal*.ts'
+      - 'src/lib/admin-withdrawals.ts'
+      - 'src/lib/legal/**'
+      - 'src/lib/paths.ts'
+      - 'src/app/admin/**'
+      - 'src/app/**/terms/**'
+      - 'src/app/**/profile/**'
+      - 'src/app/it/recesso/**'
+      - 'src/app/withdraw/**'
+      - 'src/app/fr/retractation/**'
+      - 'src/app/es/desistimiento/**'
+      - 'tests/withdrawal-function.test.tsx'
+      - '.github/workflows/withdrawal-tests.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install eslint src/components/withdrawal src/lib/withdrawal.ts src/lib/withdrawal-metadata.ts src/lib/admin-withdrawals.ts src/lib/legal/withdrawal-terms.ts src/app/admin/withdrawals src/components/Footer.tsx tests/withdrawal-function.test.tsx
+      - run: npx --no-install tsx --tsconfig tsconfig.test.json --test tests/withdrawal-function.test.tsx tests/withdrawal-consent.test.tsx

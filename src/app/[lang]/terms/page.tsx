@@ -2,6 +2,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { digitalContentTerms } from "@/lib/legal/digital-content-terms";
+import { withdrawalTerms } from "@/lib/legal/withdrawal-terms";
+import { WITHDRAW_LABEL, WITHDRAW_PATH } from "@/lib/withdrawal";
 
 // Data dell'ultima modifica reale del testo: va aggiornata a mano insieme ai termini.
 const UPDATED = "2026-11-30";
@@ -152,6 +154,8 @@ export default async function TermsPage(
     vatId: process.env.SELLER_VAT_ID?.trim(),
   });
 
+  const withdrawal = withdrawalTerms(lang);
+
   return (
     <main className="mx-auto max-w-3xl px-6 py-10 text-slate-800">
       <h1 className="text-2xl font-bold">{getLabel(T.title, lang)}</h1>
@@ -163,6 +167,20 @@ export default async function TermsPage(
       <Section title={getLabel(T.service, lang)}>{getLabel(T.serviceTxt, lang)}</Section>
       <Section title={getLabel(T.registration, lang)}>{getLabel(T.registrationTxt, lang)}</Section>
       <Section title={getLabel(T.payments, lang)}>{getLabel(T.paymentsTxt, lang)}</Section>
+
+      <section id="withdrawal" className="mt-6 scroll-mt-24">
+        <h2 className="text-lg font-semibold">{withdrawal.title}</h2>
+        <div className="mt-2 space-y-3 text-sm leading-6">
+          {withdrawal.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <p>
+            <a className="font-semibold underline" href={WITHDRAW_PATH[lang]}>
+              {WITHDRAW_LABEL[lang]}
+            </a>
+          </p>
+        </div>
+      </section>
 
       <section id="digital-content" className="mt-6 scroll-mt-24">
         <h2 className="text-lg font-semibold">{digital.title}</h2>
