@@ -1,4 +1,7 @@
 import type { Locale } from './paths';
+// Section temporarily hidden from the homepage in every language. Set to true to show it again:
+// component, suggestions, copy, tracking and the stored country preference are all kept.
+export const HOME_GEO_ENABLED: boolean = false;
 export const COUNTRY_KEY = 'cq_home_country_v1';
 export const COUNTRIES = ['general', 'IT', 'US', 'ES', 'MX'] as const;
 export type Country = typeof COUNTRIES[number];
