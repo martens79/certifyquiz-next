@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/lib/paths";
+import { useTwa } from "@/hooks/useTwa";
+import { withLang } from "@/lib/i18n";
 import { pricingPath } from "@/lib/paths";
 import { premiumClickMetadata } from "@/lib/commercial-origin";
 import type { MapOverviewItem } from "@/lib/data";
 import { canDownloadMap } from "@/lib/map-access";
+import { checkoutOutcome, readPurchaseReturn, waitForPurchase, withoutPurchaseParams, type ConfirmationResult } from "@/lib/map-purchase";
 import { apiFetch } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { trackEvent, trackFunnelEvent, userStatusFrom, type UserStatus } from "@/lib/analytics";
@@ -39,6 +42,20 @@ const LABELS = {
     trialBlocked: "Durante la prova gratuita non puoi scaricare le mappe PDF complete. Sono disponibili le anteprime; il download si sblocca dopo il primo pagamento.",
     downloadError: "Download non riuscito. Riprova.",
     unlock: "Sblocca guida e mappe",
+    buy: "Acquista queste mappe",
+    buying: "Apertura pagamento…",
+    buyError: "Pagamento non disponibile. Riprova o aggiorna la pagina.",
+    buyPending: "C'è già un pagamento in corso per questa raccolta. Attendi qualche istante e riprova: non ti verrà addebitato due volte.",
+    alreadyOwned: "Hai già accesso a questa raccolta: puoi scaricarla.",
+    purchased: "Acquistata",
+    returnVerifying: "Stiamo confermando il tuo pagamento…",
+    returnPaid: "Acquisto completato: la raccolta è sbloccata e resta tua, in tutte le lingue disponibili.",
+    returnPending: "Il pagamento è ancora in elaborazione. Aggiorna la pagina tra qualche minuto: non ripetere l'acquisto.",
+    returnClosed: "Questo ordine non è attivo (non completato, rimborsato o contestato). Se hai un addebito che non ti spieghi, scrivici.",
+    returnUnknown: "Non troviamo questo ordine sul tuo account. Accedi con l'account usato per l'acquisto.",
+    returnLogin: "Accedi con l'account usato per l'acquisto per vedere la raccolta.",
+    returnCancelled: "Pagamento annullato: non è stato addebitato nulla.",
+    login: "Accedi",
     italianOnly: "",
   },
   en: {
@@ -59,6 +76,20 @@ const LABELS = {
     trialBlocked: "Full PDF map downloads are unavailable during the free trial. Previews remain available; downloads unlock after the first payment.",
     downloadError: "Download failed. Please try again.",
     unlock: "Unlock guide and maps",
+    buy: "Buy these maps",
+    buying: "Opening checkout…",
+    buyError: "Checkout unavailable. Please retry or refresh.",
+    buyPending: "A payment for this collection is already in progress. Wait a moment and try again: you will not be charged twice.",
+    alreadyOwned: "You already have access to this collection: you can download it.",
+    purchased: "Purchased",
+    returnVerifying: "Confirming your payment…",
+    returnPaid: "Purchase complete: the collection is unlocked and yours to keep, in every available language.",
+    returnPending: "Your payment is still being processed. Refresh this page in a few minutes: do not buy it again.",
+    returnClosed: "This order is not active (not completed, refunded or disputed). If you see a charge you do not recognise, contact us.",
+    returnUnknown: "We cannot find this order on your account. Log in with the account used for the purchase.",
+    returnLogin: "Log in with the account used for the purchase to see your collection.",
+    returnCancelled: "Payment cancelled: you have not been charged.",
+    login: "Log in",
     italianOnly: "🇮🇹 Currently in Italian only",
   },
   fr: {
@@ -79,6 +110,20 @@ const LABELS = {
     trialBlocked: "Le téléchargement des cartes PDF complètes est indisponible pendant l’essai gratuit. Les aperçus restent disponibles ; le téléchargement est débloqué après le premier paiement.",
     downloadError: "Échec du téléchargement. Réessayez.",
     unlock: "Débloquer le guide et les cartes",
+    buy: "Acheter ces cartes",
+    buying: "Ouverture du paiement…",
+    buyError: "Paiement indisponible. Réessayez ou actualisez la page.",
+    buyPending: "Un paiement est déjà en cours pour cette collection. Patientez un instant puis réessayez : vous ne serez pas débité deux fois.",
+    alreadyOwned: "Vous avez déjà accès à cette collection : vous pouvez la télécharger.",
+    purchased: "Achetée",
+    returnVerifying: "Confirmation de votre paiement…",
+    returnPaid: "Achat terminé : la collection est débloquée et vous la conservez, dans toutes les langues disponibles.",
+    returnPending: "Votre paiement est encore en cours de traitement. Actualisez la page dans quelques minutes : ne rachetez pas la collection.",
+    returnClosed: "Cette commande n’est pas active (non finalisée, remboursée ou contestée). Si un débit vous semble inexpliqué, contactez-nous.",
+    returnUnknown: "Cette commande est introuvable sur votre compte. Connectez-vous avec le compte utilisé pour l’achat.",
+    returnLogin: "Connectez-vous avec le compte utilisé pour l’achat pour retrouver votre collection.",
+    returnCancelled: "Paiement annulé : aucun montant n’a été débité.",
+    login: "Se connecter",
     italianOnly: "🇮🇹 Disponible uniquement en italien pour l'instant",
   },
   es: {
@@ -99,6 +144,20 @@ const LABELS = {
     trialBlocked: "Durante la prueba gratuita no puedes descargar los mapas PDF completos. Las vistas previas siguen disponibles; la descarga se habilita tras el primer pago.",
     downloadError: "Error al descargar. Inténtalo de nuevo.",
     unlock: "Desbloquear guía y mapas",
+    buy: "Comprar estos mapas",
+    buying: "Abriendo el pago…",
+    buyError: "Pago no disponible. Reintenta o actualiza la página.",
+    buyPending: "Ya hay un pago en curso para esta colección. Espera un momento y vuelve a intentarlo: no se te cobrará dos veces.",
+    alreadyOwned: "Ya tienes acceso a esta colección: puedes descargarla.",
+    purchased: "Comprada",
+    returnVerifying: "Confirmando tu pago…",
+    returnPaid: "Compra completada: la colección está desbloqueada y es tuya, en todos los idiomas disponibles.",
+    returnPending: "Tu pago aún se está procesando. Actualiza la página en unos minutos: no vuelvas a comprarla.",
+    returnClosed: "Este pedido no está activo (no completado, reembolsado o disputado). Si ves un cargo que no reconoces, escríbenos.",
+    returnUnknown: "No encontramos este pedido en tu cuenta. Inicia sesión con la cuenta usada en la compra.",
+    returnLogin: "Inicia sesión con la cuenta usada en la compra para ver tu colección.",
+    returnCancelled: "Pago cancelado: no se te ha cobrado nada.",
+    login: "Iniciar sesión",
     italianOnly: "🇮🇹 Por ahora solo en italiano",
   },
 } as const;
@@ -111,20 +170,43 @@ const LABELS = {
 const ACTION_BASE =
   "inline-flex min-h-[44px] items-center justify-center rounded-xl border px-4 py-2 text-center text-sm font-semibold transition";
 
+/** Pagina di login nella lingua corrente, con ritorno al percorso indicato. */
+const loginHref = (lang: Locale, returnTo: string) => withLang(lang, "/login?redirect=" + encodeURIComponent(returnTo));
+
 export function MapCard({
   lang,
   item,
   access,
   userStatus,
+  purchase,
 }: {
   lang: Locale;
   item: MapCardItem;
   access: MapOverviewItem["access"];
   userStatus: UserStatus;
+  /**
+   * Presente solo quando l'acquisto singolo si puo' proporre (deciso dalla griglia: sessione risolta, fuori
+   * dall'app Android, vendita attiva). La card resta senza dipendenze di contesto.
+   */
+  purchase?: { signedIn: boolean; onAccessChanged: () => void };
 }) {
   const t = LABELS[lang];
   const [downloading, setDownloading] = useState(false);
+  const [buying, setBuying] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const showBuy = !!purchase && item.purchase_available === true && (access === "locked" || access === "trial");
+  const price = new Intl.NumberFormat(lang, { style: "currency", currency: "EUR" }).format(item.price);
   const [error, setError] = useState<string | null>(null);
+
+  // Tornando indietro dalla pagina Stripe il browser puo' ripristinare la pagina dalla cache con il pulsante
+  // ancora in "Apertura pagamento…": si riattiva.
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) setBuying(false);
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
 
   const previewHref = `/api/backend/maps/${encodeURIComponent(
     item.slug
@@ -155,6 +237,44 @@ export function MapCard({
       lang,
       metadata: premiumClickMetadata("map_locked"),
     });
+  }
+
+  async function handleBuy() {
+    if (buying || !purchase || !showBuy) return;
+    const goToLogin = () => window.location.assign(loginHref(lang, window.location.pathname));
+    if (!purchase.signedIn) {
+      goToLogin();
+      return;
+    }
+    setBuying(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await apiFetch(
+        `/maps/${encodeURIComponent(item.slug)}/checkout`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang }) },
+        // il rientro al login lo gestisce questa pagina, nella lingua corrente
+        { redirectOnUnauthorized: false }
+      );
+      const outcome = checkoutOutcome(res.status, await res.json().catch(() => null));
+      if (outcome.type === "redirect") {
+        window.location.assign(outcome.url);
+        return;
+      }
+      if (outcome.type === "login") {
+        goToLogin();
+        return;
+      }
+      if (outcome.type === "owned") {
+        setNotice(t.alreadyOwned);
+        purchase.onAccessChanged();
+      } else {
+        setError(outcome.type === "pending" ? t.buyPending : t.buyError);
+      }
+    } catch {
+      setError(t.buyError);
+    }
+    setBuying(false);
   }
 
   async function handleDownload() {
@@ -223,9 +343,15 @@ export function MapCard({
           </p>
         </div>
 
-        <span className="shrink-0 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
-          ⭐ {t.premium}
-        </span>
+        {access === "purchased" ? (
+          <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+            ✓ {t.purchased}
+          </span>
+        ) : (
+          <span className="shrink-0 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
+            ⭐ {t.premium}
+          </span>
+        )}
       </div>
 
       <h2
@@ -253,7 +379,8 @@ export function MapCard({
         </p>
       ) : null}
 
-      {error ? <p className="mb-2 text-xs text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="mb-2 text-xs text-red-600">{error}</p> : null}
+      {notice ? <p role="status" className="mb-2 text-xs text-emerald-700">{notice}</p> : null}
 
       <div className="mt-auto flex flex-col gap-2 pt-2">
         <a
@@ -265,6 +392,13 @@ export function MapCard({
         >
           👁️ {t.preview}
         </a>
+
+        {showBuy ? (
+          <button type="button" onClick={handleBuy} disabled={buying} data-twa-hide="1"
+            className={`${ACTION_BASE} border-transparent bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60`}>
+            {buying ? t.buying : `${t.buy} (${price})`}
+          </button>
+        ) : null}
 
         {canDownloadMap(access) ? (
           <button
@@ -289,14 +423,109 @@ export function MapCard({
   );
 }
 
+type LiveAccess = {
+  owner: number;
+  values: Record<number, { access: MapOverviewItem["access"]; purchasable: boolean }>;
+};
+
+export type ReturnState =
+  | { status: "verifying" | "cancelled" }
+  | { status: ConfirmationResult; returnTo: string };
+
+/**
+ * Ritorno da Stripe sulla pagina mappe (?purchase=success&order=… oppure ?purchase=cancel). Il parametro non
+ * concede nulla: per il successo si chiede al backend lo stato dell'ordine finche' non e' definitivo.
+ */
+function usePurchaseReturn(authLoading: boolean, userId: number | null, onPaid: () => void): ReturnState | null {
+  // Letto dopo il montaggio: la pagina e' statica e non conosce la query string.
+  const [arrival, setArrival] = useState<{ query: ReturnType<typeof readPurchaseReturn>; returnTo: string } | null>(null);
+  const [state, setState] = useState<ReturnState | null>(null);
+
+  useEffect(() => {
+    const query = readPurchaseReturn(window.location.search);
+    if (!query) return;
+    setArrival({ query, returnTo: window.location.pathname + window.location.search });
+    if (query.kind === "cancel") {
+      setState({ status: "cancelled" });
+      window.history.replaceState(window.history.state, "", withoutPurchaseParams(window.location.href));
+    } else {
+      setState({ status: "verifying" });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (arrival?.query?.kind !== "success" || authLoading) return;
+    const { orderId } = arrival.query;
+    const { returnTo } = arrival;
+    if (userId === null) {
+      setState({ status: "unauthorized", returnTo });
+      return;
+    }
+    let cancelled = false;
+    setState({ status: "verifying" });
+    waitForPurchase(
+      async () => {
+        const res = await apiFetch(`/map-purchases/${orderId}/confirm`, { method: "POST" }, { redirectOnUnauthorized: false });
+        return { status: res.status, body: await res.json().catch(() => null) };
+      },
+      { cancelled: () => cancelled }
+    ).then((result) => {
+      if (cancelled) return;
+      setState({ status: result, returnTo });
+      // L'URL si ripulisce solo a esito definitivo: finche' e' in elaborazione, ricaricare riprende la verifica.
+      if (result === "paid" || result === "closed") {
+        window.history.replaceState(window.history.state, "", withoutPurchaseParams(window.location.href));
+      }
+      if (result === "paid") onPaid();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [arrival, authLoading, userId, onPaid]);
+
+  return state;
+}
+
+export function PurchaseReturnBanner({ lang, state }: { lang: Locale; state: ReturnState }) {
+  const t = LABELS[lang];
+  const message: Record<ReturnState["status"], string> = {
+    verifying: t.returnVerifying,
+    paid: t.returnPaid,
+    pending: t.returnPending,
+    closed: t.returnClosed,
+    not_found: t.returnUnknown,
+    unauthorized: t.returnLogin,
+    cancelled: t.returnCancelled,
+  };
+  const tone =
+    state.status === "paid"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+      : state.status === "verifying" || state.status === "cancelled"
+        ? "border-slate-200 bg-white text-slate-800"
+        : "border-amber-200 bg-amber-50 text-amber-900";
+
+  return (
+    <section role="status" aria-live="polite" data-purchase-status={state.status} className={`mt-5 rounded-2xl border p-4 text-sm font-semibold ${tone}`}>
+      <p>{message[state.status]}</p>
+      {"returnTo" in state && (state.status === "unauthorized" || state.status === "not_found") ? (
+        <a href={loginHref(lang, state.returnTo)} className="mt-2 inline-flex min-h-[44px] items-center font-bold underline">
+          {t.login}
+        </a>
+      ) : null}
+    </section>
+  );
+}
+
 export default function MapOverviewGrid({ lang, items }: Props) {
   const t = LABELS[lang];
   const [query, setQuery] = useState("");
   const { loading: authLoading, user } = useAuth();
-  const [liveAccess, setLiveAccess] = useState<Record<
-    number,
-    MapOverviewItem["access"]
-  > | null>(null);
+  const userId = user?.id ?? null;
+  const isTwa = useTwa();
+  const [liveAccess, setLiveAccess] = useState<LiveAccess | null>(null);
+  const [accessVersion, setAccessVersion] = useState(0);
+  const refreshAccess = useCallback(() => setAccessVersion((v) => v + 1), []);
+  const purchaseReturn = usePurchaseReturn(authLoading, userId, refreshAccess);
 
   // items arriva da un fetch server-side non autenticato (cache 1h): per un
   // utente Premium mostrerebbe sempre "locked". Qui rifacciamo la stessa
@@ -304,27 +533,30 @@ export default function MapOverviewGrid({ lang, items }: Props) {
   useEffect(() => {
     let cancelled = false;
 
-    async function refreshAccess() {
-      if (!user) return;
+    async function loadAccess() {
+      if (userId === null) {
+        setLiveAccess(null);
+        return;
+      }
       try {
         const res = await apiFetch(`/maps?lang=${lang}`);
         const json = await res.json().catch(() => null);
         if (!cancelled && Array.isArray(json?.items)) {
-          const map: Record<number, MapOverviewItem["access"]> = {};
-          for (const it of json.items) map[it.id] = it.access;
-          setLiveAccess(map);
+          const values: LiveAccess["values"] = {};
+          for (const it of json.items) values[it.id] = { access: it.access, purchasable: it.purchase_available === true };
+          setLiveAccess({ owner: userId, values });
         }
       } catch {
         // silenzioso: si resta sul fallback SSR (locked)
       }
     }
 
-    if (!authLoading) refreshAccess();
+    if (!authLoading) loadAccess();
 
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, lang]);
+  }, [authLoading, userId, lang, accessVersion]);
 
   // Vista lista: una volta sola quando la pagina ha risorse da mostrare.
   // authLoading in dipendenza cosi' lo status utente e' quello vero, non
@@ -383,6 +615,8 @@ export default function MapOverviewGrid({ lang, items }: Props) {
         </div>
       </section>
 
+      {purchaseReturn ? <PurchaseReturnBanner lang={lang} state={purchaseReturn} /> : null}
+
       {items.length === 0 ? (
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-slate-600">
           {t.empty}
@@ -405,15 +639,22 @@ export default function MapOverviewGrid({ lang, items }: Props) {
             </section>
           ) : (
             <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {filtered.map((item) => (
-                <MapCard
-                  key={item.id}
-                  lang={lang}
-                  item={item}
-                  access={liveAccess?.[item.id] ?? item.access}
-                  userStatus={userStatus}
-                />
-              ))}
+              {filtered.map((item) => {
+                // Per un utente autenticato valgono solo i SUOI dati: finche' non arrivano niente pulsante di
+                // acquisto (un abbonato vedrebbe altrimenti "Acquista" per un istante).
+                const mine = userId !== null && liveAccess?.owner === userId ? liveAccess.values[item.id] : undefined;
+                return (
+                  <MapCard
+                    key={item.id}
+                    lang={lang}
+                    item={{ ...item, purchase_available: userId === null ? item.purchase_available : mine?.purchasable === true }}
+                    access={mine?.access ?? item.access}
+                    userStatus={userStatus}
+                    // Nell'app Android (TWA) nessun checkout, per le norme di pagamento di Google Play.
+                    purchase={authLoading || isTwa ? undefined : { signedIn: userId !== null, onAccessChanged: refreshAccess }}
+                  />
+                );
+              })}
             </section>
           )}
         </>

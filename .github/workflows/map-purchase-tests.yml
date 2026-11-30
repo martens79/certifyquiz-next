@@ -1,0 +1,26 @@
+name: Single map purchase (frontend)
+on:
+  pull_request:
+    paths:
+      - 'src/components/maps/**'
+      - 'src/lib/map-access.ts'
+      - 'src/lib/map-purchase.ts'
+      - 'src/lib/data.ts'
+      - 'tests/map-*.test.tsx'
+      - '.github/workflows/map-purchase-tests.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install eslint src/components/maps/MapOverviewGrid.tsx src/lib/map-purchase.ts src/lib/map-access.ts tests/map-single-purchase.test.tsx
+      - run: npx --no-install tsx --tsconfig tsconfig.test.json --test tests/map-access.test.tsx tests/map-single-purchase.test.tsx

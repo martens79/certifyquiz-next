@@ -5,6 +5,7 @@ import GeoRecommendations from "./GeoRecommendations";
 import Image from "next/image";
 import React from "react";
 
+import { HOME_GEO_ENABLED } from "@/lib/home-geo";
 import { withLang } from "@/lib/i18n";
 import { categoryPath, certificationsPath, type CategoryKey, type Locale } from "@/lib/paths";
 import { trackEvent } from "@/lib/analytics";
@@ -548,7 +549,7 @@ export default function Home({
         </div>
       </header>
 
-      <GeoRecommendations lang={safeLang} />
+      {HOME_GEO_ENABLED && <GeoRecommendations lang={safeLang} />}
 
       {/* Preparation tools precede motivation. Finder stays inside the compact mobile hero. */}
       <div className="flex flex-col">

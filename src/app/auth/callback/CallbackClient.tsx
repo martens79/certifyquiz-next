@@ -11,45 +11,51 @@ const safeRedirectPath = safePostAuthRedirect;
 export default function CallbackClient() {
   const router = useRouter();
   const sp = useSearchParams();
-  // Il token viene tolto dall'URL (replaceState): senza guardia l'effetto ripartirebbe senza token
+  // I parametri vengono tolti dall'URL (replaceState): senza guardia l'effetto ripartirebbe senza parametri
   // e rimanderebbe al login mentre l'accesso e' gia' avvenuto. Una sola esecuzione per visita.
   const startedRef = useRef(false);
 
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
-    const token = sp.get("token");
+    // Il ritorno dall'accesso porta "redirect" e "remember"; la sessione e' nel cookie HttpOnly.
+    const returningFromSignIn = sp.has("remember");
     const redirect = safeRedirectPath(sp.get("redirect"));
     const remember = (sp.get("remember") ?? "1") === "1";
 
-
     (async () => {
-      if (!token) {
-        router.replace(buildPostAuthRecoveryHref(redirect));
-        return;
-      }
-
       const generation = authGeneration();
 
-      // ✅ pulisci URL (evita token in history)
+      // Una ricarica o una visita diretta alla pagina non devono avviare un accesso.
       window.history.replaceState(null, "", "/auth/callback");
 
-      try {
-        const meRes = await fetch(backendUrl("/auth/me"), {
-          method: "GET",
-          headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
-          credentials: "include",
-          cache: "no-store",
-        });
-        if (meRes.ok) {
-          const me = await meRes.json();
-          assertAuthGeneration(generation, true);
-          acceptLoginToken(token, remember, generation);
-          setUser(me.user ?? me, remember);
-          router.replace(redirect);
-          return;
-        }
-      } catch {}
+      if (returningFromSignIn) {
+        try {
+          const refreshRes = await fetch(backendUrl("/auth/refresh"), {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            credentials: "include",
+            cache: "no-store",
+          });
+          const token = refreshRes.ok ? ((await refreshRes.json()) as { token?: string }).token : undefined;
+          if (token && generation === authGeneration()) {
+            const meRes = await fetch(backendUrl("/auth/me"), {
+              method: "GET",
+              headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+              credentials: "include",
+              cache: "no-store",
+            });
+            if (meRes.ok) {
+              const me = await meRes.json();
+              assertAuthGeneration(generation, true);
+              acceptLoginToken(token, remember, generation);
+              setUser(me.user ?? me, remember);
+              router.replace(redirect);
+              return;
+            }
+          }
+        } catch {}
+      }
 
       if (generation === authGeneration()) router.replace(buildPostAuthRecoveryHref(redirect));
     })();
