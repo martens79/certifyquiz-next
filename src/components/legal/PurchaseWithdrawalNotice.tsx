@@ -39,14 +39,13 @@ export default function PurchaseWithdrawalNotice({
       </p>
     );
   }
-  // Le classi del testo stanno sui <p>: la regola globale su `p` ignorerebbe quelle ereditate dal contenitore.
-  const text = "text-xs leading-5 text-slate-600";
+  // Un unico riquadro con testo continuo: stesse informazioni, meno altezza. Le classi stanno sul <p>: la regola
+  // globale su `p` ignorerebbe quelle ereditate dal contenitore.
   return (
-    <div data-withdrawal-notice={kind} className={`text-left ${className}`}>
-      <p className={text}>
-        <strong className="text-slate-800">{t.title}.</strong> {t.right[kind]} {t.difference[kind]}
+    <div data-withdrawal-notice={kind} className={`rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-left ${className}`}>
+      <p className="text-[11px] leading-4 text-slate-600 sm:text-xs sm:leading-[1.15rem]">
+        <strong className="text-slate-800">{t.title}.</strong> {t.right[kind]} {t.difference[kind]} {links}
       </p>
-      <p className={`mt-1 ${text}`}>{links}</p>
     </div>
   );
 }
