@@ -14,6 +14,8 @@ type Copy = {
   difference: Record<PurchaseKind, string>;
   compact: Record<PurchaseKind, string>;
   terms: string;
+  /** Etichetta dell'accordion che apre il testo completo sul recesso. */
+  summary: string;
 };
 
 export const PURCHASE_NOTICE: Record<Locale, Copy> = {
@@ -32,6 +34,7 @@ export const PURCHASE_NOTICE: Record<Locale, Copy> = {
       package: "14 giorni per recedere dal contratto.",
     },
     terms: "Condizioni di vendita e modulo di recesso",
+    summary: "Condizioni di recesso",
   },
   en: {
     title: "Right of withdrawal",
@@ -48,6 +51,7 @@ export const PURCHASE_NOTICE: Record<Locale, Copy> = {
       package: "14 days to withdraw from the contract.",
     },
     terms: "Terms of sale and withdrawal form",
+    summary: "Withdrawal conditions",
   },
   fr: {
     title: "Droit de rétractation",
@@ -64,6 +68,7 @@ export const PURCHASE_NOTICE: Record<Locale, Copy> = {
       package: "14 jours pour vous rétracter du contrat.",
     },
     terms: "Conditions de vente et formulaire de rétractation",
+    summary: "Conditions de rétractation",
   },
   es: {
     title: "Derecho de desistimiento",
@@ -80,6 +85,7 @@ export const PURCHASE_NOTICE: Record<Locale, Copy> = {
       package: "14 días para desistir del contrato.",
     },
     terms: "Condiciones de venta y formulario de desistimiento",
+    summary: "Condiciones de desistimiento",
   },
 };
 
