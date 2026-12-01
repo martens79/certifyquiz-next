@@ -40,6 +40,7 @@ import { detectTwa, localeFromPathname } from "@/lib/twa";
 import TwaNotice from "@/components/twa/TwaNotice";
 import PlanChangePanel from "@/components/billing/PlanChangePanel";
 import BlackFridayOffer from '@/components/billing/BlackFridayOffer';
+import PurchaseWithdrawalNotice from '@/components/legal/PurchaseWithdrawalNotice';
 
 type Lang = "it" | "es" | "en" | "fr";
 const RESUME_WAIT_MS = 6000;
@@ -649,12 +650,14 @@ function ExplanationsUsedNote({ t, used, limit }: { t: CopyEntry; used: number; 
 }
 
 function CtaBlock({
+  lang,
   t,
   activePlan,
   isLoading,
   isPromoLink,
   onCta,
 }: {
+  lang: Lang;
   t: CopyEntry;
   activePlan: PlanOption;
   isLoading: boolean;
@@ -682,6 +685,7 @@ function CtaBlock({
           {activePlan.id === "premium_weekly" ? t.weeklyNote : isMonthly ? t.subCtaMonthly : t.subCta}
         </p>
       )}
+      <PurchaseWithdrawalNotice lang={lang} kind="subscription" className="mt-3 max-w-2xl" />
     </div>
   );
 }
@@ -715,7 +719,7 @@ function TableCell({ value, yes, no }: { value: string; yes: string; no: string 
   );
 }
 
-function ComparisonTable({ t, s, onCta, isLoading, activePlan, isPromoLink }: { t: CopyEntry; s: StoryEntry; onCta: () => void; isLoading: boolean; activePlan: PlanOption; isPromoLink: boolean }) {
+function ComparisonTable({ lang, t, s, onCta, isLoading, activePlan, isPromoLink }: { lang: Lang; t: CopyEntry; s: StoryEntry; onCta: () => void; isLoading: boolean; activePlan: PlanOption; isPromoLink: boolean }) {
   const isMonthly = activePlan.id === "premium_monthly";
   return (
     <section className="mt-8 overflow-hidden rounded-2xl border border-gray-200" aria-labelledby="premium-compare">
@@ -756,6 +760,7 @@ function ComparisonTable({ t, s, onCta, isLoading, activePlan, isPromoLink }: { 
         {isMonthly && !isPromoLink && (
           <p className="mt-2 text-xs text-gray-600">{t.subCtaMonthly}</p>
         )}
+        <PurchaseWithdrawalNotice lang={lang} kind="subscription" className="mx-auto mt-3 max-w-2xl" />
       </div>
     </section>
   );
@@ -870,6 +875,7 @@ function ValueJourney({ s, children }: { s: StoryEntry; children: React.ReactNod
 // Barra CTA per smartphone: compare quando la CTA dell'hero esce dallo schermo e
 // sparisce quando si raggiunge (o si supera) la CTA finale. Usa lo stesso checkout.
 function StickyCtaBar({
+  lang,
   t,
   s,
   isAnonymous,
@@ -878,6 +884,7 @@ function StickyCtaBar({
   isLoading,
   onCta,
 }: {
+  lang: Lang;
   t: CopyEntry;
   s: StoryEntry;
   isAnonymous: boolean;
@@ -910,6 +917,7 @@ function StickyCtaBar({
           {isLoading ? t.ctaLoading : isAnonymous ? s.stickyCtaAnon : t.cta}
         </button>
       </div>
+      <PurchaseWithdrawalNotice lang={lang} kind="subscription" compact className="mx-auto mt-1 max-w-xl" />
     </div>
   );
 }
@@ -1351,7 +1359,7 @@ function PremiumPricingView({ forceLang }: Props) {
 
           {/* CTA principale */}
           <div ref={heroCtaRef}>
-            <CtaBlock t={t} activePlan={activePlan} isLoading={isLoading} isPromoLink={isPromoLink} onCta={startCheckout} />
+            <CtaBlock lang={lang} t={t} activePlan={activePlan} isLoading={isLoading} isPromoLink={isPromoLink} onCta={startCheckout} />
           </div>
 
           <TrustStrip s={story} />
@@ -1360,7 +1368,7 @@ function PremiumPricingView({ forceLang }: Props) {
         <div className="px-4 py-6 sm:px-6">
           {/* Percorso di valore: dallo studio gratuito a cio' che aggiunge Premium. */}
           <ValueJourney s={story}>
-            <CtaBlock t={t} activePlan={activePlan} isLoading={isLoading} isPromoLink={isPromoLink} onCta={startCheckout} />
+            <CtaBlock lang={lang} t={t} activePlan={activePlan} isLoading={isLoading} isPromoLink={isPromoLink} onCta={startCheckout} />
           </ValueJourney>
 
           {/* Cosa include */}
@@ -1374,7 +1382,7 @@ function PremiumPricingView({ forceLang }: Props) {
             </div>
           </section>
 
-          <ComparisonTable t={t} s={story} onCta={startCheckout} isLoading={isLoading} activePlan={activePlan} isPromoLink={isPromoLink} />
+          <ComparisonTable lang={lang} t={t} s={story} onCta={startCheckout} isLoading={isLoading} activePlan={activePlan} isPromoLink={isPromoLink} />
 
           <PriceClarity t={t} isPromoLink={isPromoLink} />
 
@@ -1405,13 +1413,14 @@ function PremiumPricingView({ forceLang }: Props) {
                   {activePlan.id === "premium_weekly" ? t.weeklyNote : isMonthly ? t.subCtaMonthly : t.subCta}
                 </p>
               )}
+              <PurchaseWithdrawalNotice lang={lang} kind="subscription" className="mt-3 max-w-2xl" />
             </div>
           </div>
         </div>
       </div>
 
       {showStickyCta && (
-        <StickyCtaBar t={t} s={story} isAnonymous={isAnonymous} activePlan={activePlan} isPromoLink={isPromoLink} isLoading={isLoading} onCta={startCheckout} />
+        <StickyCtaBar lang={lang} t={t} s={story} isAnonymous={isAnonymous} activePlan={activePlan} isPromoLink={isPromoLink} isLoading={isLoading} onCta={startCheckout} />
       )}
     </main>
   );

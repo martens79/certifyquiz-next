@@ -26,6 +26,7 @@ import { resolveCommercialOrigin } from "@/lib/commercial-origin";
 import { readPostGateCohort } from "@/lib/post-gate-tracking";
 import { packageReturnPath, readPackageIntent, savePackageIntent } from "@/lib/package-intent";
 import { isCheckoutAllowedHost, CHECKOUT_BLOCKED_NOTICE } from "@/lib/checkout-intent";
+import PurchaseWithdrawalNotice from "@/components/legal/PurchaseWithdrawalNotice";
 import {
   accessValidityLabel,
   activeUntilLabel,
@@ -313,6 +314,8 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
           {activeUntil ? <p className="mt-3 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800">{activeUntil}</p> : null}
           {renewal ? <p className="mt-1 text-xs text-slate-500">{t.renewNote}</p> : null}
           <button type="button" disabled={blocked || authLoading || busy !== null} onClick={() => checkout(o)} className="mt-4 min-h-11 w-full rounded-lg bg-slate-950 px-2 py-2 text-sm font-bold text-white disabled:opacity-50">{label}</button>
+          {/* Dolphin e Octopus: informativa sul recesso accanto al pulsante di acquisto. */}
+          {blocked ? null : <PurchaseWithdrawalNotice lang={lang} kind="package" className="mt-2" />}
           <ul className="mt-4 border-t border-slate-200 pt-3 space-y-1 text-sm leading-snug">{packageFeatures(o.productCode, counts, lang, o.includedResources).map((f) => <li key={f}>✓ {f}</li>)}</ul>
 
         </article>;

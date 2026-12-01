@@ -485,6 +485,14 @@ export const scenariosPath = (lang: Locale): string => {
   return base ? `${base}/${slug}` : `/${slug}`;
 };
 
+/** Pagina della funzione di recesso: stessi percorsi di WITHDRAW_PATH in lib/withdrawal. */
+export const WITHDRAW_SLUG_BY_LANG: Record<Locale, string> = {
+  it: "recesso",
+  en: "withdraw",
+  fr: "retractation",
+  es: "desistimiento",
+};
+
 export const GAMES_SLUG_BY_LANG: Record<Locale, string> = {
   it: "giochi",
   en: "games",
