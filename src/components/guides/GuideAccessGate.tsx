@@ -13,6 +13,8 @@ import { apiFetch } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useTwa } from "@/hooks/useTwa";
 import TwaNotice from "@/components/twa/TwaNotice";
+import WithdrawalConsentCheckbox from "@/components/legal/WithdrawalConsentCheckbox";
+import { WITHDRAWAL_CONSENT_UI, isWithdrawalConsentError, withdrawalConsentPayload } from "@/lib/withdrawal-consent";
 import {
   analyticsUserStateFrom,
   getAnonymousSessionId,
@@ -120,6 +122,10 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
   const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Consenso sul recesso: mai preselezionato, richiesto prima del pagamento.
+  const [consent, setConsent] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
+  const consentRef = useRef<HTMLInputElement>(null);
   const paywallTrackedRef = useRef(false);
 
   useEffect(() => {
@@ -176,6 +182,11 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
 
   async function handleBuy() {
     setError(null);
+    if (!consent) {
+      setConsentMissing(true);
+      consentRef.current?.focus();
+      return;
+    }
     setLoading(true);
 
     try {
@@ -214,10 +225,17 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
           session_id: getAnonymousSessionId() ?? null,
           visitor_id: getAnonymousVisitorId() ?? null,
           paywall_type: "guide",
+          withdrawal_consent: withdrawalConsentPayload(lang),
         }),
       });
 
       const data = await res.json().catch(() => null);
+
+      if (isWithdrawalConsentError(data?.error)) {
+        setError(WITHDRAWAL_CONSENT_UI[lang].outdated);
+        setLoading(false);
+        return;
+      }
 
       if (!res.ok || !data?.url) {
         throw new Error("checkout_failed");
@@ -250,7 +268,7 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
         </p>
       )}
 
-      {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}
 
       {!loggedIn ? (
         <>
@@ -284,6 +302,21 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
           >
             {COPY.premiumCta[lang]}
           </Link>
+
+          {/* Riguarda solo l'acquisto singolo della guida, non Premium. */}
+          <div className="mb-3">
+            <WithdrawalConsentCheckbox
+              lang={lang}
+              id="guide-withdrawal-consent"
+              checked={consent}
+              invalid={consentMissing}
+              inputRef={consentRef}
+              onChange={(value) => {
+                setConsent(value);
+                if (value) setConsentMissing(false);
+              }}
+            />
+          </div>
 
           <button
             type="button"
