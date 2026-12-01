@@ -270,7 +270,7 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
 
   return <>
     {shortcutHost?.nodeType === 1 && publicOfferAvailable && !data?.premium ? createPortal(<a href="#packages" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-blue-600 px-4 py-2 text-sm font-bold text-blue-800 hover:bg-blue-50">{{it:"Scopri i pacchetti di studio",en:"Explore study packages",fr:"Découvrir les packs de préparation",es:"Ver paquetes de estudio"}[lang]}</a>, shortcutHost) : null}
-    <section id="packages" className="mb-6 scroll-mt-24 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6 [&_article:has([data-package-selected])]:scroll-mt-24 [&_article:has([data-package-selected])]:ring-2 [&_article:has([data-package-selected])]:ring-indigo-600" aria-labelledby="package-title">
+    <section id="packages" className="mb-6 scroll-mt-24 rounded-2xl border border-slate-200 bg-slate-50 text-slate-900 p-4 sm:p-6 [&_article:has([data-package-selected])]:scroll-mt-24 [&_article:has([data-package-selected])]:ring-2 [&_article:has([data-package-selected])]:ring-indigo-600" aria-labelledby="package-title">
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
       <h2 id="package-title" className="text-xl font-black text-slate-950">{t.title}</h2>
       {data?.darkLaunch && isAdmin ? <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">{t.inactive}</span> : null}
@@ -281,8 +281,8 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
         <h3 className="font-black">{t.free}</h3>
         <p className="mt-3 text-2xl font-black">{new Intl.NumberFormat(lang === "en" ? "en-IE" : lang, { style: "currency", currency: offers[0].currency, maximumFractionDigits: 0 }).format(0)}</p>
         <p className="mt-2 text-sm leading-snug text-slate-600">{{it:"Inizia senza pagare",en:"Start without paying",fr:"Commencez sans payer",es:"Empieza sin pagar"}[lang]}</p>
-        {freeQuizHref ? <><a href={freeQuizHref} className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-2 py-2 text-center text-sm font-bold text-white hover:bg-blue-700">{{it:"Inizia gratis",en:"Start free",fr:"Commencer gratuitement",es:"Empezar gratis"}[lang]}</a></> : null}
-        <ul className="mt-4 border-t border-slate-200 pt-3 space-y-1 text-sm leading-snug">{comparison.free.map(feature => <li key={feature}>✓ {feature}</li>)}</ul>
+        <ul className="mt-4 flex-1 border-t border-slate-200 pt-3 space-y-1 text-sm leading-snug">{comparison.free.map(feature => <li key={feature}>✓ {feature}</li>)}</ul>
+        {freeQuizHref ? <><a href={freeQuizHref} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-2 py-2 text-center text-sm font-bold text-white! hover:bg-blue-700">{{it:"Inizia gratis",en:"Start free",fr:"Commencer gratuitement",es:"Empezar gratis"}[lang]}</a></> : null}
       </article>
       {offers.map((o) => {
         const complete = packageKind(o.productCode) === "complete";
@@ -313,19 +313,18 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
           {scopeNote ? <p className="mt-2 text-xs text-slate-600">{scopeNote}</p> : null}
           {activeUntil ? <p className="mt-3 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800">{activeUntil}</p> : null}
           {renewal ? <p className="mt-1 text-xs text-slate-500">{t.renewNote}</p> : null}
-          <button type="button" disabled={blocked || authLoading || busy !== null} onClick={() => checkout(o)} className="mt-4 min-h-11 w-full rounded-lg bg-slate-950 px-2 py-2 text-sm font-bold text-white disabled:opacity-50">{label}</button>
+          <ul className="mt-4 flex-1 border-t border-slate-200 pt-3 space-y-1 text-sm leading-snug">{packageFeatures(o.productCode, counts, lang, o.includedResources).map((f) => <li key={f}>✓ {f}</li>)}</ul>
           {/* Dolphin e Octopus: informativa sul recesso accanto al pulsante di acquisto. */}
-          {blocked ? null : <PurchaseWithdrawalNotice lang={lang} kind="package" className="mt-2" />}
-          <ul className="mt-4 border-t border-slate-200 pt-3 space-y-1 text-sm leading-snug">{packageFeatures(o.productCode, counts, lang, o.includedResources).map((f) => <li key={f}>✓ {f}</li>)}</ul>
-
+          {blocked ? null : <PurchaseWithdrawalNotice lang={lang} kind="package" className="mt-3" />}
+          <button type="button" disabled={blocked || authLoading || busy !== null} onClick={() => checkout(o)} className="mt-3 min-h-11 w-full rounded-lg bg-slate-950 px-2 py-2 text-sm font-bold text-white disabled:opacity-50">{label}</button>
         </article>;
       })}
       <article className="flex min-w-0 flex-col rounded-xl border border-blue-300 bg-blue-950 p-3 text-white sm:p-4">
         <h3 className="font-black">Premium</h3>
         <p className="mt-3 text-lg font-black">{comparison.subscription}</p>
         <p className="mt-2 text-sm leading-snug text-blue-100">{{it:"Accesso all’intero catalogo",en:"Access the entire catalog",fr:"Accès à tout le catalogue",es:"Acceso a todo el catálogo"}[lang]}</p>
-        <a href={`${pricingPath(lang)}?source=package_offers&cta=package_offers_premium&certification_slug=${encodeURIComponent(certificationSlug)}`} className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-white px-2 py-2 text-center text-sm font-bold text-blue-950">{t.premiumCta}</a>
-        <ul className="mt-4 border-t border-blue-300/40 pt-3 space-y-1 text-sm leading-snug text-blue-100">{comparison.premium.map(feature => <li key={feature}>✓ {feature}</li>)}</ul>
+        <ul className="mt-4 flex-1 border-t border-blue-300/40 pt-3 space-y-1 text-sm leading-snug text-blue-100">{comparison.premium.map(feature => <li key={feature}>✓ {feature}</li>)}</ul>
+        <a href={`${pricingPath(lang)}?source=package_offers&cta=package_offers_premium&certification_slug=${encodeURIComponent(certificationSlug)}`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-white px-2 py-2 text-center text-sm font-bold text-blue-950!">{t.premiumCta}</a>
       </article>
     </div>
     {error ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
