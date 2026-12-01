@@ -5,7 +5,7 @@
 
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0; }
 .tab { border: 1px solid transparent; background: none; padding: 9px 12px; border-radius: 10px 10px 0 0; font-weight: 800;
-  color: #475569; cursor: pointer; white-space: nowrap; }
+  color: #475569; cursor: pointer; white-space: nowrap; flex: 0 0 auto; }
 .tab[aria-selected="true"] { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
 
 .kpiGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }

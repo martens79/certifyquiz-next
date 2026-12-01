@@ -193,10 +193,11 @@ function ChartsSection({ data, error, range, onRange }: { data: ChartsResponse |
           <figcaption className={s.kpiLabel}>Vendite per tipologia di prodotto (numero)</figcaption>
           <div className={s.chartBox} role="img" aria-label="Vendite per tipologia di prodotto">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={byCategory} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+              {/* Barre orizzontali: le etichette di categoria restano leggibili anche su mobile. */}
+              <BarChart data={byCategory} layout="vertical" margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={36} />
+                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={110} interval={0} />
                 <Tooltip /><Legend />
                 <Bar dataKey="current" name="Periodo" fill="#2563eb" />
                 <Bar dataKey="previous" name="Precedente" fill="#cbd5e1" />
