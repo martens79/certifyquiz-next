@@ -16,6 +16,7 @@ import rehypeStringify from "rehype-stringify";
 
 import { locales, type Locale } from "@/lib/i18n";
 import { seo } from "@/dict/seo";
+import ConsumerTermsSections from "@/components/legal/ConsumerTermsSections";
 
 /* -------------------------- Slug localizzati -------------------------- */
 const PAGES = {
@@ -149,6 +150,7 @@ export default async function Page(
         className="prose prose-zinc dark:prose-invert"
         dangerouslySetInnerHTML={{ __html: html }}
       />
+      {key === "terms" ? <ConsumerTermsSections lang={lang} /> : null}
     </main>
   );
 }

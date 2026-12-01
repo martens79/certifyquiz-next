@@ -3,6 +3,8 @@
 // richiesta di checkout e attesa della conferma. Nessuno di questi passaggi concede accessi: lo stato lo decide
 // il backend (webhook Stripe o verifica server della sessione).
 
+import { isWithdrawalConsentError } from "./withdrawal-consent";
+
 export type PurchaseReturn = { kind: "success"; orderId: string } | { kind: "cancel" } | null;
 
 const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -29,6 +31,7 @@ export type CheckoutOutcome =
   | { type: "owned" }
   | { type: "pending" }
   | { type: "login" }
+  | { type: "consent" }
   | { type: "error" };
 
 /** Traduce la risposta di POST /maps/:slug/checkout. Si accetta solo la pagina di pagamento ospitata da Stripe. */
@@ -36,6 +39,7 @@ export function checkoutOutcome(status: number, body: unknown): CheckoutOutcome 
   const data = (body ?? {}) as { url?: unknown; error?: unknown };
   if (status === 401) return { type: "login" };
   if (data.error === "already_has_access") return { type: "owned" };
+  if (isWithdrawalConsentError(data.error)) return { type: "consent" };
   if (data.error === "checkout_in_progress" || data.error === "payment_pending") return { type: "pending" };
   if (status !== 200 || typeof data.url !== "string") return { type: "error" };
   try {

@@ -1,6 +1,10 @@
 // src/app/[lang]/terms/page.tsx
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import ConsumerTermsSections from "@/components/legal/ConsumerTermsSections";
+
+// Data dell'ultima modifica reale del testo: va aggiornata a mano insieme ai termini.
+const UPDATED = "2026-11-30";
 
 type Lang = "it" | "en" | "fr" | "es";
 const ALL: Lang[] = ["it", "en", "fr", "es"];
@@ -143,19 +147,20 @@ export default async function TermsPage(
 ) {
   const { lang: raw } = await props.params;
   const lang: Lang = ALL.includes(raw) ? raw : "it";
-  const today = new Date().toISOString().slice(0, 10);
-
   return (
     <main className="mx-auto max-w-3xl px-6 py-10 text-slate-800">
       <h1 className="text-2xl font-bold">{getLabel(T.title, lang)}</h1>
       <p className="mt-1 text-xs text-slate-500">
-        {getLabel(T.updated, lang)} {today}
+        {getLabel(T.updated, lang)} {UPDATED}
       </p>
 
       <Section title={getLabel(T.intro, lang)} />
       <Section title={getLabel(T.service, lang)}>{getLabel(T.serviceTxt, lang)}</Section>
       <Section title={getLabel(T.registration, lang)}>{getLabel(T.registrationTxt, lang)}</Section>
       <Section title={getLabel(T.payments, lang)}>{getLabel(T.paymentsTxt, lang)}</Section>
+
+      <ConsumerTermsSections lang={lang} />
+
       <Section title={getLabel(T.content, lang)}>{getLabel(T.contentTxt, lang)}</Section>
       <Section title={getLabel(T.liability, lang)}>{getLabel(T.liabilityTxt, lang)}</Section>
       <Section title={getLabel(T.changes, lang)}>{getLabel(T.changesTxt, lang)}</Section>

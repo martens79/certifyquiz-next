@@ -1,4 +1,4 @@
-name: Single map purchase (frontend)
+name: PDF purchases (frontend)
 on:
   pull_request:
     paths:
@@ -6,6 +6,14 @@ on:
       - 'src/lib/map-access.ts'
       - 'src/lib/map-purchase.ts'
       - 'src/lib/data.ts'
+      - 'src/lib/withdrawal-consent.ts'
+      - 'src/lib/legal/**'
+      - 'src/components/legal/**'
+      - 'src/components/guides/GuideAccessGate.tsx'
+      - 'src/app/**/terms/**'
+      - 'src/app/*lang*/*page*/**'
+      - 'content/legal/**'
+      - 'tests/withdrawal-consent.test.tsx'
       - 'tests/map-*.test.tsx'
       - '.github/workflows/map-purchase-tests.yml'
 permissions:
@@ -22,5 +30,5 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npx --no-install eslint src/components/maps/MapOverviewGrid.tsx src/lib/map-purchase.ts src/lib/map-access.ts tests/map-single-purchase.test.tsx
-      - run: npx --no-install tsx --tsconfig tsconfig.test.json --test tests/map-access.test.tsx tests/map-single-purchase.test.tsx
+      - run: npx --no-install eslint src/components/maps/MapOverviewGrid.tsx src/lib/map-purchase.ts src/lib/map-access.ts src/lib/withdrawal-consent.ts src/lib/legal/digital-content-terms.ts src/components/legal/WithdrawalConsentCheckbox.tsx src/components/legal/ConsumerTermsSections.tsx "src/app/[lang]/[page]/page.tsx" src/components/guides/GuideAccessGate.tsx tests/map-single-purchase.test.tsx tests/withdrawal-consent.test.tsx
+      - run: npx --no-install tsx --tsconfig tsconfig.test.json --test tests/map-access.test.tsx tests/map-single-purchase.test.tsx tests/withdrawal-consent.test.tsx
