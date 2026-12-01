@@ -276,13 +276,16 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
       {data?.darkLaunch && isAdmin ? <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">{t.inactive}</span> : null}
     </div>
     {data?.premium ? <p className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">{t.warning}</p> : null}
-    <div className={`grid items-stretch gap-3 sm:grid-cols-2 ${offers.length === 2 ? "xl:grid-cols-4" : offers.length === 1 ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
-      <article className="flex min-w-0 flex-col rounded-xl border bg-white p-3 sm:p-4">
+    {/* Ogni scheda ha cinque righe: nome, prezzo, durata/pagamento, pulsante, poi informativa e funzioni. Le prime quattro sono
+        condivise (subgrid): i pulsanti restano alla stessa quota anche se titoli e note hanno altezze diverse; aprire
+        l'accordion allunga solo la propria scheda. */}
+    <div className={`grid items-stretch gap-x-3 gap-y-0 sm:grid-cols-2 ${offers.length === 2 ? "xl:grid-cols-4" : offers.length === 1 ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
+      <article className="mb-3 grid min-w-0 grid-rows-subgrid content-start rounded-xl border bg-white p-3 sm:p-4 row-span-5">
         <h3 className="font-black">{t.free}</h3>
         <p className="mt-3 text-2xl font-black">{new Intl.NumberFormat(lang === "en" ? "en-IE" : lang, { style: "currency", currency: offers[0].currency, maximumFractionDigits: 0 }).format(0)}</p>
         <p className="mt-2 text-sm leading-snug text-slate-600">{{it:"Inizia senza pagare",en:"Start without paying",fr:"Commencez sans payer",es:"Empieza sin pagar"}[lang]}</p>
-        <ul className="mt-4 flex-1 border-t border-slate-200 pt-3 space-y-1 text-sm leading-snug">{comparison.free.map(feature => <li key={feature}>✓ {feature}</li>)}</ul>
-        {freeQuizHref ? <><a href={freeQuizHref} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-2 py-2 text-center text-sm font-bold text-white! hover:bg-blue-700">{{it:"Inizia gratis",en:"Start free",fr:"Commencer gratuitement",es:"Empezar gratis"}[lang]}</a></> : null}
+        <div>{freeQuizHref ? <a href={freeQuizHref} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-2 py-2 text-center text-sm font-bold text-white! hover:bg-blue-700">{{it:"Inizia gratis",en:"Start free",fr:"Commencer gratuitement",es:"Empezar gratis"}[lang]}</a> : null}</div>
+        <ul className="mt-4 border-t border-slate-200 pt-3 space-y-1 text-sm leading-snug">{comparison.free.map(feature => <li key={feature}>✓ {feature}</li>)}</ul>
       </article>
       {offers.map((o) => {
         const complete = packageKind(o.productCode) === "complete";
@@ -296,35 +299,44 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
           : data?.premium ? `${t.getPack} ${complete ? "Complete" : "Study"}`
           : complete && data?.owned?.tier === "dolphin-study" ? t.upgrade
           : t.buy;
-        return <article key={o.code} className={`relative flex min-w-0 flex-col rounded-xl border p-3 sm:p-4 ${complete ? "border-indigo-400 bg-indigo-50 shadow-sm" : "bg-white"}`}>
-          <div id={`package-offer-${o.code}`} className="scroll-mt-24" />
+        return <article key={o.code} className={`relative mb-3 grid min-w-0 grid-rows-subgrid content-start rounded-xl border p-3 sm:p-4 row-span-5 ${complete ? "border-indigo-400 bg-indigo-50 shadow-sm" : "bg-white"}`}>
           {complete ? <span className="absolute -top-2.5 right-3 rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold uppercase text-white">{t.recommended}</span> : null}
           <h3 className="font-black text-slate-950">{packageDisplayName(o.productCode, certificationName, lang)}</h3>
-          {selectedOffer === o.code ? <p id="package-resume" data-package-selected role="status" className="mt-2 text-sm font-semibold text-indigo-900">{{
-            it: "Pacchetto selezionato. Verifica l'offerta e conferma per continuare.",
-            en: "Selected package. Review the offer and confirm to continue.",
-            fr: "Pack sélectionné. Vérifiez l'offre et confirmez pour continuer.",
-            es: "Paquete seleccionado. Revisa la oferta y confirma para continuar.",
-          }[lang]}</p> : null}
-          <p className="text-sm leading-snug text-slate-600">{packageTagline(o.productCode, lang)}</p>
           <p className="mt-3 text-2xl font-black">{money(o)}</p>
-          <p className="text-xs font-bold uppercase text-slate-500">{oneTimePaymentLabel(lang)}</p>
-          <p className="mt-1 text-sm font-semibold text-indigo-900">{accessValidityLabel(o.accessDurationDays, lang)}</p>
-          {scopeNote ? <p className="mt-2 text-xs text-slate-600">{scopeNote}</p> : null}
-          {activeUntil ? <p className="mt-3 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800">{activeUntil}</p> : null}
-          {renewal ? <p className="mt-1 text-xs text-slate-500">{t.renewNote}</p> : null}
-          <ul className="mt-4 flex-1 border-t border-slate-200 pt-3 space-y-1 text-sm leading-snug">{packageFeatures(o.productCode, counts, lang, o.includedResources).map((f) => <li key={f}>✓ {f}</li>)}</ul>
-          {/* Dolphin e Octopus: informativa sul recesso accanto al pulsante di acquisto. */}
-          {blocked ? null : <PurchaseWithdrawalNotice lang={lang} kind="package" className="mt-3" />}
-          <button type="button" disabled={blocked || authLoading || busy !== null} onClick={() => checkout(o)} className="mt-3 min-h-11 w-full rounded-lg bg-slate-950 px-2 py-2 text-sm font-bold text-white disabled:opacity-50">{label}</button>
+          <div className="mt-1">
+            <p className="text-xs font-bold uppercase text-slate-500">{oneTimePaymentLabel(lang)}</p>
+            <p className="mt-1 text-sm font-semibold text-indigo-900">{accessValidityLabel(o.accessDurationDays, lang)}</p>
+            {scopeNote ? <p className="mt-2 text-xs text-slate-600">{scopeNote}</p> : null}
+            {activeUntil ? <p className="mt-2 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800">{activeUntil}</p> : null}
+          </div>
+          <div className="mt-3">
+            {/* Ancora dell'offerta: assoluta (si posiziona sulla scheda, non occupa una riga) e accanto al messaggio di selezione. */}
+            <div id={`package-offer-${o.code}`} className="pointer-events-none absolute inset-x-0 top-0 scroll-mt-24" aria-hidden="true" />
+            <button type="button" disabled={blocked || authLoading || busy !== null} onClick={() => checkout(o)} className="min-h-11 w-full rounded-lg bg-slate-950 px-2 py-2 text-sm font-bold text-white disabled:opacity-50">{label}</button>
+            {renewal ? <p className="mt-1 text-xs text-slate-500">{t.renewNote}</p> : null}
+            {selectedOffer === o.code ? <p id="package-resume" data-package-selected role="status" className="mt-2 text-sm font-semibold text-indigo-900">{{
+              it: "Pacchetto selezionato. Verifica l'offerta e conferma per continuare.",
+              en: "Selected package. Review the offer and confirm to continue.",
+              fr: "Pack sélectionné. Vérifiez l'offre et confirmez pour continuer.",
+              es: "Paquete seleccionado. Revisa la oferta y confirma para continuar.",
+            }[lang]}</p> : null}
+          </div>
+          {/* Dolphin e Octopus: informativa sul recesso subito sotto il pulsante di acquisto. */}
+          <div>
+            {blocked ? null : <PurchaseWithdrawalNotice lang={lang} kind="package" className="mt-3" />}
+            <div className="mt-4 border-t border-slate-200 pt-3">
+              <p className="text-sm leading-snug text-slate-600">{packageTagline(o.productCode, lang)}</p>
+              <ul className="mt-2 space-y-1 text-sm leading-snug">{packageFeatures(o.productCode, counts, lang, o.includedResources).map((f) => <li key={f}>✓ {f}</li>)}</ul>
+            </div>
+          </div>
         </article>;
       })}
-      <article className="flex min-w-0 flex-col rounded-xl border border-blue-300 bg-blue-950 p-3 text-white sm:p-4">
+      <article className="mb-3 grid min-w-0 grid-rows-subgrid content-start rounded-xl border border-blue-300 bg-blue-950 p-3 text-white sm:p-4 row-span-5">
         <h3 className="font-black">Premium</h3>
         <p className="mt-3 text-lg font-black">{comparison.subscription}</p>
         <p className="mt-2 text-sm leading-snug text-blue-100">{{it:"Accesso all’intero catalogo",en:"Access the entire catalog",fr:"Accès à tout le catalogue",es:"Acceso a todo el catálogo"}[lang]}</p>
-        <ul className="mt-4 flex-1 border-t border-blue-300/40 pt-3 space-y-1 text-sm leading-snug text-blue-100">{comparison.premium.map(feature => <li key={feature}>✓ {feature}</li>)}</ul>
-        <a href={`${pricingPath(lang)}?source=package_offers&cta=package_offers_premium&certification_slug=${encodeURIComponent(certificationSlug)}`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-white px-2 py-2 text-center text-sm font-bold text-blue-950!">{t.premiumCta}</a>
+        <div><a href={`${pricingPath(lang)}?source=package_offers&cta=package_offers_premium&certification_slug=${encodeURIComponent(certificationSlug)}`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-white px-2 py-2 text-center text-sm font-bold text-blue-950!">{t.premiumCta}</a></div>
+        <ul className="mt-4 border-t border-blue-300/40 pt-3 space-y-1 text-sm leading-snug text-blue-100">{comparison.premium.map(feature => <li key={feature}>✓ {feature}</li>)}</ul>
       </article>
     </div>
     {error ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
