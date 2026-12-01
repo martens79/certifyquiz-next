@@ -47,6 +47,7 @@
 .alert { border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; padding: 12px; border-radius: 12px; }
 .note { border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; padding: 10px 12px; border-radius: 12px; font-size: 13px; }
 .notes { margin: 0; padding-left: 18px; color: #475569; font-size: 13px; display: grid; gap: 4px; }
+.feeNote { margin: 0 0 10px; color: #475569; font-size: 13px; }
 
 .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin-top: 10px; font-size: 13px; }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }

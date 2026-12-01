@@ -37,7 +37,10 @@ export default function SummaryPanel({ token }: { token: string }) {
       <ErrorBox error={sum.error} />
 
       <section className={s.section} aria-label="Incassi netti">
-        <h3>Incassi netti (lordo − rimborsi)</h3>
+        <h3>Incassi al netto dei rimborsi (lordo − rimborsi)</h3>
+        <p className={s.feeNote} role="note">
+          Netto dopo le commissioni Stripe: <strong>non disponibile</strong>. {d ? d.fees.reason : "Le commissioni Stripe non sono salvate nel database."}
+        </p>
         <div className={s.kpiGrid}>
           {WINDOWS.map((w) => (
             <Kpi key={w} strong={w === "today"} label={WINDOW_LABELS[w]}
@@ -56,7 +59,7 @@ export default function SummaryPanel({ token }: { token: string }) {
           <table className={s.table}>
             <thead><tr>
               <th>Periodo</th><th className={s.num}>Ricorrenti (Premium)</th><th className={s.num}>Una tantum</th>
-              <th className={s.num}>Rimborsi</th><th className={s.num}>Netto</th><th className={s.num}>Pagamenti</th>
+              <th className={s.num}>Rimborsi</th><th className={s.num}>Netto rimborsi</th><th className={s.num}>Pagamenti</th>
             </tr></thead>
             <tbody>
               {WINDOWS.map((w) => {
