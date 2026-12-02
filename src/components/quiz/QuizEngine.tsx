@@ -3793,7 +3793,7 @@ return (
               if (!showFeedback) {
                 if (isChosen) {
                   btnClasses =
-                    'bg-emerald-500 text-white border-2 border-white shadow-[0_0_10px_rgba(255,255,255,0.5)] ring-2 ring-white/70';
+                    'bg-blue-600 text-white border-2 border-white shadow-[0_0_10px_rgba(255,255,255,0.5)] ring-2 ring-white/70';
                 }
               } else {
                 if (isRight) {
