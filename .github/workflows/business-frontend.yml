@@ -10,7 +10,7 @@ on:
       - 'src/app/fr/ecoles/**'
       - 'src/app/es/escuelas/**'
       - 'src/app/api/business/**'
-      - 'src/app/[lang]/login/login-client.tsx'
+      - 'src/app/**/login/login-client.tsx'
       - 'tests/business-sandbox.test.tsx'
       - '.github/workflows/business-frontend.yml'
   workflow_dispatch:

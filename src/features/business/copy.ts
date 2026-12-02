@@ -1,5 +1,29 @@
 import type { Locale } from "@/lib/i18n";
 const phrases: Record<string, [string, string, string, string]> = {
+  lastSupervisor: [
+    "Deve restare almeno un responsabile didattico.",
+    "At least one learning supervisor must remain.",
+    "Au moins un responsable pédagogique doit rester.",
+    "Debe quedar al menos un responsable educativo.",
+  ],
+  lastOwner: [
+    "Deve restare almeno un proprietario.",
+    "At least one owner must remain.",
+    "Au moins un propriétaire doit rester.",
+    "Debe quedar al menos un propietario.",
+  ],
+  noSeats: [
+    "Licenze disponibili insufficienti. Aggiungi licenze o libera un posto.",
+    "Not enough available licences. Add licences or release a seat.",
+    "Licences disponibles insuffisantes. Ajoutez des licences ou libérez une place.",
+    "No hay suficientes licencias disponibles. Añade licencias o libera una plaza.",
+  ],
+  noPermission: [
+    "Il tuo ruolo non consente questa operazione.",
+    "Your role does not allow this action.",
+    "Votre rôle ne permet pas cette opération.",
+    "Tu rol no permite esta operación.",
+  ],
   assign: [
     "Assegna licenza",
     "Assign licence",

@@ -111,6 +111,9 @@ export default function BusinessApp({
       [key: string]: unknown;
     } | null>(null);
   const originalDark = useRef<boolean | null>(null);
+  const inviteTokenRef = useRef("");
+  const activeOrgRef = useRef(orgId);
+  activeOrgRef.current = orgId;
   useEffect(() => {
     originalDark.current = document.documentElement.classList.contains("dark");
     setDark(
@@ -148,6 +151,12 @@ export default function BusinessApp({
         : "—";
   function message(e: unknown) {
     const code = e instanceof BusinessError ? e.code : "";
+    if (code === "EDUCATION_SUPERVISOR_REQUIRED") return t("lastSupervisor");
+    if (code === "LAST_OWNER_REQUIRED") return t("lastOwner");
+    if (code === "NO_AVAILABLE_SEAT") return t("noSeats");
+    if (code === "MINIMUM_FIVE_LICENCES") return t("minimum");
+    if (code === "FORBIDDEN" || code === "ROLE_ESCALATION_FORBIDDEN")
+      return t("noPermission");
     if (code === "EMAIL_MISMATCH") return t("mismatch");
     if (code === "INVITATION_ALREADY_USED") return t("used");
     if (code === "INVITATION_REVOKED") return t("revoked");
@@ -172,7 +181,11 @@ export default function BusinessApp({
     }
   }
   function update(value: Partial<Draft>) {
-    setDraft((d) => ({ ...d, ...value }));
+    setDraft((d) => ({
+      ...d,
+      ...value,
+      ...(auth.user ? { ownerId: auth.user.id } : {}),
+    }));
     if (value.quantity !== undefined || value.planCode !== undefined)
       setQuote(null);
   }
@@ -216,9 +229,13 @@ export default function BusinessApp({
           else sessionStorage.removeItem(storage);
           history.replaceState(null, "", location.pathname + location.search);
         }
-        setInvitation(null);
-        setError("");
-        setToken(sessionStorage.getItem(storage) || "");
+        const nextToken = sessionStorage.getItem(storage) || "";
+        if (inviteTokenRef.current !== nextToken) {
+          inviteTokenRef.current = nextToken;
+          setInvitation(null);
+          setError("");
+          setToken(nextToken);
+        }
       };
       readToken();
       window.addEventListener("hashchange", readToken);
@@ -291,7 +308,7 @@ export default function BusinessApp({
     const userId = auth.user?.id;
     if (!id || !userId) return;
     const d = await api<Dashboard>(endpoint(id) + "/dashboard");
-    if (actor.current !== userId) return;
+    if (actor.current !== userId || activeOrgRef.current !== id) return;
     setDash(d);
     setMembers([]);
     setInvitations([]);
@@ -303,19 +320,27 @@ export default function BusinessApp({
           endpoint(id) + "/invitations",
         ),
       ]);
-      if (actor.current !== userId) return;
+      if (actor.current !== userId || activeOrgRef.current !== id) return;
       setMembers(m);
       setInvitations(i.invitations);
       setInvitationCursor(i.nextCursor);
     }
     if (d.canMonitor) {
       const data = await api<Learning>(endpoint(id) + "/learning");
-      if (actor.current === userId) setLearning(data);
+      if (actor.current === userId && activeOrgRef.current === id)
+        setLearning(data);
     }
   }
   useEffect(() => {
-    if (section === "dashboard" && orgId && auth.user)
-      loadDashboard(orgId).catch((e) => setError(message(e)));
+    if (section === "dashboard" && orgId && auth.user) {
+      setDash(null);
+      setMembers([]);
+      setInvitations([]);
+      setLearning(null);
+      loadDashboard(orgId).catch((e) => {
+        if (activeOrgRef.current === orgId) setError(message(e));
+      });
+    }
   }, [orgId, section, auth.user?.id]);
   useEffect(() => {
     if (section !== "invite" || !token) return;
