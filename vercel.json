@@ -33,7 +33,8 @@
       "fix/quiz-result-and-guest-copy": false,
       "fix/maps-package-access": false,
       "feat/ccna-study-path-mvp-20261123": false,
-      "ux/hide-home-geo-paths-20261130": false
+      "ux/hide-home-geo-paths-20261130": false,
+      "fix/business-s1a-safety-20261129": false
     }
   }
 }
