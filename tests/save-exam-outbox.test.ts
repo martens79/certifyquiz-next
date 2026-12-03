@@ -390,3 +390,11 @@ test('identity lookup that hangs is bounded and reported as unresolved (no stuck
   (global as any).setTimeout = (fn: () => void, ms?: number) => orig(fn, ms && ms >= 10_000 ? 5 : ms);
   try { assert.equal(await resolveUserId(hang), null); } finally { (global as any).setTimeout = orig; }
 });
+
+test('organization session stays attached to the original outbox payload, personal payload has no context',async()=>{
+ const id=createAttemptId();let body:any;
+ await recordQuizResult({userId:UID,scope:'organization:one:session',organizationStudySessionId:'00000000-0000-4000-8000-000000000001',summary:{attemptId:id,total:10,correct:8},certificationId:7,isExam:false},{send:async p=>{body=p;return {};}});
+ assert.equal(body.organizationStudySessionId,'00000000-0000-4000-8000-000000000001');
+ await recordQuizResult({userId:UID,scope:'personal',summary:{attemptId:createAttemptId(),total:10,correct:8},certificationId:7,isExam:false},{send:async p=>{body=p;return {};}});
+ assert.equal(Object.hasOwn(body,'organizationStudySessionId'),false);
+});

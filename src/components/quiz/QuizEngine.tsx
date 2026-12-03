@@ -347,6 +347,8 @@ function BlockResultsScreen({
 }
 
 type Props = {
+  /** Organization study keeps progress, but emits no marketing/analytics events. Default preserves personal study. */
+  disableTelemetry?: boolean;
   lang: Locale;
 
   /** Carica IL POOL di domande (idealmente molte, es. 500 max). */
@@ -426,14 +428,17 @@ type Props = {
  */
 const NOOP = () => undefined;
 const PREVIEW_API = async () => new Response(null, { status: 404 });
-export function previewMode(previewCheck: Props["previewCheckAnswer"]) {
+export function previewMode(previewCheck: Props["previewCheckAnswer"], disableTelemetry = false) {
   if (!previewCheck) {
     return {
       apiFetch: apiFetchReal, saveProgress: saveProgressReal, clearProgress: clearProgressReal, saveSnapshot: saveSnapshotReal,
       pruneStaleSnapshots: pruneStaleSnapshotsReal, saveExamAttempt: saveExamAttemptReal, clearExamAttempt: clearExamAttemptReal,
       savePendingClose: savePendingCloseReal, clearPendingClose: clearPendingCloseReal, closeServerProgress: closeServerProgressReal,
-      trackEventOnce: trackEventOnceReal, trackFunnelEvent: trackFunnelEventReal, trackFunnelEventOnce: trackFunnelEventOnceReal,
-      trackAnalyticsEvent: trackAnalyticsEventReal, trackMetaPixel: trackMetaPixelReal, checkAnswer: checkAnswerReal,
+      trackEventOnce: disableTelemetry ? NOOP as typeof trackEventOnceReal : trackEventOnceReal,
+      trackFunnelEvent: disableTelemetry ? NOOP as typeof trackFunnelEventReal : trackFunnelEventReal,
+      trackFunnelEventOnce: disableTelemetry ? NOOP as typeof trackFunnelEventOnceReal : trackFunnelEventOnceReal,
+      trackAnalyticsEvent: disableTelemetry ? NOOP as typeof trackAnalyticsEventReal : trackAnalyticsEventReal,
+      trackMetaPixel: disableTelemetry ? NOOP as typeof trackMetaPixelReal : trackMetaPixelReal, checkAnswer: checkAnswerReal,
     } as const;
   }
   return {
@@ -451,6 +456,7 @@ export function previewMode(previewCheck: Props["previewCheckAnswer"]) {
 }
 
 export default function QuizEngine({
+  disableTelemetry = false,
   lang,
   fetchQuestions,
   pinTopicPool,
@@ -472,7 +478,7 @@ export default function QuizEngine({
   previewCheckAnswer,
 }: Props) {
   const router = useRouter();
-  const previewGuards = previewMode(previewCheckAnswer);
+  const previewGuards = previewMode(previewCheckAnswer, disableTelemetry);
   const {
     apiFetch, saveProgress, clearProgress, saveSnapshot, pruneStaleSnapshots, saveExamAttempt, clearExamAttempt, savePendingClose, clearPendingClose,
     closeServerProgress, trackEventOnce, trackFunnelEvent, trackFunnelEventOnce, trackAnalyticsEvent, trackMetaPixel, checkAnswer,

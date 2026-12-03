@@ -30,6 +30,7 @@ import {
   type Learning,
 } from "./api";
 import "./business.css";
+import BusinessStudyPanel from "./BusinessStudyPanel";
 type Plan = { amount: number; days: number | null; interval: string | null };
 type Catalog = { plans: Record<string, Plan> };
 type Draft = {
@@ -1285,6 +1286,7 @@ export default function BusinessApp({
                         )}
                       </section>
                     </div>
+                    {auth.user?.id && <BusinessStudyPanel key={orgId} orgId={orgId} userId={auth.user.id} lang={lang} />}
                     {dash.canManage && (
                       <>
                         <section className="b-panel">
