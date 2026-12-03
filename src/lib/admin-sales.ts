@@ -3,6 +3,16 @@
 
 export const SALES_API = "/api/backend/admin/analytics/sales";
 
+export type BusinessSales = {
+  sourceReady:boolean; mode:string; status:string; page:number; pageSize:number; total:number;
+  totals:{currency:string;payments:number;gross:number;refunds:number;net:number;partialRefunds:number;disputes:number}[];
+  rows:{id:number;organizationName:string;organizationType:string;organizationId:string;orderId:string;sourceType:string;
+    currency:string;quantity:number;paidMinor:number;refundedMinor:number;netMinor:number;partialRefund:boolean;disputed:boolean;
+    disputeState:string|null;livemode:number|null;orderStatus:string;subscriptionStatus:string|null;cancelAtPeriodEnd:boolean;
+    licenceStatus:string|null;purchasedCapacity:number|null;assignments:number;reservations:number;unassignedCapacity:number|null;availableCapacity:number;
+    paidPeriodEnd:string|null;accessEnd:string|null;inGrace:boolean;paidAt:string|null;stripeReference:string;paymentIntentId:string|null}[];
+};
+
 export type Money = { gross: number; refunds: number; net: number; purchases: number; refundsCount: number };
 export type CurrencyMoney = Money & { recurring: Money; oneOff: Money; byCategory: Record<string, Money> };
 export type WindowKey = "today" | "yesterday" | "d7" | "d30" | "d90" | "month" | "all";

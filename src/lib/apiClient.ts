@@ -58,6 +58,7 @@ export type Question = {
 export type QuestionsResponse = Question[] | { questions: Question[]; poolToken?: string };
 
 export type SaveExamRequest = {
+  organizationStudySessionId?: string;
   /**
    * UUID stabile del risultato concluso. Il backend lo usa per l'idempotenza:
    * un retry (anche dopo una risposta persa) non crea una seconda riga di

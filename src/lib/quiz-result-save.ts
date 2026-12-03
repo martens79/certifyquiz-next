@@ -66,6 +66,7 @@ export async function recordQuizResult(args: {
   certificationId: number;
   topicId?: number | null;
   isExam: boolean;
+  organizationStudySessionId?: string;
 }, deps?: OutboxDeps, resolver: UserIdResolver = defaultResolver): Promise<{ recorded: boolean }> {
   if (args.userId == null && !resolver.hasToken()) return { recorded: false }; // anonimo reale
   const { summary } = args;
@@ -75,6 +76,7 @@ export async function recordQuizResult(args: {
     // solo le chiavi lette dal backend: la correttezza la ricalcola lui da answers.is_correct
     .map((a) => ({ questionId: Number(a.questionId), chosenAnswerId: Number(a.chosenAnswerId) }));
   const payload = {
+    ...(args.organizationStudySessionId ? { organizationStudySessionId: args.organizationStudySessionId } : {}),
     attemptId,
     ...(args.topicId != null ? { topicId: args.topicId } : {}),
     certification_id: args.certificationId,

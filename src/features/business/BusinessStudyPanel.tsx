@@ -1,0 +1,19 @@
+'use client';
+import {useEffect,useState} from 'react';
+import QuizEngine from '@/components/quiz/QuizEngine';
+import {getMixedQuestions} from '@/lib/apiClient';
+import {recordQuizResult} from '@/lib/quiz-result-save';
+import type {Locale,Question} from '@/lib/quiz-types';
+import {businessRequest as api} from './api';
+const copy={it:{title:'Studio per questa organizzazione',notice:'Solo i risultati avviati qui appartengono a questa organizzazione. Lo studio personale resta separato. La visibilità dipende dalle autorizzazioni e dalla condivisione.',start:'Avvia un nuovo quiz organizzativo',choose:'Certificazione',leave:'Chiudi il quiz organizzativo',error:'Studio organizzativo non disponibile.'},en:{title:'Study for this organization',notice:'Only results started here belong to this organization. Personal study stays separate. Visibility depends on permissions and sharing.',start:'Start a new organization quiz',choose:'Certification',leave:'Close organization quiz',error:'Organization study unavailable.'},fr:{title:'Étudier pour cette organisation',notice:'Seuls les résultats commencés ici appartiennent à cette organisation. Les études personnelles restent séparées. La visibilité dépend des autorisations et du partage.',start:'Commencer un nouveau quiz organisationnel',choose:'Certification',leave:'Fermer le quiz organisationnel',error:'Étude organisationnelle indisponible.'},es:{title:'Estudiar para esta organización',notice:'Solo los resultados iniciados aquí pertenecen a esta organización. El estudio personal permanece separado. La visibilidad depende de los permisos y de compartir.',start:'Iniciar un nuevo cuestionario organizativo',choose:'Certificación',leave:'Cerrar cuestionario organizativo',error:'Estudio organizativo no disponible.'}};
+export default function BusinessStudyPanel({orgId,userId,lang}:{orgId:string;userId:number|string;lang:Locale}){
+ const t=copy[lang], [certs,setCerts]=useState<{id:number;name:string}[]>([]),[cert,setCert]=useState(''),[session,setSession]=useState<{sessionId:string;certificationId:number}|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ useEffect(()=>{let active=true;setSession(null);setCerts([]);api<{certifications:{id:number;name:string}[]}>(`/orgs/${encodeURIComponent(orgId)}/study-certifications`).then(r=>{if(active){setCerts(r.certifications);setCert(String(r.certifications[0]?.id||''));}}).catch(()=>{});return()=>{active=false;};},[orgId,userId]);
+ if(!certs.length)return null;
+ return <section className="b-panel"><h2>{t.title}</h2><p>{t.notice}</p>{error&&<p role="alert">{error}</p>}{session?<>
+ <button onClick={()=>setSession(null)}>{t.leave}</button>
+ <QuizEngine disableTelemetry key={session.sessionId} lang={lang} storageScope={`organization:${orgId}:${userId}:${session.sessionId}`} mode="training" hideModeSwitch limitsByMode={{training:10}} durationsByMode={{training:null}}
+ fetchQuestions={async()=>{const r=await getMixedQuestions(session.certificationId,lang,{limit:10,shuffle:true,mode:'training'});return r.questions.map(q=>({...q,question:q.question||'',answers:q.answers.map(a=>({id:a.id,text:a.text||''}))})) as Question[];}}
+ onFinish={async summary=>{await recordQuizResult({userId,scope:`organization:${orgId}:${session.sessionId}`,summary,certificationId:session.certificationId,isExam:false,organizationStudySessionId:session.sessionId});}}/>
+ </>:<><label>{t.choose}<select value={cert} onChange={e=>setCert(e.target.value)}>{certs.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><button disabled={busy||!cert} onClick={async()=>{setBusy(true);setError('');try{setSession(await api(`/orgs/${encodeURIComponent(orgId)}/study-sessions`,{certificationId:Number(cert)}));}catch{setError(t.error);}finally{setBusy(false);}}}>{t.start}</button></>}</section>;
+}

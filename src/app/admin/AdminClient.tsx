@@ -68,7 +68,7 @@ export default function AdminClient({ initialSection = "events" }: { initialSect
 
   const Secondary = section === "events" || section === "analytics" ? null : sections[section].Component;
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${section === 'subscriptions' ? styles.salesPage : ''}`}>
       <header className={styles.header}>
         <div>
           <p className={styles.kicker}>CertifyQuiz · Admin</p>

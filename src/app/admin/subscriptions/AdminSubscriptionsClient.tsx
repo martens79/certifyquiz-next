@@ -13,6 +13,7 @@ const PremiumPanel = dynamic(() => import("./PremiumPanel"), { loading });
 const PackagesPanel = dynamic(() => import("./PackagesPanel"), { loading });
 const SinglesPanel = dynamic(() => import("./SinglesPanel"), { loading });
 const TransactionsPanel = dynamic(() => import("./TransactionsPanel"), { loading });
+const BusinessPanel = dynamic(() => import("./BusinessPanel"), { loading });
 
 const TABS = [
   ["summary", "Riepilogo generale"],
@@ -20,7 +21,7 @@ const TABS = [
   ["dolphin", "Dolphin Study"],
   ["octopus", "Octopus Complete"],
   ["singles", "Guide e mappe"],
-  ["business", "Business/Education"],
+  ["business", "Business e Scuole"],
   ["transactions", "Storico transazioni"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -48,16 +49,7 @@ export default function AdminSubscriptionsClient() {
         {tab === "octopus" ? <PackagesPanel key="octopus" token={token} product="octopus-complete" title="Octopus Complete" /> : null}
         {tab === "singles" ? <SinglesPanel token={token} /> : null}
         {tab === "transactions" ? <TransactionsPanel token={token} /> : null}
-        {tab === "business" ? (
-          <div className={s.wrap}>
-            <h2 style={{ margin: 0 }}>Business/Education</h2>
-            <p className={s.note}>
-              Sezione predisposta. Le vendite Business/Education saranno mostrate qui quando i flussi di acquisto dedicati,
-              oggi in sviluppo, saranno attivi. La gestione di aziende e membri resta nella voce Admin «Aziende».
-              Gli accessi Premium concessi tramite organizzazione sono esclusi dai conteggi commerciali e riportati nel Riepilogo.
-            </p>
-          </div>
-        ) : null}
+        {tab === "business" ? <BusinessPanel token={token} /> : null}
       </div>
     </div>
   );

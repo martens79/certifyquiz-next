@@ -2,6 +2,11 @@ name: Business Education frontend
 on:
   pull_request:
     paths:
+      - 'src/components/quiz/QuizEngine.tsx'
+      - 'tests/admin-question-preview.test.tsx'
+      - 'src/lib/quiz-result-save.ts'
+      - 'src/lib/apiClient.ts'
+      - 'tests/save-exam-outbox.test.ts'
       - 'src/features/business/**'
       - 'src/app/**/business/**'
       - 'src/app/business/**'
@@ -12,6 +17,13 @@ on:
       - 'src/app/api/business/**'
       - 'src/app/**/login/login-client.tsx'
       - 'tests/business-sandbox.test.tsx'
+      - 'tests/business-release-dependencies.test.tsx'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/app/admin/subscriptions/**'
+      - 'src/lib/admin-sales.ts'
+      - 'tests/admin-business-sales.test.tsx'
+      - 'tests/admin-sales.test.tsx'
       - '.github/workflows/business-frontend.yml'
   workflow_dispatch:
 permissions:
@@ -25,4 +37,4 @@ jobs:
         with: {node-version: '22', cache: npm}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
-      - run: node node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.test.json --test tests/business-sandbox.test.tsx
+      - run: node node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.test.json --test tests/admin-question-preview.test.tsx tests/save-exam-outbox.test.ts tests/business-sandbox.test.tsx tests/business-release-dependencies.test.tsx tests/admin-business-sales.test.tsx tests/admin-sales.test.tsx
