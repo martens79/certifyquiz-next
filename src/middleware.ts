@@ -92,6 +92,14 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // Private business Sandbox: tokens remain in fragments; no referrer or indexing.
+  if (/^\/(?:(?:it|en|fr|es)\/)?business(?:\/|$)/.test(pathname)) {
+    const response=withLangCookie(NextResponse.next(),detectLocaleFromPath(pathname));
+    response.headers.set('Referrer-Policy','no-referrer');
+    response.headers.set('X-Robots-Tag','noindex, nofollow');
+    return response;
+  }
+
   // Reset password: il link contiene un token monouso. L'intestazione impedisce che l'indirizzo viaggi come
   // referrer anche verso i file statici, richiesti prima che il browser legga il meta tag della pagina.
   if (/^\/(?:(?:it|fr|es)\/)?reset-password$/.test(pathname)) {

@@ -1,3 +1,5 @@
+import BusinessApp from '@/features/business/BusinessApp';
+import {businessSandboxEnabled} from '@/features/business/gate';
 import type { Metadata } from "next";
 import { spaceGrotesk } from "@/fonts/space-grotesk";
 import { Users, Languages, LifeBuoy, Mail, ArrowRight, Building2 } from "lucide-react";
@@ -5,7 +7,7 @@ import FaqAccordion from "@/components/team/FaqAccordion";
 
 const CONTACT_EMAIL = "certifyquiz@gmail.com";
 
-export const metadata: Metadata = {
+const legacyMetadata: Metadata = {
   title: "CertifyQuiz empresas — Certificaciones IT para grupos pequeños",
   description:
     "Preparación de certificaciones IT para grupos pequeños, con accesos individuales e inicio asistido. Solicita información para tu grupo.",
@@ -75,6 +77,7 @@ function mailto(subject: string) {
 }
 
 export default function TeamLandingPageES() {
+ if(businessSandboxEnabled())return <BusinessApp lang="es"/>;
   return (
     <main className={`${spaceGrotesk.variable} bg-white`}>
       {/* HERO */}
@@ -193,3 +196,5 @@ export default function TeamLandingPageES() {
     </main>
   );
 }
+
+export async function generateMetadata(): Promise<Metadata> {return businessSandboxEnabled()?{title:'Empresas y Escuelas — CertifyQuiz',robots:{index:false,follow:false}}:legacyMetadata;}
