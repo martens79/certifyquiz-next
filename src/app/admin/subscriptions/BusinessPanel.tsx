@@ -26,8 +26,8 @@ export default function BusinessPanel({ token }: { token: string }) {
     <p className={s.note}>Registro organizzativo in sola lettura, separato dalle vendite personali. Il netto dei rimborsi non è il saldo Stripe: esclude commissioni e movimenti delle contestazioni. Le quantità fatturate ai rinnovi non sono nuove licenze vendute.</p>
     <div className={s.toolbar}>
       <Field label="Organizzazione"><input className={s.input} type="search" value={q} onChange={e=>{setQ(e.target.value);setPage(1);}} /></Field>
-      <Field label="Modalità"><select className={s.select} value={mode} onChange={e=>{setMode(e.target.value);setPage(1);}}><option value="live">Live — pagamenti reali</option><option value="test">Test — Sandbox</option><option value="unknown">Non classificato</option></select></Field>
-      <Field label="Pagamento / contestazione"><select className={s.select} value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}>{Object.entries(statuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></Field>
+      <Field label="Modalità"><select aria-label="Modalità" className={s.select} value={mode} onChange={e=>{setMode(e.target.value);setPage(1);}}><option value="live">Live — pagamenti reali</option><option value="test">Test — Sandbox</option><option value="unknown">Non classificato</option></select></Field>
+      <Field label="Pagamento / contestazione"><select aria-label="Pagamento / contestazione" className={s.select} value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}>{Object.entries(statuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></Field>
       <button className={s.button} onClick={list.reload} disabled={list.loading}>Aggiorna</button>
       <Badge tone={mode==='live'?'ok':'warn'}>{mode==='live'?'LIVE':mode==='test'?'TEST — escluso dagli incassi Live':'NON CLASSIFICATO — escluso dagli incassi Live'}</Badge>
     </div>
