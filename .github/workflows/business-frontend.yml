@@ -12,6 +12,9 @@ on:
       - 'src/app/api/business/**'
       - 'src/app/**/login/login-client.tsx'
       - 'tests/business-sandbox.test.tsx'
+      - 'tests/business-release-dependencies.test.tsx'
+      - 'package.json'
+      - 'package-lock.json'
       - 'src/app/admin/subscriptions/**'
       - 'src/lib/admin-sales.ts'
       - 'tests/admin-business-sales.test.tsx'
@@ -29,4 +32,4 @@ jobs:
         with: {node-version: '22', cache: npm}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
-      - run: node node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.test.json --test tests/business-sandbox.test.tsx tests/admin-business-sales.test.tsx tests/admin-sales.test.tsx
+      - run: node node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.test.json --test tests/business-sandbox.test.tsx tests/business-release-dependencies.test.tsx tests/admin-business-sales.test.tsx tests/admin-sales.test.tsx
