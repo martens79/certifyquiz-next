@@ -46,6 +46,7 @@ export default function QuizHome({ lang }: { lang: Locale }) {
 // ✅ base condivisa anche come fallback "default"
 const baseCerts = [
   { name: "EIPASS 7 Moduli User", link: certPath(lang, "eipass") },
+  ...(lang === "it" ? [{ name: "EIPASS Standard", link: certPath("it", "eipass-standard") }] : []),
   { name: "ECDL", link: certPath(lang, "icdl") },
   { name: "PEKIT", link: certPath(lang, "pekit") },
   { name: "ITIL 4 Foundation", link: certPath(lang, "itil-4-foundation") },
