@@ -104,6 +104,24 @@ test('the Italian catalogue lists EIPASS Standard once and it opens the landing;
   }
 });
 
+test('Italian Quiz Home lists both EIPASS paths; Standard links only to its landing',async({page,request})=>{
+  await prepare(page,true);
+  await page.goto('/it/quiz-home');
+  const base=page.locator('#base');
+  await expect(base.getByRole('link',{name:'EIPASS 7 Moduli User',exact:true})).toBeVisible();
+  const standard=base.getByRole('link',{name:'EIPASS Standard',exact:true});
+  await expect(standard).toHaveCount(1);
+  await expect(standard).toBeVisible();
+  await expect(standard).toHaveAttribute('href',LANDING);
+  await standard.click();
+  await expect(page).toHaveURL(new RegExp(LANDING+'$'));
+  for(const path of ['/quiz-home','/fr/quiz-home','/es/quiz-home']){
+    const response=await request.get(path);
+    expect(response.status(),path).toBe(200);
+    expect(await response.text(),path).not.toContain('eipass-standard');
+  }
+});
+
 test('no consent: clicking the links sends no analytics event',async({page})=>{
   await prepare(page,false);
   await page.goto(LANDING);
