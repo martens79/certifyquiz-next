@@ -164,13 +164,15 @@ export function packageFeatures(
   productCode: string | null | undefined,
   counts: PackageResourceCounts,
   lang: Locale,
-  /** Risorse realmente incluse nell'offerta (includedResources di /packages/offers). Assente: comportamento
-   *  storico. Presente: spiegazioni, ripassi, guida e mappe compaiono solo se incluse. */
-  included?: ReadonlyArray<string> | null
+  /** Risorse realmente incluse nell'offerta (includedResources di /packages/offers). */
+  included?: ReadonlyArray<string> | null,
+  requireIncludedResources = false
 ): string[] {
   const t = FEATURE[lang];
   const kind = packageKind(productCode);
-  const has = (r: string) => !included || included.includes(r);
+  const has = (r: string) => requireIncludedResources
+    ? included?.includes(r) ?? false
+    : !included || included.includes(r);
   const questions = positive(counts.questionCount);
   const out: string[] = [questions ? t.questions(questions.toLocaleString(LOCALE_TAG[lang])) : t.questionBank];
   if (kind === "complete") {
@@ -180,7 +182,7 @@ export function packageFeatures(
     if (labs) out.push(t.labs(labs));
     if (scenarios) out.push(t.scenarios(scenarios));
   } else {
-    if (kind === "study" && has("explanation")) out.push(t.explanations);
+    if (kind === "study") out.push(t.explanations);
     if (has("review")) out.push(t.reviews);
   }
   const guidePages = has("guide") ? positive(counts.guidePages) : 0;

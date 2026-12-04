@@ -53,10 +53,10 @@ export const EIPASS_USER_COPY = {
     "es": "Practica EIPASS 7 Moduli User con Premium"
   },
   "packageNote": {
-    "it": "Percorso EIPASS 7 Moduli User: non sostituisce EIPASS Standard / CIAD. Le domande disponibili variano per lingua. CertifyQuiz non rilascia la certificazione.",
-    "en": "EIPASS 7 Moduli User path: it does not replace EIPASS Standard / CIAD. Question availability varies by language. CertifyQuiz does not issue the certification.",
-    "fr": "Parcours EIPASS 7 Moduli User : il ne remplace pas EIPASS Standard / CIAD. Les questions disponibles varient selon la langue. CertifyQuiz ne délivre pas la certification.",
-    "es": "Itinerario EIPASS 7 Moduli User: no sustituye EIPASS Standard / CIAD. Las preguntas disponibles varían según el idioma. CertifyQuiz no emite la certificación."
+    "it": "Percorso EIPASS 7 Moduli User: non sostituisce EIPASS Standard / CIAD. Le domande disponibili variano per lingua. Le guide PDF e le mappe concettuali incluse sono esclusivamente in italiano. CertifyQuiz non rilascia la certificazione.",
+    "en": "EIPASS 7 Moduli User path: it does not replace EIPASS Standard / CIAD. Question availability varies by language. Any included PDF guide and concept maps are available in Italian only. CertifyQuiz does not issue the certification.",
+    "fr": "Parcours EIPASS 7 Moduli User : il ne remplace pas EIPASS Standard / CIAD. Les questions disponibles varient selon la langue. Les guides PDF et cartes conceptuelles inclus sont disponibles uniquement en italien. CertifyQuiz ne délivre pas la certification.",
+    "es": "Itinerario EIPASS 7 Moduli User: no sustituye EIPASS Standard / CIAD. Las preguntas disponibles varían según el idioma. Las guías PDF y los mapas conceptuales incluidos solo están disponibles en italiano. CertifyQuiz no emite la certificación."
   },
   "premiumNotice": {
     "it": "Accesso Premium ai quiz e alle spiegazioni disponibili. La copertura del programma e le traduzioni sono in revisione.",

@@ -10,7 +10,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useTwa } from "@/hooks/useTwa";
 import { detectTwa } from "@/lib/twa";
 import type { CertificationResources } from "@/lib/data";
-import { isPackageCertificationOfferedInLang } from "@/lib/eipass-standard";
+import { EIPASS_STANDARD_SLUG, isPackageCertificationOfferedInLang } from "@/lib/eipass-standard";
 import { pricingPath, type Locale } from "@/lib/paths";
 import {
   analyticsUserStateFrom,
@@ -99,6 +99,7 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
   const router = useRouter();
   const pathname = usePathname();
   const [data, setData] = useState<Payload | null>(null);
+  const [standardResources, setStandardResources] = useState<CertificationResources | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedOffer, setSelectedOffer] = useState<string | null>(null);
@@ -116,8 +117,33 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
   }, [certificationSlug, isAdmin, user?.id, authLoading]);
 
   const offers = useMemo(() => data?.offers || [], [data]);
-  const certificationId = data?.certificationId ?? resources?.certificationId ?? null;
-  const certificationName = nameOverride || resources?.certificationName || null;
+  const standardResourceData = certificationSlug === EIPASS_STANDARD_SLUG ? standardResources : null;
+  const certificationId = data?.certificationId ?? resources?.certificationId ?? standardResourceData?.certificationId ?? null;
+  const certificationName = nameOverride || resources?.certificationName || standardResourceData?.certificationName || null;
+
+  useEffect(() => {
+    if (resources || certificationSlug !== EIPASS_STANDARD_SLUG || !offers.some((o) => o.productCode === "dolphin-study")) return;
+
+    let alive = true;
+    apiFetch(`/certifications/${encodeURIComponent(certificationSlug)}/resources?lang=${lang}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((payload: {
+        certification?: { name?: string; id?: number | string | null };
+        resources?: Omit<CertificationResources, "certificationName" | "certificationId">;
+      } | null) => {
+        if (!alive || !payload?.resources) return;
+        setStandardResources({
+          certificationName: payload.certification?.name ?? null,
+          certificationId: payload.certification?.id != null ? Number(payload.certification.id) : null,
+          ...payload.resources,
+        });
+      })
+      .catch(() => {
+        if (alive) setStandardResources(null);
+      });
+
+    return () => { alive = false; };
+  }, [certificationSlug, lang, offers, resources]);
 
   // Offers load after hydration, so native fragment scrolling can run too early.
   useEffect(() => {
@@ -259,13 +285,15 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
     }
   };
 
+  const offerResources = resources ?? standardResourceData;
   const counts = {
-    questionCount: resources?.quiz.questionCount,
-    labCount: resources?.labs?.count,
-    scenarioCount: resources?.scenarios?.count,
-    guidePages: resources?.guide?.pageCount,
-    mapPages: resources?.maps?.pageCount,
+    questionCount: offerResources?.quiz.questionCount,
+    labCount: offerResources?.labs?.count,
+    scenarioCount: offerResources?.scenarios?.count,
+    guidePages: offerResources?.guide?.pageCount,
+    mapPages: offerResources?.maps?.pageCount,
   };
+  const requireIncludedResources = certificationSlug === "eipass" || certificationSlug === EIPASS_STANDARD_SLUG;
   const ownsTier = (o: Offer) => data?.owned?.tier === o.productCode;
 
   return <>
@@ -301,7 +329,12 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
           : t.buy;
         return <article key={o.code} className={`relative mb-3 grid min-w-0 grid-rows-subgrid content-start rounded-xl border p-3 sm:p-4 row-span-5 ${complete ? "border-indigo-400 bg-indigo-50 shadow-sm" : "bg-white"}`}>
           {complete ? <span className="absolute -top-2.5 right-3 rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold uppercase text-white">{t.recommended}</span> : null}
-          <h3 className="font-black text-slate-950">{packageDisplayName(o.productCode, certificationName, lang)}</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-black text-slate-950">{packageDisplayName(o.productCode, certificationName, lang)}</h3>
+            {o.productCode === "dolphin-study" && (certificationSlug === "eipass" || certificationSlug === EIPASS_STANDARD_SLUG)
+              ? <span className="rounded-full bg-cyan-100 px-2 py-0.5 text-[11px] font-bold text-cyan-900">Dolphin Study</span>
+              : null}
+          </div>
           <p className="mt-3 text-2xl font-black">{money(o)}</p>
           <div className="mt-1">
             <p className="text-xs font-bold uppercase text-slate-500">{oneTimePaymentLabel(lang)}</p>
@@ -326,7 +359,7 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
             {blocked ? null : <PurchaseWithdrawalNotice lang={lang} kind="package" className="mt-3" />}
             <div className="mt-4 border-t border-slate-200 pt-3">
               <p className="text-sm leading-snug text-slate-600">{packageTagline(o.productCode, lang)}</p>
-              <ul className="mt-2 space-y-1 text-sm leading-snug">{packageFeatures(o.productCode, counts, lang, o.includedResources).map((f) => <li key={f}>✓ {f}</li>)}</ul>
+              <ul className="mt-2 space-y-1 text-sm leading-snug">{packageFeatures(o.productCode, counts, lang, o.includedResources, requireIncludedResources).map((f) => <li key={f}>✓ {f}</li>)}</ul>
             </div>
           </div>
         </article>;

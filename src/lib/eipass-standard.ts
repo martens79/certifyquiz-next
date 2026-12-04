@@ -175,7 +175,7 @@ export function eipassStandardCopy(modules: ReadonlyArray<EipassStandardModule> 
  */
 export const EIPASS_STANDARD_PACKAGE_NAME = "EIPASS Standard";
 export const EIPASS_STANDARD_PACKAGE_SCOPE_NOTE =
-  "Solo in italiano. Esercitazioni indipendenti sui 7 moduli di EIPASS Standard (non EIPASS 7 Moduli User): non è una simulazione dell'esame ufficiale e non copre l'intero programma. CertifyQuiz non rilascia la certificazione.";
+  "Solo in italiano. Guide PDF e mappe concettuali incluse sono disponibili esclusivamente in italiano. Esercitazioni indipendenti sui 7 moduli di EIPASS Standard (non EIPASS 7 Moduli User): non è una simulazione dell'esame ufficiale e non copre l'intero programma. CertifyQuiz non rilascia la certificazione.";
 
 /**
  * "Study" link of a purchased package (profile, checkout success). EIPASS Standard has no /quiz/<slug> route (404 by

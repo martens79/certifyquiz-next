@@ -5,7 +5,9 @@ const dir = new URL('../fixtures/eipass-user/', import.meta.url);
 const read = (name) => JSON.parse(fs.readFileSync(new URL(name, dir), 'utf8'));
 const topics = read('topics-before.json');
 const cert = read('certification-before.json');
-const resources = read('resources-before.json');
+const resources = process.env.EIPASS_PACKAGE_FIXTURE === '1'
+  ? read('resources-package.json')
+  : read('resources-before.json');
 let forbiddenWrites = 0;
 const server = http.createServer((req, res) => {
   res.setHeader('Content-Type', 'application/json');

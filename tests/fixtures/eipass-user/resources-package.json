@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "lang": "en",
+  "certification": {
+    "id": 3,
+    "slug": "eipass",
+    "name": "EIPASS 7 Moduli User"
+  },
+  "resources": {
+    "quiz": {
+      "questionCount": 993,
+      "topicCount": 7
+    },
+    "reviews": {
+      "count": 0
+    },
+    "scenarios": {
+      "count": 0
+    },
+    "labs": {
+      "count": 0
+    },
+    "guide": {
+      "available": true,
+      "slug": "synthetic-eipass-user-guide",
+      "pageCount": 72
+    },
+    "maps": {
+      "available": true,
+      "slug": "synthetic-eipass-user-maps",
+      "mapCount": 1,
+      "pageCount": 11
+    }
+  }
+}
