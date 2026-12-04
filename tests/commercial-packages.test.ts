@@ -50,6 +50,18 @@ test("Complete elenca Mock Review/lab/scenari solo se esistono; Study non li ele
   }
 });
 
+test("other Dolphin and Octopus packages retain legacy resource features when includedResources is absent", () => {
+  const counts = { questionCount: 100, guidePages: 20, mapPages: 8 };
+  const dolphin = packageFeatures("dolphin-study", counts, "en");
+  assert.ok(dolphin.includes("Topic reviews"));
+  assert.ok(dolphin.includes("PDF guide · 20 pages"));
+  assert.ok(dolphin.includes("Concept maps · 8 pages"));
+
+  const octopus = packageFeatures("octopus-complete", counts, "en");
+  assert.ok(octopus.includes("PDF guide · 20 pages"));
+  assert.ok(octopus.includes("Concept maps · 8 pages"));
+});
+
 // Decisione product owner 13/10/2026: Dolphin/Study include le spiegazioni
 // illimitate sulla certificazione acquistata (la rimozione del 23/09 era una
 // regressione). Il copy deve dirlo in tutte le lingue.
