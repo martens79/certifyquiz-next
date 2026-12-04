@@ -114,46 +114,7 @@ test('Italian Quiz Home lists both EIPASS paths; Standard links only to its land
   await expect(standard).toBeVisible();
   await expect(standard).toHaveAttribute('href',LANDING);
   await standard.click();
-  await expect(page).toHaveURL(new RegExp(LANDING+',async({page})=>{
-  await prepare(page,false);
-  await page.goto(LANDING);
-  await page.getByRole('link',{name:'Pagina ufficiale di EIPASS Standard'}).click({noWaitAfter:true}).catch(()=>{});
-  const ga=await page.evaluate(()=>(window as unknown as {__ga:unknown[][]}).__ga).catch(()=>[]);
-  expect(JSON.stringify(ga)).not.toContain('eipass_standard_link_click');
-});
-
-test('consent granted: the official link and the User link emit eipass_standard_link_click (no personal data)',async({page,context})=>{
-  await prepare(page,true);
-  await page.goto(LANDING);
-  const popup=context.waitForEvent('page',{timeout:5000}).catch(()=>null);
-  await page.getByRole('link',{name:'Pagina ufficiale di EIPASS Standard'}).click();
-  (await popup)?.close().catch(()=>{});
-  const events=await page.evaluate(()=>(window as unknown as {__ga:unknown[][]}).__ga.filter(a=>a[0]==='event'&&a[1]==='eipass_standard_link_click'));
-  expect(events.length).toBe(1);
-  const params=events[0][2] as Record<string,unknown>;
-  expect(params.link_target).toBe('official_eipass_standard');
-  expect(params.source_page).toBe('eipass_standard_coming_soon');
-  expect(JSON.stringify(params)).not.toMatch(/@|email|token|password/i);
-});
-
-test('the Italian EIPASS 7 Moduli User landing carries the "In preparazione" pointer and it works',async({page})=>{
-  await prepare(page,true);
-  await page.goto('/it/certificazioni/eipass');
-  const pointer=page.getByRole('link',{name:'EIPASS Standard (DigComp 2.2)'});
-  await expect(pointer).toBeVisible();
-  await expect(page.getByText(EXP.userPointerLabel,{exact:true})).toBeVisible();
-  await pointer.click();
   await expect(page).toHaveURL(new RegExp(LANDING+'$'));
-  await expect(page.getByRole('heading',{name:EXP.statusHeading})).toBeVisible();
-});
-
-test('every other Standard URL is a real 404 (status code, not a soft page)',async({request})=>{
-  for(const p of ['/certifications/eipass-standard','/fr/certifications/eipass-standard','/es/certificaciones/eipass-standard',
-    LANDING+'/modulo-1',LANDING+'/modulo-1/ripasso',LANDING+'/scenari','/it/quiz/eipass-standard','/en/quiz/eipass-standard/mock-exam','/it/ripassi/eipass-standard']){
-    expect((await request.get(p,{maxRedirects:0})).status(),p).toBe(404);
-  }
-});
-));
   for(const path of ['/quiz-home','/fr/quiz-home','/es/quiz-home']){
     const response=await request.get(path);
     expect(response.status(),path).toBe(200);
