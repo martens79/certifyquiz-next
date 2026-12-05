@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
+import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
 
 
 export function CertificationCard({
@@ -12,6 +13,7 @@ description,
 badgeLabel,
 comingSoon,
 pillLabel,
+updateLabel,
 lang,
 }: {
 href: string;
@@ -24,6 +26,8 @@ badgeLabel?: string;
 comingSoon?: boolean;
 /** Overrides the "coming soon" pill (EIPASS Standard once a module is available). */
 pillLabel?: string;
+/** Recently published content (lib/content-update-badges.ts). */
+updateLabel?: string;
 lang: Locale;
 }) {
 const soonCta = lang === "it" ? "Scopri di più →" : lang === "fr" ? "En savoir plus →" : lang === "es" ? "Saber más →" : "Learn more →";
@@ -59,6 +63,7 @@ dark:border-neutral-800 dark:bg-neutral-900"
 {description ? (
 <p className="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-neutral-300">{description}</p>
 ) : null}
+{updateLabel ? <ContentUpdateBadge label={updateLabel} adaptive className="mr-2 mt-2" /> : null}
 {comingSoon ? (
 <span className="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">{soonPill}</span>
 ) : null}

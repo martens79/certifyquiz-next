@@ -9,6 +9,7 @@ import { CERTS_BY_SLUG } from "@/certifications/registry";
 import { isCatalogListed, isComingSoonCertification } from "@/certifications/publication";
 import { mergeComingSoonCatalogEntries } from "@/lib/catalog-coming-soon";
 import { normalizeSlug } from "@/lib/cert-slug";
+import { getActiveContentBadge } from "@/lib/content-update-badges";
 import { EIPASS_STANDARD_SLUG, eipassStandardCopy } from "@/lib/eipass-standard";
 
 /* ------------------------- CANONICAL PATHS (PUBLIC) ------------------------- */
@@ -362,6 +363,7 @@ export default async function CertificationsListView({ lang }: ViewProps) {
             category: c.category ?? null,
             comingSoon: isComingSoonCertification(CERTS_BY_SLUG[c.slug]) || undefined,
             pillLabel: c.slug === EIPASS_STANDARD_SLUG ? eipassStandardCopy().cardPill : undefined,
+            updateLabel: getActiveContentBadge(c.slug, L)?.label,
           };
         })}
       />
