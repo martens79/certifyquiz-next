@@ -31,6 +31,7 @@ test('hydrated landing: status message, 7 modules, no Premium/package CTA, modul
   await expect(page.getByRole('heading',{name:EXP.statusHeading})).toBeVisible();
   await page.waitForLoadState('networkidle');
   const main=page.locator('main');
+  await expect(main.getByText('Domande non ancora disponibili',{exact:true})).toHaveCount(0);
   const text=await main.innerText();
   for(const m of MODULES) expect(text).toContain(m);
   expect(text).not.toMatch(/Passa a Premium|Preparazione completa|Inizia il quiz|Avvia (il )?quiz|Materiale di studio|Acquista|€/i);
