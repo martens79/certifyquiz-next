@@ -258,7 +258,6 @@ export default function CategoryBox({
                         </span>
                       ) : null}
                       {cert.name}
-                      {cert.updateLabel ? <span className="sr-only">{` — ${cert.updateLabel}`}</span> : null}
                     </Link>
                   ) : (
                     <span
