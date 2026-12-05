@@ -432,7 +432,8 @@ const pageTopics =
         {data.slug === "ccna" && <p className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4"><Link className="font-semibold underline" href={`/${lang}/study-path/ccna`}>{({it:"Scopri quanto sei preparato per il CCNA · 30 domande",en:"Find out how ready you are for the CCNA · 30 questions",fr:"Découvrez où vous en êtes pour le CCNA · 30 questions",es:"Descubre cómo vas de preparación para el CCNA · 30 preguntas"})[lang]}</Link></p>}
 
 
-        {inventory.state === "zero" && <p className="mb-4 text-slate-600">{unavailableQuizLabels[lang]}</p>}
+        {/* Standard uses the dedicated module list instead of the generic quiz inventory. */}
+        {inventory.state === "zero" && !isEipassStandardSlug(data.slug) && <p className="mb-4 text-slate-600">{unavailableQuizLabels[lang]}</p>}
         {/* EIPASS Standard (planned): no study material exists yet, so the generic grid (which always offers the reviews index) is not rendered. */}
         {!isEipassStandardSlug(data.slug) && <StudyMaterialGrid
           quizQuestionCount={inventory.state === "available" ? inventory.count : inventory.state === "zero" ? 0 : undefined}
