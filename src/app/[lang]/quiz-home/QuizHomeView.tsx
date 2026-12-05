@@ -1,5 +1,6 @@
 import QuizHome from "@/components/QuizHome";
 import StructuredData from "@/components/StructuredData";
+import { getActiveContentBadges } from "@/lib/content-update-badges";
 
 export type Locale = "it" | "en" | "fr" | "es";
 
@@ -79,7 +80,7 @@ export default function QuizHomeView({ lang }: { lang: Locale }) {
     <>
       <StructuredData id="ld-breadcrumb-quizhome" data={breadcrumbLd} />
       <StructuredData id="ld-itemlist-quiz-categories" data={categoriesItemListLd} />
-      <QuizHome lang={lang} />
+      <QuizHome lang={lang} updates={getActiveContentBadges(lang)} />
     </>
   );
 }

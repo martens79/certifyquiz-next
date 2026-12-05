@@ -4,6 +4,8 @@
 // - SEO pages: EN senza /en, altre lingue con /{lang}
 // - Quiz: SEMPRE con /{lang} (EN incluso)
 
+import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
+import { getActiveContentBadge } from "@/lib/content-update-badges";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -578,6 +580,10 @@ const certSlugs =
 <p className="mt-1 text-sm opacity-80 leading-snug">
   {getCertCardDesc(slug, currentLang)}
 </p>
+
+{getActiveContentBadge(slug, lang) ? (
+  <ContentUpdateBadge label={getActiveContentBadge(slug, lang)!.label} className="mt-2" />
+) : null}
 
 <p className="mt-3 text-sm underline underline-offset-4 opacity-70">
   {ctaCert}

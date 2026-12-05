@@ -16,6 +16,8 @@ import { EipassStandardPointer } from "@/components/certification/EipassStandard
 import EipassStandardModules from "@/components/certification/EipassStandardModules";
 import PremiumResourcesCta from "@/components/certification/PremiumResourcesCta";
 import CertificationPackageOffers from "@/components/certification/CertificationPackageOffers";
+import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
+import { getActiveContentBadge } from "@/lib/content-update-badges";
 import ExamBlueprintCard from "@/components/certification/ExamBlueprintCard";
 import type { CertificationResources } from "@/lib/data";
 import { certPath, guidePath, interactiveLabsPath, mapsPath, offensiveSecurityPath } from "@/lib/paths";
@@ -359,6 +361,8 @@ const pageTopics =
     }
   })();
 
+  const updateBadge = getActiveContentBadge(data.slug, lang);
+
   return (
     <>
       <CertificationAnalytics slug={data.slug} language={lang} />
@@ -392,6 +396,11 @@ const pageTopics =
                 🎓 {levelText}
               </span>
             )}
+            {updateBadge ? (
+              <div className="mt-2">
+                <ContentUpdateBadge label={updateBadge.label} />
+              </div>
+            ) : null}
           </div>
         </header>
 
