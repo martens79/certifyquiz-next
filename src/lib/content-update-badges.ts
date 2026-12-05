@@ -55,16 +55,26 @@ export const CONTENT_UPDATES: ReadonlyArray<ContentUpdate> = [
     enabled: true,
     publishedAt: "2026-12-04",
     languages: ["it"],
-    evidence: "Backend #218 (2026-12-04); la landing IT pubblica mostra guida (72 pagine) e mappe (11 pagine), verificato il 2026-12-06.",
+    evidence: "Backend #218 (2026-12-04); elenchi pubblici IT di guide (72 pagine) e mappe (11 pagine), verificati il 2026-12-06.",
   },
   {
     slug: "eipass-standard",
     name: "EIPASS Standard",
-    type: "new_questions",
+    type: "new_guides_maps",
     enabled: true,
-    publishedAt: "2026-11-24",
+    publishedAt: "2026-12-04",
     languages: ["it"],
-    evidence: "Frontend #230 (2026-11-24), ultimo modulo reso disponibile; la landing IT pubblica mostra 7 moduli disponibili, verificato il 2026-12-06.",
+    evidence: "Backend #218 (2026-12-04); elenchi pubblici IT di guide (78 pagine) e mappe (11 pagine), verificati il 2026-12-06.",
+  },
+  {
+    slug: "icdl",
+    name: "ICDL",
+    // Solo le guide EN/FR/ES sono state ricostruite: guida IT e mappe (4 lingue) sono di luglio 2026.
+    type: "updated_content",
+    enabled: true,
+    publishedAt: "2026-11-26",
+    languages: ["en", "fr", "es"],
+    evidence: "Backend #197 (2026-11-26): guide EN/FR/ES ricostruite; landing pubbliche con guida (68 pagine) e mappe (11 pagine), verificate il 2026-12-06.",
   },
 ];
 

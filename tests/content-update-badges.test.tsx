@@ -68,6 +68,19 @@ test("every enabled entry has a publication date and evidence", () => {
   }
 });
 
+test("active badges per language on 2026-12-06 and their expiry", () => {
+  const summary = (lang: "it" | "en" | "fr" | "es", now: string) =>
+    getActiveContentBadges(lang, at(now)).map((b) => `${b.slug}:${b.type}`).sort();
+  assert.deepEqual(summary("it", "2026-12-06T12:00:00Z"), ["eipass-standard:new_guides_maps", "eipass:new_guides_maps"]);
+  for (const lang of ["en", "fr", "es"] as const) assert.deepEqual(summary(lang, "2026-12-06T12:00:00Z"), ["icdl:updated_content"]);
+  assert.deepEqual(summary("en", "2026-12-26T00:00:00Z"), []);
+  assert.deepEqual(summary("it", "2027-01-03T00:00:00Z"), []);
+  assert.equal(getActiveContentBadge("ecdl", "fr", at("2026-12-06T12:00:00Z"))?.slug, "icdl");
+  for (const slug of ["ccna", "az-802", "network-plus"]) {
+    for (const lang of ["it", "en", "fr", "es"] as const) assert.equal(getActiveContentBadge(slug, lang, at("2026-12-06T12:00:00Z")), null, slug);
+  }
+});
+
 test("badge markup: decorative dot, dark variants only when adaptive", () => {
   const html = renderToStaticMarkup(<ContentUpdateBadge label="Nuove domande" />);
   assert.match(html, /aria-hidden="true" class="cq-update-dot"/);
