@@ -6,7 +6,7 @@ import RoadmapStepCard from "@/components/roadmaps/RoadmapStepCard";
 type RoadmapQuizSlug = string;
 type RoadmapCertSlug = string;
 
-const PATH_SUMMARY: Record<Locale, { label: string; steps: Array<{ label: string; slug: string }> }> = {
+export const PATH_SUMMARY: Record<Locale, { label: string; steps: Array<{ label: string; slug: string }> }> = {
   en: { label: "Recommended network engineer roadmap", steps: [
     { label: "Networking Foundations", slug: "networking-foundations" },
     { label: "CCST Networking", slug: "cisco-ccst-networking" },
@@ -204,7 +204,7 @@ export default function NetworkingRoadmapPage({
     </main>
   );
 }
-const CONTENT: Record<
+export const CONTENT: Record<
   Locale,
   {
     title: string;
