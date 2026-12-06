@@ -87,6 +87,8 @@ export function middleware(req: NextRequest) {
     // Digital Asset Links (app Android TWA): risposta statica, senza cookie ne' redirect.
     pathname.startsWith("/.well-known/") ||
     pathname.startsWith("/sitemap") ||
+    // Risorse statiche gratuite (es. CSV dei laboratori PL-300): nessun redirect di lingua.
+    pathname.startsWith("/downloads/") ||
     pathname === "/favicon.ico"
   ) {
     return NextResponse.next();
