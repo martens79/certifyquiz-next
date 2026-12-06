@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { spaceGrotesk } from "@/fonts/space-grotesk";
 import { Users, Languages, LifeBuoy, Mail, ArrowRight, Building2 } from "lucide-react";
 import FaqAccordion from "@/components/team/FaqAccordion";
+import TwaPurchaseGate from "@/components/twa/TwaPurchaseGate";
 
 const CONTACT_EMAIL = "certifyquiz@gmail.com";
 
@@ -79,6 +80,7 @@ function mailto(subject: string) {
 export default function TeamLandingPageFR() {
  if(businessSandboxEnabled())return <BusinessApp lang="fr"/>;
   return (
+    <TwaPurchaseGate lang="fr">
     <main className={`${spaceGrotesk.variable} bg-white`}>
       {/* HERO */}
       <section className="relative overflow-hidden bg-[#0B1220]">
@@ -194,6 +196,7 @@ export default function TeamLandingPageFR() {
         </div>
       </section>
     </main>
+    </TwaPurchaseGate>
   );
 }
 
