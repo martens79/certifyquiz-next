@@ -86,3 +86,32 @@ test("no activation, price or Stripe identifiers are hard-coded in the presentat
   assert.doesNotMatch(src, /price_[A-Za-z0-9]|prod_[A-Za-z0-9]|sk_(test|live)|1290|12[.,]90/);
   assert.doesNotMatch(src, /Dolphin|Octopus/, "internal product names never shown in UI copy");
 });
+
+// ---- Free lab CSV download -------------------------------------------------
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { PL300_LAB_CSV_COPY, PL300_LAB_CSV_FILES, PL300_LAB_CSV_ZIP_PATH } from "../src/lib/pl300-package";
+
+test("lab CSV ZIP: static, contains exactly the five approved CSV files and nothing else", () => {
+  const zipUrl = new URL(`../public${PL300_LAB_CSV_ZIP_PATH}`, import.meta.url);
+  const buf = readFileSync(zipUrl);
+  assert.equal(createHash("sha256").update(buf).digest("hex"), "164b6fab49d34a6a827053fcf18c30121df6cab5284255ace425d92317a175c6");
+  const listing = execFileSync("python3", ["-I", "-c", "import sys,zipfile;print('\\n'.join(sorted(zipfile.ZipFile(sys.argv[1]).namelist())))", zipUrl.pathname], { encoding: "utf8" }).trim().split("\n");
+  assert.deepEqual(listing, [...PL300_LAB_CSV_FILES].sort());
+  assert.ok(!listing.some((n) => /\.pdf$/i.test(n)));
+});
+
+test("lab CSV download: localized in four languages, plain link, no auth, only on the PL-300 page", () => {
+  for (const lang of LANGS) {
+    const c = PL300_LAB_CSV_COPY[lang];
+    assert.ok(c.title && c.body && c.cta, lang);
+    assert.ok(/CSV/.test(c.cta), lang);
+  }
+  const comp = read("../src/components/certification/Pl300LabCsvDownload.tsx");
+  assert.match(comp, /href=\{PL300_LAB_CSV_ZIP_PATH\}/);
+  assert.ok(!/useAuth|token|fetch\(|"use client"/.test(comp));
+  const page = read("../src/components/CertificationPage.tsx");
+  assert.match(page, /isPl300Slug\(data\.slug\) && <Pl300LabCsvDownload/);
+  assert.ok(!/\/downloads\/.*pdf/i.test(comp + read("../src/lib/pl300-package.ts")));
+  assert.match(read("../src/middleware.ts"), /startsWith\("\/downloads\/"\)/);
+});

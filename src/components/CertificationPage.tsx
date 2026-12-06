@@ -28,6 +28,7 @@ import { practiceTopicCoverage, practiceTopicLimit } from "@/lib/practice-topic-
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
 import { icdlPackageNote, isIcdlSlug, packageCertificationName } from "@/lib/icdl-package";
 import { isPl300Slug, pl300PackageNote } from "@/lib/pl300-package";
+import Pl300LabCsvDownload from "@/components/certification/Pl300LabCsvDownload";
 import { CCNA_EN_RELATED_RESOURCES, CCNA_EN_RELATED_RESOURCES_TITLE, CCNA_EN_REVIEWS_LINK } from "@/lib/ccna-en-related-resources";
 type Lang = "it" | "en" | "fr" | "es";
 
@@ -453,6 +454,8 @@ const pageTopics =
           mapsHref={mapsPath(lang)}
           labsHref={`${interactiveLabsPath(lang)}?certification=${encodeURIComponent(data.slug)}`}
         />}
+
+        {isPl300Slug(data.slug) && <Pl300LabCsvDownload lang={lang} />}
 
         {/* Acquisition primaria: il test viene prima delle offerte e chiede
             l'email solo dopo aver mostrato il risultato. */}

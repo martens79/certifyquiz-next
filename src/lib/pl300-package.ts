@@ -25,3 +25,30 @@ export function isPl300Slug(slug: string | null | undefined): boolean {
 export function pl300PackageNote(slug: string | null | undefined, lang: Locale): string | undefined {
   return isPl300Slug(slug) ? PL300_PACKAGE_NOTE[lang] : undefined;
 }
+
+/** Free lab data (five approved CSV files only), served as a static file: no auth, no filesystem access by request. */
+export const PL300_LAB_CSV_ZIP_PATH = "/downloads/pl-300/PL-300-lab-CSV.zip";
+export const PL300_LAB_CSV_FILES = ["Vendite.csv", "Budget.csv", "Saldi.csv", "RegioneUtente.csv", "Trend.csv"] as const;
+
+export const PL300_LAB_CSV_COPY: Record<Locale, { title: string; body: string; cta: string }> = {
+  it: {
+    title: "Dati dei laboratori PL-300 (gratuiti)",
+    body: "Cinque file CSV di esempio (Vendite, Budget, Saldi, RegioneUtente, Trend) per esercitarti con Power BI Desktop. Dati sintetici, download gratuito e senza registrazione.",
+    cta: "Scarica i CSV (ZIP)",
+  },
+  en: {
+    title: "PL-300 lab data (free)",
+    body: "Five sample CSV files (Vendite, Budget, Saldi, RegioneUtente, Trend) to practise with Power BI Desktop. Synthetic data, free download, no sign-up.",
+    cta: "Download the CSV files (ZIP)",
+  },
+  fr: {
+    title: "Données des laboratoires PL-300 (gratuites)",
+    body: "Cinq fichiers CSV d'exemple (Vendite, Budget, Saldi, RegioneUtente, Trend) pour vous exercer avec Power BI Desktop. Données synthétiques, téléchargement gratuit et sans inscription.",
+    cta: "Télécharger les CSV (ZIP)",
+  },
+  es: {
+    title: "Datos de los laboratorios PL-300 (gratis)",
+    body: "Cinco archivos CSV de ejemplo (Vendite, Budget, Saldi, RegioneUtente, Trend) para practicar con Power BI Desktop. Datos sintéticos, descarga gratuita y sin registro.",
+    cta: "Descargar los CSV (ZIP)",
+  },
+};
