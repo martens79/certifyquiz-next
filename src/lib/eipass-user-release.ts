@@ -5,10 +5,10 @@ export const EIPASS_USER_SLUG = "eipass";
 export const EIPASS_USER_OFFICIAL_URL = "https://it.eipass.com/certificazioni-informatiche/7-moduli-user/";
 export const EIPASS_USER_COPY = {
   "mixedDescription": {
-    "it": "Esercitazione con domande miste dai sette moduli di EIPASS 7 Moduli User.",
-    "en": "Practise mixed questions from the seven modules of EIPASS 7 Moduli User.",
-    "fr": "Entraînez-vous avec des questions mixtes issues des sept modules d’EIPASS 7 Moduli User.",
-    "es": "Practica con preguntas mixtas de los siete módulos de EIPASS 7 Moduli User."
+    "it": "Esercitazione con domande miste dai sette moduli di EIPASS 7 Moduli User. La disponibilità delle domande varia per lingua.",
+    "en": "Practise mixed questions from the seven modules of EIPASS 7 Moduli User. Question availability varies by language.",
+    "fr": "Entraînez-vous avec des questions mixtes issues des sept modules d’EIPASS 7 Moduli User. Les questions disponibles varient selon la langue.",
+    "es": "Practica con preguntas mixtas de los siete módulos de EIPASS 7 Moduli User. Las preguntas disponibles varían según el idioma."
   },
   "name": {
     "it": "EIPASS 7 Moduli User",
@@ -53,10 +53,10 @@ export const EIPASS_USER_COPY = {
     "es": "Practica EIPASS 7 Moduli User con Premium"
   },
   "packageNote": {
-    "it": "Percorso EIPASS 7 Moduli User, distinto da EIPASS Standard / CIAD. Le guide PDF e le mappe concettuali incluse sono esclusivamente in italiano.",
-    "en": "EIPASS 7 Moduli User path, distinct from EIPASS Standard / CIAD. Any included PDF guide and concept maps are available in Italian only.",
-    "fr": "Parcours EIPASS 7 Moduli User, distinct d'EIPASS Standard / CIAD. Les guides PDF et cartes conceptuelles inclus sont disponibles uniquement en italien.",
-    "es": "Itinerario EIPASS 7 Moduli User, distinto de EIPASS Standard / CIAD. Las guías PDF y los mapas conceptuales incluidos solo están disponibles en italiano."
+    "it": "Percorso EIPASS 7 Moduli User, distinto da EIPASS Standard / CIAD. Le domande disponibili variano per lingua. Le guide PDF e le mappe concettuali incluse sono esclusivamente in italiano.",
+    "en": "EIPASS 7 Moduli User path, distinct from EIPASS Standard / CIAD. Question availability varies by language. Any included PDF guide and concept maps are available in Italian only.",
+    "fr": "Parcours EIPASS 7 Moduli User, distinct d'EIPASS Standard / CIAD. Les questions disponibles varient selon la langue. Les guides PDF et cartes conceptuelles inclus sont disponibles uniquement en italien.",
+    "es": "Itinerario EIPASS 7 Moduli User, distinto de EIPASS Standard / CIAD. Las preguntas disponibles varían según el idioma. Las guías PDF y los mapas conceptuales incluidos solo están disponibles en italiano."
   },
   "premiumNotice": {
     "it": "Accesso Premium ai quiz e alle spiegazioni.",

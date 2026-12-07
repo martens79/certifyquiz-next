@@ -247,7 +247,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "AI-103 è la stessa cosa di AI-102?",
-          a: "È il suo successore diretto: Microsoft ha ritirato AI-102 (Azure AI Engineer Associate) il 30/06/2026 e lo ha sostituito con AI-103, sotto la certificazione rinominata \"Azure AI Apps and Agents Developer Associate\", con più enfasi su agenti AI e Microsoft Foundry.",
+          a: "È il suo successore diretto: Microsoft ha ritirato AI-102 (Azure AI Engineer Associate) il 30/06/2026 e lo ha sostituito con AI-103, sotto la certificazione rinominata \"Azure AI Apps and Agents Developer Associate\", con più enfasi su agenti AI e Microsoft Foundry. Il banco di domande di CertifyQuiz segue in parte gli obiettivi di AI-102: per AI-103 fai riferimento alla guida di studio ufficiale Microsoft.",
         },
         {
           q: "Serve prima AI-901?",
@@ -265,7 +265,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "Is AI-103 the same as AI-102?",
-          a: "It is its direct successor: Microsoft retired AI-102 (Azure AI Engineer Associate) on 2026-06-30 and replaced it with AI-103, under the renamed \"Azure AI Apps and Agents Developer Associate\" certification, with more emphasis on AI agents and Microsoft Foundry.",
+          a: "It is its direct successor: Microsoft retired AI-102 (Azure AI Engineer Associate) on 2026-06-30 and replaced it with AI-103, under the renamed \"Azure AI Apps and Agents Developer Associate\" certification, with more emphasis on AI agents and Microsoft Foundry. The CertifyQuiz question bank partly follows the AI-102 objectives: for AI-103, rely on the official Microsoft study guide.",
         },
         {
           q: "Do I need AI-901 first?",
@@ -283,7 +283,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "L'AI-103 est-elle la même chose que l'AI-102 ?",
-          a: "C'est son successeur direct : Microsoft a retiré l'AI-102 (Azure AI Engineer Associate) le 30/06/2026 et l'a remplacée par l'AI-103, sous la certification renommée \"Azure AI Apps and Agents Developer Associate\", avec plus d'accent sur les agents IA et Microsoft Foundry.",
+          a: "C'est son successeur direct : Microsoft a retiré l'AI-102 (Azure AI Engineer Associate) le 30/06/2026 et l'a remplacée par l'AI-103, sous la certification renommée \"Azure AI Apps and Agents Developer Associate\", avec plus d'accent sur les agents IA et Microsoft Foundry. La banque de questions CertifyQuiz suit en partie les objectifs d'AI-102 : pour AI-103, fiez-vous au guide d'étude officiel de Microsoft.",
         },
         {
           q: "Faut-il passer AI-901 d'abord ?",
@@ -301,7 +301,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "¿AI-103 es lo mismo que AI-102?",
-          a: "Es su sucesor directo: Microsoft retiró AI-102 (Azure AI Engineer Associate) el 30/06/2026 y lo reemplazó por AI-103, bajo la certificación renombrada \"Azure AI Apps and Agents Developer Associate\", con más énfasis en agentes de IA y Microsoft Foundry.",
+          a: "Es su sucesor directo: Microsoft retiró AI-102 (Azure AI Engineer Associate) el 30/06/2026 y lo reemplazó por AI-103, bajo la certificación renombrada \"Azure AI Apps and Agents Developer Associate\", con más énfasis en agentes de IA y Microsoft Foundry. El banco de preguntas de CertifyQuiz sigue en parte los objetivos de AI-102: para AI-103, guíate por la guía de estudio oficial de Microsoft.",
         },
         {
           q: "¿Necesito AI-901 primero?",

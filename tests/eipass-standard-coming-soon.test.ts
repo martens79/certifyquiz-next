@@ -184,7 +184,7 @@ test("copy: states 'in arrivo', original, DigComp 2.2 and the User difference; n
   assert.deepEqual(reg.extraContent?.examReference?.it?.map((r) => r.url), [EIPASS_STANDARD_OFFICIAL_URL], "the official page is linked from the standard reference box");
   assert.match(all, /DigComp 2\.2/);
   assert.match(guide, /Differenze rispetto a EIPASS 7 Moduli User/);
-  assert.match(all, /non rilascia/i);
+  assert.doesNotMatch(all, /non rilascia|non garantisce|non è una simulazione/i, "no redundant negative disclaimers");
   assert.doesNotMatch(all, /in preparazione|in arrivo/i, "all seven modules are available: nothing says that other modules are still in preparation");
   assert.match(all, /tutti e sette i moduli/);
   assert.doesNotMatch(all, /inizia il quiz|quiz gratuit|simulazione d'esame|copertura completa|garantit|replica|punti in graduatoria|\bCIAD\b|\bGPS\b|Accredia|accreditat/i);
