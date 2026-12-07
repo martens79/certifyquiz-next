@@ -30,7 +30,7 @@ test("names: 'PL-300 Study' in every language, whatever the database name; other
 
 test("card content: 336 questions, unlimited explanations, 4 reviews, guide and maps pages per language, no expiry", () => {
   const full = ["explanation", "guide", "map", "progress", "quiz", "review"];
-  const byLang = { it: [53, 25], en: [53, 25], fr: [56, 25], es: [54, 25] } as const;
+  const byLang = { it: [50, 25], en: [50, 25], fr: [52, 25], es: [50, 25] } as const;
   for (const lang of LANGS) {
     const [g, m] = byLang[lang];
     const f = packageFeatures("dolphin-study", { questionCount: 336, guidePages: g, mapPages: m }, lang, full, true);
@@ -39,16 +39,16 @@ test("card content: 336 questions, unlimited explanations, 4 reviews, guide and 
     assert.ok(f[3].includes(String(g)) && f[4].includes(String(m)), `${lang}: pages`);
     assert.ok(!f.some((x) => /Mock|simula|exam|lab|scenar/i.test(x)), `${lang}: no Premium/Octopus feature`);
   }
-  assert.deepEqual(packageFeatures("dolphin-study", { questionCount: 336, guidePages: 53, mapPages: 25 }, "it", full, true), [
+  assert.deepEqual(packageFeatures("dolphin-study", { questionCount: 336, guidePages: 50, mapPages: 25 }, "it", full, true), [
     "Banca domande completa: 336 domande", "Spiegazioni complete senza limiti", "Ripassi per argomento",
-    "Guida PDF · 53 pagine", "Mappe concettuali · 25 pagine",
+    "Guida PDF · 50 pagine", "Mappe concettuali · 25 pagine",
   ]);
   assert.equal(accessValidityLabel(null, "es"), "Acceso sin caducidad al contenido incluido");
   assert.equal(oneTimePaymentLabel("fr"), "paiement unique, sans abonnement");
 });
 
 test("a package without guide/map inclusions does not advertise them", () => {
-  const f = packageFeatures("dolphin-study", { questionCount: 336, guidePages: 53, mapPages: 25 }, "en", ["explanation", "progress", "quiz", "review"], true);
+  const f = packageFeatures("dolphin-study", { questionCount: 336, guidePages: 50, mapPages: 25 }, "en", ["explanation", "progress", "quiz", "review"], true);
   assert.deepEqual(f, ["Complete question bank: 336 questions", "Unlimited full explanations", "Topic reviews"]);
 });
 
@@ -101,7 +101,7 @@ test("lab CSV ZIP: static, contains exactly the five approved CSV files and noth
   assert.ok(!listing.some((n) => /\.pdf$/i.test(n)));
 });
 
-test("lab CSV download: localized in four languages, plain link, no auth, only on the PL-300 page", () => {
+test("CSV sample data download: localized in four languages, plain link, no auth, only on the PL-300 page", () => {
   for (const lang of LANGS) {
     const c = PL300_LAB_CSV_COPY[lang];
     assert.ok(c.title && c.body && c.cta, lang);
