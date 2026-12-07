@@ -1,6 +1,6 @@
 // src/certifications/data/plc-fundamentals.ts
 // PLC Fundamentals – Industrial Automation: a CertifyQuiz Technical Skills path.
-// It is NOT an official, vendor or accredited certification.
+// A CertifyQuiz Technical Skills path (not issued by a vendor or certification body).
 //
 // LAUNCHED (EN + IT): publicationStatus is no longer "planned" (production id 75 in
 // IDS_BY_SLUG). The area, category page, landing and quiz topics page are public in EN/IT.
@@ -18,7 +18,7 @@ import type { CertificationData } from "../types";
 
 const EN_TITLE = "PLC Fundamentals – Industrial Automation";
 const EN_DESCRIPTION =
-  "A CertifyQuiz Technical Skills path with practical, vendor-neutral PLC fundamentals in English and Italian: safety, control circuits, sensors, I/O, ladder logic, timers, analog signals, motors and drives, HMI/SCADA, industrial networks and troubleshooting. It is not an official certification.";
+  "A CertifyQuiz Technical Skills path with practical, vendor-neutral PLC fundamentals in English and Italian: safety, control circuits, sensors, I/O, ladder logic, timers, analog signals, motors and drives, HMI/SCADA, industrial networks and troubleshooting.";
 
 const LEARN_EN = [
   "How to work safely around automated machines: isolation, stored energy and the limits of who may do what",
@@ -38,13 +38,13 @@ const LEARN_IT = [
 ] as const;
 
 const FAQ_EN = [
-  { q: "Is PLC Fundamentals an official certification?", a: "No. It is a CertifyQuiz Technical Skills path. It is vendor-neutral and is not issued, endorsed or accredited by any vendor or certification body." },
+  { q: "What is PLC Fundamentals?", a: "It is a CertifyQuiz Technical Skills path, vendor-neutral, covering PLC and industrial automation fundamentals." },
   { q: "Which parts are free?", a: "Three topics are free: Industrial Automation and Safe Working Principles, PLC Architecture and Scan Cycle, and Ladder Logic Fundamentals (68 questions). The other nine topics (206 questions) are Premium." },
   { q: "Which languages are available?", a: "English and Italian." },
   { q: "Can I use it as a procedure for working on live equipment?", a: "No. The questions practise concepts and diagnostic reasoning. Always follow your site rules and the instructions of authorized personnel." },
 ] as const;
 const FAQ_IT = [
-  { q: "PLC Fundamentals è una certificazione ufficiale?", a: "No. È un percorso Technical Skills di CertifyQuiz, vendor-neutral, non rilasciato, approvato o accreditato da alcun costruttore o ente di certificazione." },
+  { q: "Che cos'è PLC Fundamentals?", a: "È un percorso Technical Skills di CertifyQuiz, vendor-neutral, dedicato ai fondamenti dei PLC e dell'automazione industriale." },
   { q: "Quali parti sono gratuite?", a: "Tre argomenti sono gratuiti: Automazione industriale e principi di lavoro in sicurezza, Architettura del PLC e ciclo di scansione, Fondamenti di logica ladder (68 domande). Gli altri nove argomenti (206 domande) sono Premium." },
   { q: "In quali lingue è disponibile?", a: "Inglese e italiano." },
   { q: "Posso usarlo come procedura per lavorare su impianti in tensione?", a: "No. Le domande esercitano concetti e ragionamento diagnostico. Segui sempre le regole del tuo sito e le indicazioni del personale autorizzato." },
@@ -68,7 +68,7 @@ const PLCFundamentals: CertificationData = {
   },
   level: { it: "Base", en: "Beginner", fr: "Beginner", es: "Beginner" },
   description: {
-    it: "Un percorso Technical Skills di CertifyQuiz con i fondamenti pratici dei PLC, vendor-neutral, in italiano e inglese: sicurezza, circuiti di comando, sensori, I/O, ladder, timer, segnali analogici, motori e inverter, HMI/SCADA, reti industriali e ricerca guasti. Non è una certificazione ufficiale.",
+    it: "Un percorso Technical Skills di CertifyQuiz con i fondamenti pratici dei PLC, vendor-neutral, in italiano e inglese: sicurezza, circuiti di comando, sensori, I/O, ladder, timer, segnali analogici, motori e inverter, HMI/SCADA, reti industriali e ricerca guasti.",
     en: EN_DESCRIPTION,
     fr: EN_DESCRIPTION,
     es: EN_DESCRIPTION,
@@ -81,10 +81,10 @@ const PLCFundamentals: CertificationData = {
     es: "PLC Fundamentals: Industrial Automation Practice Quiz",
   },
   metaDescription: {
-    it: "Quiz PLC vendor-neutral in italiano e inglese: sicurezza, cablaggio, ladder, analogici, inverter, HMI, reti, guasti. Non è una certificazione ufficiale.",
-    en: "Vendor-neutral PLC practice in English and Italian: safety, wiring, ladder, analog, drives, HMI, networks, troubleshooting. Not an official certification.",
-    fr: "Vendor-neutral PLC practice in English and Italian: safety, wiring, ladder, analog, drives, HMI, networks, troubleshooting. Not an official certification.",
-    es: "Vendor-neutral PLC practice in English and Italian: safety, wiring, ladder, analog, drives, HMI, networks, troubleshooting. Not an official certification.",
+    it: "Quiz PLC vendor-neutral in italiano e inglese: sicurezza, cablaggio, ladder, analogici, inverter, HMI, reti, guasti.",
+    en: "Vendor-neutral PLC practice in English and Italian: safety, wiring, ladder, analog, drives, HMI, networks, troubleshooting.",
+    fr: "Vendor-neutral PLC practice in English and Italian: safety, wiring, ladder, analog, drives, HMI, networks, troubleshooting.",
+    es: "Vendor-neutral PLC practice in English and Italian: safety, wiring, ladder, analog, drives, HMI, networks, troubleshooting.",
   },
 
   topics: [

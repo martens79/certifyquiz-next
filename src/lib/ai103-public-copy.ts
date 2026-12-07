@@ -1,7 +1,6 @@
 // Testi pubblici specifici di AI-103 (slug storico azure-ai-102-*).
-// Finché il banco di domande è in revisione rispetto agli obiettivi ufficiali, le superfici
-// generiche (CTA Premium, simulazione d'esame) non devono promettere "preparazione completa"
-// né "le condizioni reali dell'esame". Nessun'altra certificazione usa questo modulo.
+// Le superfici generiche (CTA Premium, simulazione d'esame) usano qui un lessico di pratica a tempo.
+// Nessun'altra certificazione usa questo modulo.
 
 export const AI103_SLUG = "azure-ai-102-ai-engineer-associate";
 
@@ -35,7 +34,7 @@ export const AI103_ENGINE_LABELS: Record<
     modeBadge: "PRATICA A TEMPO",
     practiceBadge: "Sessione di pratica",
     notice: "Pratica a tempo: niente feedback immediato",
-    noticeSub: "Concentrati su tempo e precisione. Potrai rivedere le risposte alla fine. Il banco di domande è in revisione rispetto agli obiettivi AI-103.",
+    noticeSub: "Concentrati su tempo e precisione. Potrai rivedere le risposte alla fine.",
     reviewNote: "Rivedi ogni domanda della sessione con la tua risposta e quella corretta. Incluso in Premium.",
   },
   en: {
@@ -43,7 +42,7 @@ export const AI103_ENGINE_LABELS: Record<
     modeBadge: "TIMED PRACTICE",
     practiceBadge: "Practice session",
     notice: "Timed practice: no instant feedback",
-    noticeSub: "Focus on time and accuracy. You can review your answers at the end. The question bank is under review against the AI-103 objectives.",
+    noticeSub: "Focus on time and accuracy. You can review your answers at the end.",
     reviewNote: "Review every question of the session with your answer and the correct one. Included in Premium.",
   },
   fr: {
@@ -51,7 +50,7 @@ export const AI103_ENGINE_LABELS: Record<
     modeBadge: "ENTRAÎNEMENT CHRONOMÉTRÉ",
     practiceBadge: "Session d'entraînement",
     notice: "Entraînement chronométré : aucun retour immédiat",
-    noticeSub: "Concentre-toi sur le temps et la précision. Tu pourras revoir tes réponses à la fin. La banque de questions est en cours de révision par rapport aux objectifs AI-103.",
+    noticeSub: "Concentre-toi sur le temps et la précision. Tu pourras revoir tes réponses à la fin.",
     reviewNote: "Revois chaque question de la session avec ta réponse et la bonne réponse. Inclus dans Premium.",
   },
   es: {
@@ -59,7 +58,7 @@ export const AI103_ENGINE_LABELS: Record<
     modeBadge: "PRÁCTICA CRONOMETRADA",
     practiceBadge: "Sesión de práctica",
     notice: "Práctica cronometrada: sin feedback inmediato",
-    noticeSub: "Concéntrate en el tiempo y la precisión. Podrás revisar tus respuestas al final. El banco de preguntas está en revisión respecto a los objetivos de AI-103.",
+    noticeSub: "Concéntrate en el tiempo y la precisión. Podrás revisar tus respuestas al final.",
     reviewNote: "Revisa cada pregunta de la sesión con tu respuesta y la correcta. Incluido en Premium.",
   },
 };
@@ -72,33 +71,33 @@ export const AI103_MOCK_COPY: Record<
   it: {
     badge: "🛡️ Sessione di pratica a tempo",
     title: (n) => `Sessione di pratica a tempo — ${n}`,
-    desc: "Sessione di pratica a tempo sul banco di domande attuale, in revisione per allinearsi agli obiettivi ufficiali.",
-    note: "Il banco di domande è in revisione per allinearsi agli obiettivi ufficiali AI-103: questa sessione non replica le condizioni dell'esame reale.",
+    desc: "Sessione di pratica a tempo sul banco di domande AI-103.",
+    note: "Timer attivo e punteggio finale; rivedi le risposte alla fine.",
   },
   en: {
     badge: "🛡️ Timed practice session",
     title: (n) => `Timed practice session — ${n}`,
-    desc: "Timed practice session on the current question bank, which is under review to align with the official objectives.",
-    note: "The question bank is under review to align with the official AI-103 objectives: this session does not replicate the conditions of the real exam.",
+    desc: "Timed practice session on the AI-103 question bank.",
+    note: "Timer on and final score; review your answers at the end.",
   },
   fr: {
     badge: "🛡️ Session d'entraînement chronométrée",
     title: (n) => `Session d'entraînement chronométrée — ${n}`,
-    desc: "Session d'entraînement chronométrée sur la banque de questions actuelle, en cours de révision pour s'aligner sur les objectifs officiels.",
-    note: "La banque de questions est en cours de révision pour s'aligner sur les objectifs officiels d'AI-103 : cette session ne reproduit pas les conditions de l'examen réel.",
+    desc: "Session d'entraînement chronométrée sur la banque de questions AI-103.",
+    note: "Chronomètre actif et score final ; revoyez vos réponses à la fin.",
   },
   es: {
     badge: "🛡️ Sesión de práctica cronometrada",
     title: (n) => `Sesión de práctica cronometrada — ${n}`,
-    desc: "Sesión de práctica cronometrada con el banco de preguntas actual, en revisión para alinearse con los objetivos oficiales.",
-    note: "El banco de preguntas está en revisión para alinearse con los objetivos oficiales de AI-103: esta sesión no reproduce las condiciones del examen real.",
+    desc: "Sesión de práctica cronometrada con el banco de preguntas AI-103.",
+    note: "Temporizador activo y puntuación final; revisa tus respuestas al final.",
   },
 };
 
 /** Metadata (noindex) della pagina di simulazione. */
 export const AI103_MOCK_META: Record<Ai103Lang, { title: string; description: string }> = {
-  it: { title: "Sessione di pratica a tempo AI-103 | CertifyQuiz", description: "Sessione di pratica a tempo sul banco di domande AI-103, in revisione per allinearsi agli obiettivi ufficiali." },
-  en: { title: "AI-103 Timed Practice Session | CertifyQuiz", description: "Timed practice session on the AI-103 question bank, which is under review to align with the official objectives." },
-  fr: { title: "Session d'entraînement chronométrée AI-103 | CertifyQuiz", description: "Session d'entraînement chronométrée sur la banque de questions AI-103, en cours de révision pour s'aligner sur les objectifs officiels." },
-  es: { title: "Sesión de práctica cronometrada AI-103 | CertifyQuiz", description: "Sesión de práctica cronometrada con el banco de preguntas AI-103, en revisión para alinearse con los objetivos oficiales." },
+  it: { title: "Sessione di pratica a tempo AI-103 | CertifyQuiz", description: "Sessione di pratica a tempo sul banco di domande AI-103." },
+  en: { title: "AI-103 Timed Practice Session | CertifyQuiz", description: "Timed practice session on the AI-103 question bank." },
+  fr: { title: "Session d'entraînement chronométrée AI-103 | CertifyQuiz", description: "Session d'entraînement chronométrée sur la banque de questions AI-103." },
+  es: { title: "Sesión de práctica cronometrada AI-103 | CertifyQuiz", description: "Sesión de práctica cronometrada con el banco de preguntas AI-103." },
 };

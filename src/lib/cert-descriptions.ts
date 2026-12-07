@@ -323,10 +323,10 @@ const CERT_CARD_DESCRIPTIONS: DescRegistry = {
 
 /* ----------------------- Industrial Automation ------------------------- */
 "plc-fundamentals": {
-  it: "Percorso formativo vendor-neutral sui PLC: sicurezza, circuiti di comando, sensori, I/O, ladder, segnali analogici, HMI, reti e ricerca guasti. Non è una certificazione ufficiale.",
-  en: "Vendor-neutral PLC training path: safety, control circuits, sensors, I/O, ladder logic, analog signals, HMI, networks and troubleshooting. Not an official certification.",
-  fr: "Parcours de formation PLC indépendant des constructeurs. Pas une certification officielle.",
-  es: "Ruta de formación PLC independiente del fabricante. No es una certificación oficial.",
+  it: "Percorso formativo vendor-neutral sui PLC: sicurezza, circuiti di comando, sensori, I/O, ladder, segnali analogici, HMI, reti e ricerca guasti.",
+  en: "Vendor-neutral PLC training path: safety, control circuits, sensors, I/O, ladder logic, analog signals, HMI, networks and troubleshooting.",
+  fr: "Parcours de formation PLC indépendant des constructeurs.",
+  es: "Ruta de formación PLC independiente del fabricante.",
 },
 
 /* ------------------------- Business Applications ----------------------- */

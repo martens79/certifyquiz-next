@@ -12,7 +12,7 @@ import type {
 import CertificationPracticeBox from "@/components/certifications/CertificationPracticeBox";
 import StudyMaterialGrid from "@/components/certification/StudyMaterialGrid";
 import { isEipassStandardSlug, EIPASS_STANDARD_PACKAGE_NAME, EIPASS_STANDARD_PACKAGE_SCOPE_NOTE } from "@/lib/eipass-standard";
-import { EipassStandardPointer } from "@/components/certification/EipassStandardComingSoon";
+import { EipassStandardPointer, EipassUserPointer } from "@/components/certification/EipassStandardComingSoon";
 import EipassStandardModules from "@/components/certification/EipassStandardModules";
 import PremiumResourcesCta from "@/components/certification/PremiumResourcesCta";
 import CertificationPackageOffers from "@/components/certification/CertificationPackageOffers";
@@ -427,8 +427,8 @@ const pageTopics =
           </div>
         )}
 
-        {data.slug === "eipass" && <p className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">{EIPASS_USER_COPY.notice[lang]}</p>}
         {data.slug === "eipass" && lang === "it" && <EipassStandardPointer />}
+        {isEipassStandardSlug(data.slug) && lang === "it" && <EipassUserPointer />}
         {data.slug === "ccna" && <p className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4"><Link className="font-semibold underline" href={`/${lang}/study-path/ccna`}>{({it:"Scopri quanto sei preparato per il CCNA · 30 domande",en:"Find out how ready you are for the CCNA · 30 questions",fr:"Découvrez où vous en êtes pour le CCNA · 30 questions",es:"Descubre cómo vas de preparación para el CCNA · 30 preguntas"})[lang]}</Link></p>}
 
 

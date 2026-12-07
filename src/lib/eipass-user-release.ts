@@ -5,10 +5,10 @@ export const EIPASS_USER_SLUG = "eipass";
 export const EIPASS_USER_OFFICIAL_URL = "https://it.eipass.com/certificazioni-informatiche/7-moduli-user/";
 export const EIPASS_USER_COPY = {
   "mixedDescription": {
-    "it": "Esercitazione con domande miste dai moduli disponibili di EIPASS 7 Moduli User. Il percorso comprende sette moduli; le domande disponibili variano per lingua.",
-    "en": "Practise mixed questions from the available modules of EIPASS 7 Moduli User. The path has seven modules; question availability varies by language.",
-    "fr": "Entraînez-vous avec des questions mixtes issues des modules disponibles d’EIPASS 7 Moduli User. Le parcours comporte sept modules ; les questions disponibles varient selon la langue.",
-    "es": "Practica con preguntas mixtas de los módulos disponibles de EIPASS 7 Moduli User. El itinerario tiene siete módulos; las preguntas disponibles varían según el idioma."
+    "it": "Esercitazione con domande miste dai sette moduli di EIPASS 7 Moduli User. La disponibilità delle domande varia per lingua.",
+    "en": "Practise mixed questions from the seven modules of EIPASS 7 Moduli User. Question availability varies by language.",
+    "fr": "Entraînez-vous avec des questions mixtes issues des sept modules d’EIPASS 7 Moduli User. Les questions disponibles varient selon la langue.",
+    "es": "Practica con preguntas mixtas de los siete módulos de EIPASS 7 Moduli User. Las preguntas disponibles varían según el idioma."
   },
   "name": {
     "it": "EIPASS 7 Moduli User",
@@ -29,10 +29,10 @@ export const EIPASS_USER_COPY = {
     "es": "Prepara EIPASS 7 Moduli User con quizzes sobre TIC, web, colaboración, seguridad y ofimática. Preparación independiente."
   },
   "notice": {
-    "it": "CertifyQuiz offre preparazione indipendente per EIPASS 7 Moduli User. Non rilascia la certificazione; questo percorso non sostituisce EIPASS Standard / CIAD. La disponibilità delle domande varia per lingua.",
-    "en": "CertifyQuiz provides independent preparation for EIPASS 7 Moduli User and does not issue the certification. This path does not replace EIPASS Standard / CIAD. Question availability varies by language.",
-    "fr": "CertifyQuiz propose une préparation indépendante à EIPASS 7 Moduli User et ne délivre pas la certification. Ce parcours ne remplace pas EIPASS Standard / CIAD. Les questions disponibles varient selon la langue.",
-    "es": "CertifyQuiz ofrece preparación independiente para EIPASS 7 Moduli User y no emite la certificación. Este itinerario no sustituye EIPASS Standard / CIAD. Las preguntas disponibles varían según el idioma."
+    "it": "CertifyQuiz offre preparazione indipendente per EIPASS 7 Moduli User, percorso distinto da EIPASS Standard / CIAD.",
+    "en": "CertifyQuiz provides independent preparation for EIPASS 7 Moduli User, a path distinct from EIPASS Standard / CIAD.",
+    "fr": "CertifyQuiz propose une préparation indépendante à EIPASS 7 Moduli User, parcours distinct d'EIPASS Standard / CIAD.",
+    "es": "CertifyQuiz ofrece preparación independiente para EIPASS 7 Moduli User, itinerario distinto de EIPASS Standard / CIAD."
   },
   "practiceTitle": {
     "it": "Esercitazione a tempo",
@@ -41,10 +41,10 @@ export const EIPASS_USER_COPY = {
     "es": "Práctica cronometrada"
   },
   "practiceNotice": {
-    "it": "Esercitazione indipendente con timer e punteggio di allenamento. Il formato attuale non è una replica verificata dei sette esami modulari EIPASS 7 Moduli User e non attribuisce un livello certificato.",
-    "en": "Independent timed practice with a training score. The current format is not a verified replica of the seven EIPASS 7 Moduli User module exams and does not award a certified level.",
-    "fr": "Entraînement indépendant avec chronomètre et score. Le format actuel n’est pas une reproduction vérifiée des sept examens modulaires EIPASS 7 Moduli User et n’attribue aucun niveau certifié.",
-    "es": "Práctica independiente con temporizador y puntuación. El formato actual no es una réplica verificada de los siete exámenes modulares EIPASS 7 Moduli User y no otorga un nivel certificado."
+    "it": "Esercitazione indipendente con timer e punteggio di allenamento.",
+    "en": "Independent timed practice with a training score.",
+    "fr": "Entraînement indépendant avec chronomètre et score.",
+    "es": "Práctica independiente con temporizador y puntuación."
   },
   "premiumTitle": {
     "it": "Allenati con Premium su EIPASS 7 Moduli User",
@@ -53,16 +53,16 @@ export const EIPASS_USER_COPY = {
     "es": "Practica EIPASS 7 Moduli User con Premium"
   },
   "packageNote": {
-    "it": "Percorso EIPASS 7 Moduli User: non sostituisce EIPASS Standard / CIAD. Le domande disponibili variano per lingua. Le guide PDF e le mappe concettuali incluse sono esclusivamente in italiano. CertifyQuiz non rilascia la certificazione.",
-    "en": "EIPASS 7 Moduli User path: it does not replace EIPASS Standard / CIAD. Question availability varies by language. Any included PDF guide and concept maps are available in Italian only. CertifyQuiz does not issue the certification.",
-    "fr": "Parcours EIPASS 7 Moduli User : il ne remplace pas EIPASS Standard / CIAD. Les questions disponibles varient selon la langue. Les guides PDF et cartes conceptuelles inclus sont disponibles uniquement en italien. CertifyQuiz ne délivre pas la certification.",
-    "es": "Itinerario EIPASS 7 Moduli User: no sustituye EIPASS Standard / CIAD. Las preguntas disponibles varían según el idioma. Las guías PDF y los mapas conceptuales incluidos solo están disponibles en italiano. CertifyQuiz no emite la certificación."
+    "it": "Percorso EIPASS 7 Moduli User, distinto da EIPASS Standard / CIAD. Le domande disponibili variano per lingua. Le guide PDF e le mappe concettuali incluse sono esclusivamente in italiano.",
+    "en": "EIPASS 7 Moduli User path, distinct from EIPASS Standard / CIAD. Question availability varies by language. Any included PDF guide and concept maps are available in Italian only.",
+    "fr": "Parcours EIPASS 7 Moduli User, distinct d'EIPASS Standard / CIAD. Les questions disponibles varient selon la langue. Les guides PDF et cartes conceptuelles inclus sont disponibles uniquement en italien.",
+    "es": "Itinerario EIPASS 7 Moduli User, distinto de EIPASS Standard / CIAD. Las preguntas disponibles varían según el idioma. Las guías PDF y los mapas conceptuales incluidos solo están disponibles en italiano."
   },
   "premiumNotice": {
-    "it": "Accesso Premium ai quiz e alle spiegazioni disponibili. La copertura del programma e le traduzioni sono in revisione.",
-    "en": "Premium access to the available quizzes and explanations. Syllabus coverage and translations are under review.",
-    "fr": "Accès Premium aux quiz et explications disponibles. La couverture du programme et les traductions sont en cours de révision.",
-    "es": "Acceso Premium a los quizzes y explicaciones disponibles. La cobertura del programa y las traducciones están en revisión."
+    "it": "Accesso Premium ai quiz e alle spiegazioni.",
+    "en": "Premium access to the quizzes and explanations.",
+    "fr": "Accès Premium aux quiz et aux explications.",
+    "es": "Acceso Premium a los quizzes y a las explicaciones."
   }
 } as const;
 export const EIPASS_USER_MODULES = [

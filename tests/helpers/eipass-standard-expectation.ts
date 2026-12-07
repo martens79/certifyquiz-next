@@ -5,6 +5,7 @@
 //   - dormant: every module "Prossimamente", no link to any topic, no availability statement;
 //   - partial: only the modules with status "available" + a valid topicId are links to /it/quiz/topic/<id>, every
 //     other module stays disabled, and the copy describes a short practice, never an official exam simulation.
+// Reminder: no status panel exists any more; the landing is presented like every other certification.
 // The wording is spelled out here as literals (not read back from eipassStandardCopy), so a copy regression is caught.
 import {
   EIPASS_STANDARD_MODULES,
@@ -23,7 +24,6 @@ export function eipassStandardExpectation(modules: ReadonlyArray<EipassStandardM
   const availableHrefs = list.filter((m) => m.available).map((m) => m.href as string);
   const dormant = availableHrefs.length === 0;
   const complete = availableHrefs.length === list.length;   // all seven modules available: nothing may say that other modules are still in preparation
-  const availableLabel = availableHrefs.length === 1 ? "Primo modulo disponibile" : "Moduli disponibili";
   return {
     dormant,
     modules: list,
@@ -31,23 +31,19 @@ export function eipassStandardExpectation(modules: ReadonlyArray<EipassStandardM
     availableHrefs,
     availableCount: availableHrefs.length,
     disabledCount: list.length - availableHrefs.length,
-    /** The status heading of the landing panel. */
-    statusHeading: dormant ? "Quiz di preparazione in arrivo" : availableLabel,
-    /** Catalogue card pill. */
-    cataloguePill: dormant ? "Prossimamente" : availableLabel,
-    /** Pill on the Italian EIPASS 7 Moduli User landing pointer. */
-    userPointerLabel: dormant ? "In preparazione" : availableLabel,
+    /** Status panel, orange badge and catalogue/pointer pills "Moduli disponibili" were removed: none may be rendered. */
+    removedLabels: [/Moduli disponibili/, /Primo modulo disponibile/],
     /** Phrases that must appear in the landing content. */
     mustSay: dormant
-      ? [/solo informativa/, /non sono ancora disponibili quiz/]
+      ? [/quiz di preparazione sono in arrivo/]
       : complete
-        ? [/esercitazion[ei] brev[ei]/, /non una simulazione dell'esame ufficiale/, /senza alcuna garanzia di superamento/, /tutti e sette i moduli/]
-        : [/esercitazion[ei] brev[ei]/, /non una simulazione dell'esame ufficiale/, /senza alcuna garanzia di superamento/, /Gli altri moduli sono in preparazione/],
+        ? [/quiz di preparazione indipendenti/, /tutti e sette i moduli/]
+        : [/esercitazion[ei] indipendent[ei]/, /Gli altri moduli sono in preparazione/],
     /** Phrases that must NOT appear in the landing content. */
     mustNotSay: dormant
-      ? [/Primo modulo disponibile/, /Inizia l'esercitazione breve/, /\bDisponibile\b/]
+      ? [/Primo modulo disponibile/, /Inizia l'esercitazione/, /\bDisponibile\b/]
       : complete
-        ? [/solo informativa/, /non sono ancora disponibili quiz/, /Quiz di preparazione in arrivo/, /in preparazione/i]
+        ? [/solo informativa/, /non sono ancora disponibili quiz/, /Quiz di preparazione in arrivo/, /in preparazione/i, /Moduli disponibili/, /esercitazion[ei] brev[ei]/, /poche domande/, /non copre l'intero programma/]
         : [/solo informativa/, /non sono ancora disponibili quiz/, /Quiz di preparazione in arrivo/],
     /** Never allowed, in either state: promises, exam simulation, guarantees, unvalidated levels. */
     neverSay: [

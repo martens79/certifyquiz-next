@@ -785,8 +785,8 @@ export default function Home({
             </div>
             <p className="mt-1 text-xs text-slate-600">
               {safeLang === "it"
-                ? "Percorso formativo su PLC, sicurezza, cablaggio, ladder, HMI e reti industriali. Non è una certificazione ufficiale."
-                : "Training in PLCs, safety, wiring, ladder logic, HMI and industrial networks. This is not an official certification."}
+                ? "Percorso formativo su PLC, sicurezza, cablaggio, ladder, HMI e reti industriali."
+                : "Training in PLCs, safety, wiring, ladder logic, HMI and industrial networks."}
             </p>
           </div>
         </div>

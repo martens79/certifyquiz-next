@@ -48,8 +48,9 @@ test("registry: 12 topics with EN/IT slugs matching the backend import catalog; 
     "analog-signals-scaling", "motors-starters-vfd", "hmi-scada-basics", "industrial-networks", "plc-troubleshooting-diagnostics",
   ]);
   assert.ok(slugs.every((s) => s?.it && /^[a-z0-9-]+$/.test(s.it)));
-  assert.match(reg.description.en, /not an official certification/i);
-  assert.match(reg.description.it, /non è una certificazione ufficiale/i);
+  assert.match(reg.description.en, /CertifyQuiz Technical Skills path/);
+  assert.doesNotMatch(reg.description.en, /official certification|vendor certification|accredited/i);
+  assert.match(reg.description.it, /CertifyQuiz|Technical Skills|percorso/i);
   assert.equal(reg.examBlueprint, undefined, "no official exam blueprint");
 });
 
