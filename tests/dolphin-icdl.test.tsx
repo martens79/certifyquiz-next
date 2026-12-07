@@ -42,7 +42,7 @@ test("scope note in 4 languages: 9 reviews, guide and maps in the selected langu
     assert.equal(note, ICDL_PACKAGE_NOTE[lang]);
     assert.match(note!, /\b9\b/);
     assert.match(note!, /PDF/);
-    assert.match(note!, /ICDL Foundation/);
+    assert.doesNotMatch(note!, /non rilascia|does not issue|ne délivre pas|no emite/i);
     assert.doesNotMatch(note!, /garanti|guarant|simulaz|simulation|simulación/i);
   }
   assert.equal(icdlPackageNote("ccna", "it"), undefined);

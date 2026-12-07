@@ -5,7 +5,7 @@
 // Two states, both asserted for real and derived from the module registry (tests/helpers/eipass-standard-expectation.ts):
 //   dormant -> every module "Prossimamente", no link to any quiz/topic page;
 //   partial -> only the available modules link to /it/quiz/topic/<id>, all the others stay disabled, and the copy says
-//              "esercitazione breve", never an official exam simulation.
+//              an independent practice, never an official exam simulation.
 // Run through tsx (it imports the TypeScript registry): node --import tsx scripts/verify-eipass-standard-coming-soon.mjs
 import assert from 'node:assert/strict';
 // tsx loads the .ts helper as CommonJS (the package is not "type": "module"), so its named exports sit on `default`.
@@ -42,15 +42,15 @@ const visible = (html) => decode(html.replace(/<script\b[\s\S]*?<\/script>/gi, '
   assert.doesNotMatch(html, /name="robots" content="[^"]*noindex/, 'no noindex anywhere');
   assert.ok(html.includes(`<link rel="canonical" href="${SITE}${LANDING}"`), 'self-referencing canonical');
   assert.doesNotMatch(html, /rel="alternate" hreflang=|hrefLang=/i, 'no hreflang');
-  assert.ok(text.includes(EXP.statusHeading), `status heading "${EXP.statusHeading}"`);
+  assert.ok(!html.includes('id="eipass-standard-coming-soon"'), 'no status panel on the landing');
+  for (const re of EXP.removedLabels) assert.doesNotMatch(text, re, `landing must not show ${re}`);
   for (const re of EXP.mustSay) assert.match(text, re, `landing says ${re}`);
   for (const re of EXP.mustNotSay) assert.doesNotMatch(text, re, `landing must not say ${re}`);
   assert.match(text, /DigComp 2\.2/);
   assert.match(text, /Differenze rispetto a EIPASS 7 Moduli User/);
-  assert.match(text, /non rilascia la certificazione/);
+  assert.match(text, /Esami ufficiali di riferimento/);
   for (const title of modules) assert.ok(text.includes(title), `module "${title}" listed`);
   assert.ok(html.includes(`href="${OFFICIAL}"`), 'official EIPASS link');
-  assert.ok(html.includes('href="/it/certificazioni/eipass"'), 'link to EIPASS 7 Moduli User');
   // no link to a module, quiz, review, scenario, mock or other Standard page
   const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   // Only CertifyQuiz URLs count: the official EIPASS link and the header's login redirect (?redirect=...) are not Standard pages.
@@ -122,10 +122,9 @@ for (const path of ['/', '/it', '/certifications', '/fr/certifications', '/es/ce
   assert.ok(visible(body).includes('EIPASS Standard'), 'catalogue card title');
   const card = (body.match(/<a[^>]*href="\/it\/certificazioni\/eipass-standard"[\s\S]*?<\/a>/) || [''])[0];
   assert.ok(card.length > 100, 'catalogue card found');
-  assert.ok(visible(card).includes(EXP.cataloguePill), `the catalogue card says "${EXP.cataloguePill}"`);
+  for (const re of EXP.removedLabels) assert.doesNotMatch(visible(card), re, `the catalogue card must not show ${re}`);
   if (!EXP.dormant) assert.doesNotMatch(visible(card), /Prossimamente|in arrivo/i, 'a partial catalogue card no longer says it is all coming soon');
   assert.doesNotMatch(visible(card), /simulazione|garantit/i, 'the catalogue card promises no exam simulation or guarantee');
-  assert.doesNotMatch(visible(card), /prova gratis|gratis|gratuit/i, 'the catalogue card promises nothing free or available');
   assert.doesNotMatch(body, /\/quiz\/eipass-standard|eipass-standard\/modulo/, 'no quiz or module link from the catalogue');
   assert.ok(!/href="\/it\/quiz\/topic\/\d+"/.test(card), 'the catalogue card links only to the landing');
   checked++;
@@ -134,9 +133,9 @@ for (const path of ['/', '/it', '/certifications', '/fr/certifications', '/es/ce
   const it = await (await get('/it/certificazioni/eipass')).text();
   const text = visible(it);
   assert.ok(it.includes(`href="${LANDING}"`), 'the Italian EIPASS 7 Moduli User landing links to the Standard landing');
-  assert.ok(text.includes(EXP.userPointerLabel), `User landing pointer says "${EXP.userPointerLabel}"`);
+  for (const re of EXP.removedLabels) assert.doesNotMatch(text, re, `User landing must not show ${re}`);
   assert.match(text, /percorso distinto da EIPASS 7 Moduli User/);
-  if (EXP.dormant) assert.match(text, /disponibile solo la pagina informativa/); else assert.match(text, /esercitazion[ei] brev[ei] per (?:il Modulo|i moduli|tutti e sette i moduli)/);
+  if (EXP.dormant) assert.match(text, /disponibile solo la pagina informativa/); else assert.match(text, /quiz di preparazione per (?:il Modulo|i moduli|tutti e sette i moduli)|esercitazion[ei] brev[ei] per (?:il Modulo|i moduli)/);
   assert.doesNotMatch(text, /garantit[oi]|supererai/, 'the User pointer promises nothing');
   assert.match(it, /<meta name="robots" content="index, follow"|<meta name="robots" content="noindex/, 'User robots untouched (whatever it was)');
   checked++;

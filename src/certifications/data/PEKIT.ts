@@ -36,14 +36,14 @@ const PEKIT = {
   },
 
   metaDescription: {
-    it: "Preparati a PEKIT Expert con quiz e simulazioni su computer, file, Office, Internet e sicurezza di base. Preparazione indipendente, non ufficiale.",
+    it: "Preparati a PEKIT Expert con quiz e simulazioni su computer, file, Office, Internet e sicurezza di base.",
     en: "Prepare for PEKIT with quizzes and practice tests on digital skills. Useful for basic ICT training, school and professional development.",
     fr: "Préparez la certification PEKIT avec des quiz et simulations sur les compétences numériques de base.",
     es: "Prepárate para PEKIT con quizzes y simulaciones sobre competencias digitales básicas.",
   },
 
   description: {
-    it: "PEKIT Expert, rilasciata da Fondazione Sviluppo Europa, certifica le competenze digitali secondo il DigComp 2.2 con 4 esami da 36 domande e un livello di padronanza da 1 a 8 per ciascuna delle 5 aree. È accreditata Accredia dal 9 aprile 2025. CertifyQuiz offre una preparazione indipendente sugli argomenti di base (computer, file, Office, Internet e sicurezza) ma non copre ancora tutto il programma ufficiale: audio e video, e-learning e reti avanzate sono poco o per nulla coperti. Per graduatorie e concorsi controlla sempre che il titolo sia richiesto dal bando e che il certificato riporti il marchio Accredia.",
+    it: "PEKIT Expert, rilasciata da Fondazione Sviluppo Europa, certifica le competenze digitali secondo il DigComp 2.2 con 4 esami da 36 domande e un livello di padronanza da 1 a 8 per ciascuna delle 5 aree. È accreditata Accredia dal 9 aprile 2025. CertifyQuiz offre quiz di preparazione sugli argomenti di base: computer, file, Office, Internet e sicurezza. Per graduatorie e concorsi controlla sempre che il titolo sia richiesto dal bando e che il certificato riporti il marchio Accredia.",
     en: "The PEKIT certification is focused on digital skills: computer use, online tools, security, productivity, communication and digital work. It is useful for learners and professionals who want to strengthen their ICT profile.",
     fr: "La certification PEKIT est axée sur les compétences numériques : utilisation de l’ordinateur, outils en ligne, sécurité, productivité, communication et travail numérique.",
     es: "La certificación PEKIT se centra en competencias digitales: uso del ordenador, herramientas online, seguridad, productividad, comunicación y trabajo digital.",
@@ -238,11 +238,7 @@ const PEKIT = {
       it: [
         {
           q: "PEKIT vale per docenti, ATA e concorsi?",
-          a: "Dipende dal bando e dal tuo certificato. PEKIT indica la certificazione Expert, accreditata Accredia dal 9 aprile 2025, come CIAD per il personale ATA (esclusi i collaboratori scolastici). Per le GPS 2026/28 il Ministero valuta solo certificazioni di enti accreditati Accredia e conformi a DigComp 2.2 o DigCompEdu, una per framework: verifica con l’ente emittente e nella banca dati Accredia prima di sostenere l’esame. CertifyQuiz non assegna punteggi e non garantisce la validità di un titolo.",
-        },
-        {
-          q: "CertifyQuiz rilascia la certificazione PEKIT ufficiale?",
-          a: "No. CertifyQuiz offre quiz ed esercitazioni di preparazione indipendente. La certificazione ufficiale va sostenuta tramite un centro PEKIT o una sessione online autorizzata.",
+          a: "Dipende dal bando e dal tuo certificato. PEKIT indica la certificazione Expert, accreditata Accredia dal 9 aprile 2025, come CIAD per il personale ATA (esclusi i collaboratori scolastici). Per le GPS 2026/28 il Ministero valuta solo certificazioni di enti accreditati Accredia e conformi a DigComp 2.2 o DigCompEdu, una per framework: verifica con l’ente emittente e nella banca dati Accredia prima di sostenere l’esame.",
         },
         {
           q: "PEKIT è adatta anche a principianti?",
@@ -267,10 +263,6 @@ const PEKIT = {
           a: "Yes. PEKIT is useful for validating basic digital skills for study, work and professional development.",
         },
         {
-          q: "Does CertifyQuiz issue the official PEKIT certification?",
-          a: "No. CertifyQuiz provides quizzes and preparation materials. The official certification must be taken through authorized providers.",
-        },
-        {
           q: "Is PEKIT suitable for beginners?",
           a: "Yes. It is suitable for beginners who want to build basic digital skills.",
         },
@@ -285,10 +277,6 @@ const PEKIT = {
           a: "Oui. PEKIT est utile pour valider des compétences numériques de base pour les études, le travail ou le développement professionnel.",
         },
         {
-          q: "CertifyQuiz délivre-t-il la certification officielle PEKIT ?",
-          a: "Non. CertifyQuiz propose des quiz et du matériel de préparation. La certification officielle doit être passée auprès d’organismes autorisés.",
-        },
-        {
           q: "PEKIT convient-elle aux débutants ?",
           a: "Oui. Elle convient aux débutants qui souhaitent construire des compétences numériques de base.",
         },
@@ -301,10 +289,6 @@ const PEKIT = {
         {
           q: "¿PEKIT es útil para competencias digitales?",
           a: "Sí. PEKIT es útil para validar competencias digitales básicas para estudiar, trabajar o mejorar el perfil profesional.",
-        },
-        {
-          q: "¿CertifyQuiz emite la certificación oficial PEKIT?",
-          a: "No. CertifyQuiz ofrece quizzes y materiales de preparación. La certificación oficial debe realizarse mediante proveedores autorizados.",
         },
         {
           q: "¿PEKIT es adecuada para principiantes?",

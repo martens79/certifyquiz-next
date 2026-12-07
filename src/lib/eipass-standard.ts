@@ -61,7 +61,7 @@ export const EIPASS_STANDARD_MODULE_SOON_LABEL = "Prossimamente";
 export const EIPASS_STANDARD_MODULE_BUTTON_LABEL = "Esercitazione non ancora disponibile";
 /** Labels of an AVAILABLE module: a short practice, never an exam simulation. */
 export const EIPASS_STANDARD_MODULE_AVAILABLE_LABEL = "Disponibile";
-export const EIPASS_STANDARD_MODULE_START_LABEL = "Inizia l'esercitazione breve";
+export const EIPASS_STANDARD_MODULE_START_LABEL = "Inizia l'esercitazione";
 
 /** A module is available only with status "available" AND a valid topic id: anything else stays "Prossimamente". */
 export function isEipassStandardModuleAvailable(m: EipassStandardModule): boolean {
@@ -95,8 +95,6 @@ export function isEipassStandardLang(lang: string): boolean {
  */
 export type EipassStandardCopy = Readonly<{
   partial: boolean;
-  statusLabel: string;
-  panelText: string;
   description: string;
   metaTitle: string;
   metaDescription: string;
@@ -104,36 +102,27 @@ export type EipassStandardCopy = Readonly<{
   guideParagraph: string;
   faqQuestion: string;
   faqAnswer: string;
-  pointerLabel: string;
   pointerText: string;
   ogSubtitle: string;
-  cardPill: string | undefined;
 }>;
-
-export const EIPASS_STANDARD_PARTIAL_LABEL = "Primo modulo disponibile";
 
 export function eipassStandardCopy(modules: ReadonlyArray<EipassStandardModule> = EIPASS_STANDARD_MODULES): EipassStandardCopy {
   const available = modules.filter(isEipassStandardModuleAvailable).map((m) => m.number);
   if (available.length === 0) {
     return {
       partial: false,
-      statusLabel: "Quiz di preparazione in arrivo",
-      panelText:
-        "Stiamo preparando i quiz di allenamento per EIPASS Standard. Per ora questa pagina è solo informativa: non sono ancora disponibili quiz, simulazioni, ripassi né pagine per singolo modulo. CertifyQuiz offre preparazione indipendente e non rilascia la certificazione.",
       description:
-        "EIPASS Standard è una certificazione informatica basata sul DigComp 2.2, il quadro europeo delle competenze digitali dei cittadini, articolata in sette moduli d'esame. I quiz di preparazione di CertifyQuiz sono in arrivo: questa pagina è informativa e CertifyQuiz non rilascia la certificazione.",
+        "EIPASS Standard è una certificazione informatica basata sul DigComp 2.2, il quadro europeo delle competenze digitali dei cittadini, articolata in sette moduli d'esame. I quiz di preparazione di CertifyQuiz sono in arrivo.",
       metaTitle: "EIPASS Standard: 7 moduli e quiz in arrivo | CertifyQuiz",
       metaDescription:
         "Che cos'è EIPASS Standard, come si lega al DigComp 2.2 e in cosa differisce da EIPASS 7 Moduli User. Quiz di preparazione indipendenti in arrivo su CertifyQuiz.",
       guideTitle: "Cosa sta preparando CertifyQuiz",
       guideParagraph:
-        "Stiamo preparando quiz di allenamento indipendenti per i sette moduli. Oggi non sono ancora disponibili quiz, simulazioni, ripassi né pagine dedicate ai singoli moduli: questa pagina serve a informare e a misurare l'interesse. Quando saranno pronti, seguiranno le regole di CertifyQuiz valide per tutti i quiz di allenamento.",
+        "Stiamo preparando quiz di allenamento indipendenti per i sette moduli. Quando saranno pronti, seguiranno le regole di CertifyQuiz valide per tutti i quiz di allenamento.",
       faqQuestion: "I quiz di EIPASS Standard sono già disponibili su CertifyQuiz?",
-      faqAnswer: "No. I quiz di preparazione sono in arrivo. Per ora la pagina è solo informativa e non offre quiz, simulazioni o ripassi.",
-      pointerLabel: "In preparazione",
-      pointerText: "è un percorso distinto da EIPASS 7 Moduli User. Per ora è disponibile solo la pagina informativa.",
+      faqAnswer: "I quiz di preparazione sono in arrivo. Per ora la pagina presenta il percorso EIPASS Standard.",
+      pointerText: "è un percorso distinto da EIPASS 7 Moduli User. I quiz sono in arrivo.",
       ogSubtitle: "Quiz di preparazione in arrivo",
-      cardPill: undefined,
     };
   }
   // All seven modules available: nothing may say that other modules are "in preparazione".
@@ -142,29 +131,31 @@ export function eipassStandardCopy(modules: ReadonlyArray<EipassStandardModule> 
     ? "tutti e sette i moduli"
     : available.length === 1 ? `il Modulo ${available[0]}` : `i moduli ${available.length > 2 ? `${available.slice(0, -1).join(", ")} e ${available[available.length - 1]}` : available.join(" e ")}`;
   const multiple = available.length > 1;
-  const label = multiple ? "Moduli disponibili" : EIPASS_STANDARD_PARTIAL_LABEL;
-  const practice = multiple ? "sono disponibili esercitazioni brevi" : "è disponibile un'esercitazione breve";
+  const label = multiple ? "Quiz di preparazione" : "Primo quiz di preparazione";
+  const practice = multiple ? "sono disponibili esercitazioni" : "è disponibile un'esercitazione";
   const whichCap = which.charAt(0).toUpperCase() + which.slice(1);
   const othersSoon = all ? "" : " Gli altri moduli sono in preparazione.";
   const othersSoonShort = all ? "" : "; gli altri moduli sono in preparazione";
   return {
     partial: true,
-    statusLabel: label,
-    panelText: `Su CertifyQuiz ${practice} per ${which}: poche domande originali per allenarti, non una simulazione dell'esame ufficiale e senza alcuna garanzia di superamento.${othersSoon} CertifyQuiz offre preparazione indipendente e non rilascia la certificazione.`,
-    description: `EIPASS Standard è una certificazione informatica basata sul DigComp 2.2, articolata in sette moduli d'esame. CertifyQuiz offre esercitazioni indipendenti per ${which}.${othersSoon} CertifyQuiz non rilascia la certificazione.`,
+    description: all
+      ? `EIPASS Standard è una certificazione informatica basata sul DigComp 2.2, articolata in sette moduli d'esame. CertifyQuiz offre quiz di preparazione indipendenti con spiegazioni per ${which}.`
+      : `EIPASS Standard è una certificazione informatica basata sul DigComp 2.2, articolata in sette moduli d'esame. CertifyQuiz offre esercitazioni indipendenti per ${which}.${othersSoon}`,
     metaTitle: multiple ? "EIPASS Standard: 7 moduli e quiz | CertifyQuiz" : "EIPASS Standard: 7 moduli e primo quiz | CertifyQuiz",
     metaDescription:
       `EIPASS Standard e DigComp 2.2. Esercitazioni indipendenti per ${which}.${othersSoon}`,
     guideTitle: "Cosa offre CertifyQuiz oggi",
     guideParagraph: all
-      ? `${whichCap}: esercitazioni brevi e indipendenti con domande originali. Non è una simulazione dell'esame ufficiale, non copre l'intero programma e non garantisce il superamento. Seguono le regole di CertifyQuiz valide per tutti i quiz di allenamento.`
-      : `${whichCap}: esercitazioni brevi e indipendenti con domande originali. Non è una simulazione dell'esame ufficiale, non copre l'intero programma e non garantisce il superamento. Per gli altri moduli le esercitazioni sono in preparazione; seguiranno le regole di CertifyQuiz valide per tutti i quiz di allenamento.`,
+      ? `${whichCap}: quiz di preparazione indipendenti con domande originali e spiegazioni. Seguono le regole di CertifyQuiz valide per tutti i quiz di allenamento.`
+      : `${whichCap}: esercitazioni indipendenti con domande originali. Per gli altri moduli le esercitazioni sono in preparazione; seguiranno le regole di CertifyQuiz valide per tutti i quiz di allenamento.`,
     faqQuestion: "Quali quiz di EIPASS Standard sono disponibili su CertifyQuiz?",
-    faqAnswer: `Per ora ${practice} per ${which}. Non è una simulazione dell'esame ufficiale.${othersSoon}`,
-    pointerLabel: label,
-    pointerText: `è un percorso distinto da EIPASS 7 Moduli User. Per ora ${practice} per ${which}${othersSoonShort}.`,
+    faqAnswer: all
+      ? `Su CertifyQuiz trovi quiz di preparazione con spiegazioni per ${which}.`
+      : `Per ora ${practice} per ${which}.${othersSoon}`,
+    pointerText: all
+      ? `è un percorso distinto da EIPASS 7 Moduli User, con quiz di preparazione per ${which}.`
+      : `è un percorso distinto da EIPASS 7 Moduli User. Per ora ${practice} per ${which}${othersSoonShort}.`,
     ogSubtitle: label,
-    cardPill: label,
   };
 }
 
@@ -175,7 +166,7 @@ export function eipassStandardCopy(modules: ReadonlyArray<EipassStandardModule> 
  */
 export const EIPASS_STANDARD_PACKAGE_NAME = "EIPASS Standard";
 export const EIPASS_STANDARD_PACKAGE_SCOPE_NOTE =
-  "Solo in italiano. Guide PDF e mappe concettuali incluse sono disponibili esclusivamente in italiano. Esercitazioni indipendenti sui 7 moduli di EIPASS Standard (non EIPASS 7 Moduli User): non è una simulazione dell'esame ufficiale e non copre l'intero programma. CertifyQuiz non rilascia la certificazione.";
+  "Solo in italiano. Guide PDF e mappe concettuali incluse sono disponibili esclusivamente in italiano. Esercitazioni indipendenti sui 7 moduli di EIPASS Standard, percorso distinto da EIPASS 7 Moduli User.";
 
 /**
  * "Study" link of a purchased package (profile, checkout success). EIPASS Standard has no /quiz/<slug> route (404 by
@@ -201,9 +192,6 @@ export function isPackageCertificationOfferedInLang(certificationSlug: string, l
   const langs = PACKAGE_LANGS[certificationSlug];
   return !langs || langs.includes(lang);
 }
-
-/** The one visible status line of the landing. */
-export const EIPASS_STANDARD_COMING_SOON_LABEL = "Quiz di preparazione in arrivo";
 
 /** GA4 event for the two links that really exist on the landing (and the pointer from the User landing). */
 export const EIPASS_STANDARD_LINK_EVENT = "eipass_standard_link_click";
