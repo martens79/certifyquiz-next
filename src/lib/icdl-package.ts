@@ -5,6 +5,7 @@
 // The scope note names what the package really includes (offer inclusions checked by activate.sql): the reviews
 // of the 9 topics, the PDF guide and the concept maps in the selected language. No exam-simulation claim.
 import type { Locale } from "@/lib/paths";
+import { isPl300Slug, PL300_PACKAGE_NAME } from "@/lib/pl300-package";
 
 export const ICDL_SLUG = "icdl";
 
@@ -27,6 +28,7 @@ export function packageCertificationName(
   name: string | null | undefined,
   lang: Locale
 ): string | null | undefined {
+  if (isPl300Slug(slug)) return PL300_PACKAGE_NAME;
   return isIcdlSlug(slug) ? CERT_NAME[lang] : name;
 }
 
