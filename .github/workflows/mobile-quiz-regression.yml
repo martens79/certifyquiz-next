@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   mobile-quiz:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
       NEXT_TELEMETRY_DISABLED: '1'
