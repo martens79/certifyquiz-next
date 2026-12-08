@@ -665,12 +665,13 @@ export type AnswerCheckResult = {
 export const checkAnswer = (
   questionId: number | string,
   answerId: number | string,
-  lang: Locale = "it"
+  lang: Locale = "it",
+  signal?: AbortSignal
 ) =>
-  apiPost<AnswerCheckResult>("/answers/check", {
-    question_id: Number(questionId),
-    answer_id: Number(answerId),
-    lang,
+  apiFetch<AnswerCheckResult>("/answers/check", {
+    method: "POST",
+    body: { question_id: Number(questionId), answer_id: Number(answerId), lang },
+    signal,
   });
 
 /** Fine assessment: correttezza in blocco, senza spiegazioni. */
