@@ -1,4 +1,4 @@
-// src/certifications/data/network-plus.ts
+// src/certifications/data/NetworkPlus.ts
 // Modulo dati per "CompTIA Network+" (no React/JSX).
 
 const NetworkPlus = {
@@ -17,13 +17,13 @@ const NetworkPlus = {
     officialSourceUrl:
       "https://comptiacdn.azureedge.net/webcontent/docs/default-source/exam-objectives/comptia-network-n10-009-exam-objectives-%284-0%29-%281%29.pdf?sfvrsn=f31cc6c4_4",
     officialExamPageUrl: "https://www.comptia.org/en-us/certifications/network/",
-    lastVerifiedAt: "2026-08-04",
+    lastVerifiedAt: "2026-12-04",
     domains: [
       { name: "Networking Concepts", percentage: 23 },
-      { name: "Network Implementation", percentage: 19 },
-      { name: "Network Operations", percentage: 16 },
-      { name: "Network Security", percentage: 19 },
-      { name: "Network Troubleshooting", percentage: 23 },
+      { name: "Network Implementation", percentage: 20 },
+      { name: "Network Operations", percentage: 19 },
+      { name: "Network Security", percentage: 14 },
+      { name: "Network Troubleshooting", percentage: 24 },
     ],
   },
 

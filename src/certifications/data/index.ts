@@ -175,7 +175,7 @@ const RAW_CERTS = [
   AzureAI102,                 // slug: "azure-ai-102-ai-engineer-associate"
   MongoDBDeveloper,           // slug: "mongodb-developer"
   MySQLCertification,         // slug: "mysql"
-  NetworkPlus,                // slug: "network-plus"
+  NetworkPlus,                // slug: "comptia-network-plus"
   OracleDatabaseSQL,          // slug: "oracle-database-sql"
   PEKIT,                      // slug: "pekit"
   PythonDeveloper,            // slug: "python-developer"
