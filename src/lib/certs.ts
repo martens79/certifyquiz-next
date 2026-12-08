@@ -279,11 +279,11 @@ openai: "ai",
  * Deriva le mappe da CERTS (registry), così non vanno mai fuori sync.
  */
 export const CERT_SLUG_BY_ID: Record<number, string> = Object.fromEntries(
-  CERTS.map((c) => [c.id, c.slug])
+  CERTS.flatMap((c) => typeof c.id === "number" ? [[c.id, c.slug]] : [])
 ) as Record<number, string>;
 
 export const CERT_ID_BY_SLUG: Record<string, number> = Object.fromEntries(
-  CERTS.map((c) => [c.slug, c.id])
+  CERTS.flatMap((c) => typeof c.id === "number" ? [[c.slug, c.id]] : [])
 ) as Record<string, number>;
 
 /**
