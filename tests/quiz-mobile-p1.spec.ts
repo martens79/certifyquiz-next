@@ -1,6 +1,7 @@
 import { expect, test, type Page, type BrowserContext, type Route } from "@playwright/test";
 import {
   CERT_SLUG,
+  TOPIC_ID,
   FakeBackend,
   advanceTo,
   answerCurrent,
@@ -283,5 +284,124 @@ test.describe("desktop", () => {
     await answerCurrent(page, 1);
     await bar.getByRole("button", { name: /^Restart$/ }).click();
     await expect(page.getByTestId("restart-dialog")).toBeVisible();
+  });
+});
+
+test.describe("restart isolation", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+
+  for (const logged of [false, true]) {
+    for (const lateFailure of [false, true]) {
+      test("old check cannot unlock or grade a new session (" + (logged ? "authenticated" : "guest") + ", " + (lateFailure ? "failure" : "success") + ")", async ({ page, context }) => {
+        // Fixed shuffle seed keeps the same question at index 1 after restart.
+        // Backend sampling runs in Node, outside this browser override.
+        await context.addInitScript(() => { Math.random = () => 0.42; });
+        await setup(page, context, logged);
+        const question = page.getByText(/^Synthetic question #\d+$/);
+        const questionBefore = await question.textContent();
+        let releaseOld!: () => void;
+        let releaseNew!: () => void;
+        const old = new Promise<void>(resolve => { releaseOld = resolve; });
+        const fresh = new Promise<void>(resolve => { releaseNew = resolve; });
+        let requests = 0;
+        await page.route(CHECK, async (route) => {
+          const ordinal = ++requests;
+          await (ordinal === 1 ? old : fresh);
+          if (ordinal === 1 && lateFailure) await route.abort("internetdisconnected");
+          else await route.fallback();
+        });
+        try {
+          await answerCurrent(page, 2);
+          await expect.poll(() => requests).toBe(1);
+          await page.getByTestId("quiz-more-actions").click();
+          await page.getByRole("button", { name: /^Restart$/ }).click();
+          await page.getByTestId("restart-confirm").click();
+          await expect.poll(() => readHeader(page)).toMatchObject({ index: 1, answered: 0 });
+          await expect(question).toHaveText(questionBefore!);
+          await expect(answer(page, 1)).toBeEnabled();
+          await answerCurrent(page, 1);
+          await expect.poll(() => requests).toBe(2);
+          await expect(page.getByTestId("answer-check-pending")).toBeVisible();
+
+          const oldDone = lateFailure
+            ? page.waitForEvent("requestfailed", { predicate: r => r.url().endsWith("/answers/check") })
+            : page.waitForResponse(r => r.url().endsWith("/answers/check"));
+          releaseOld();
+          await oldDone;
+          await page.waitForTimeout(300);
+          await expect(page.getByTestId("answer-check-pending")).toBeVisible();
+          await expect(page.getByTestId("answer-check-error")).toHaveCount(0);
+          await expect(page.getByText(/Explanation for question \d+/)).toHaveCount(0);
+          await expect(answer(page, 1)).toBeDisabled();
+
+          releaseNew();
+          await expect(page.getByText(/Explanation for question \d+/)).toBeVisible();
+          await expect(page.getByTestId("answer-check-pending")).toBeHidden();
+          await expect.poll(() => readHeader(page)).toMatchObject({ index: 1, answered: 1 });
+          expect(requests).toBe(2);
+        } finally {
+          releaseOld();
+          releaseNew();
+        }
+      });
+    }
+  }
+
+  test("authenticated topic restart closes old progress before its delayed PUT arrives", async ({ page, context }) => {
+    await setup(page, context, true, "/en/quiz/topic/" + TOPIC_ID);
+    type Progress = {
+      seed: number; rev: number; qidsHash: number | null;
+      currentIndex?: number; currentBlock?: number;
+      state?: { marked: Record<string, number>; reviewLater: number[] };
+      completed?: boolean;
+    };
+    let row: Progress | null = null;
+    let oldPut: Progress | undefined;
+    let completed = 0;
+    let putDone = false;
+    let release!: () => void;
+    const hold = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/api/backend/me/quiz-progress/**", async route => {
+      const req = route.request();
+      const respond = (body: unknown) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      if (req.method() === "GET") return respond({ row });
+      const body = req.postDataJSON() as Progress;
+      if (req.method() === "POST" && new URL(req.url()).pathname.endsWith("/complete")) {
+        completed++;
+        if (!row || row.seed === body.seed) row = {
+          seed: body.seed, rev: Math.max(row?.rev ?? 0, body.rev) + 1,
+          qidsHash: null, currentIndex: 0, currentBlock: 0,
+          state: { marked: {}, reviewLater: [] }, completed: true,
+        };
+        return respond({ closed: row.seed === body.seed, row });
+      }
+      if (req.method() === "PUT") {
+        const first = !oldPut;
+        if (first) { oldPut = body; await hold; }
+        // Model the existing backend's same-seed tombstone and revision guard.
+        if (!(row?.completed && row.seed === body.seed) && (!row || row.completed || body.rev >= row.rev)) row = body;
+        await respond({ row });
+        if (first) putDone = true;
+        return;
+      }
+      return respond({});
+    });
+    try {
+      await answerCurrent(page, 1);
+      await expect(page.getByText(/Explanation for question \d+/)).toBeVisible();
+      await expect.poll(() => oldPut?.seed, { timeout: 10_000 }).toBeDefined();
+      await page.getByTestId("quiz-more-actions").click();
+      await page.getByRole("button", { name: /^Restart$/ }).click();
+      await page.getByTestId("restart-confirm").click();
+      await expect.poll(() => readHeader(page)).toMatchObject({ index: 1, answered: 0 });
+      await expect.poll(() => completed).toBe(1);
+      release();
+      await expect.poll(() => putDone).toBe(true);
+      await expect.poll(() => row?.completed).toBe(true);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(page.getByTestId("quiz-nav-bar")).toBeVisible({ timeout: 60_000 });
+      await expect.poll(() => readHeader(page)).toMatchObject({ index: 1, answered: 0 });
+      await expect(answer(page, 1)).toBeEnabled();
+    } finally { release(); }
   });
 });

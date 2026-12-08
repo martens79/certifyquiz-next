@@ -517,6 +517,9 @@ export default function QuizEngine({
   const { user } = useAuth();
   const versionedTrainingRef=useRef<VersionedTrainingClient|null>(null);
   const answerCheckingRef=useRef(new Set<string>());
+  // Invalidate pending feedback when a quiz is reset, reloaded or unmounted.
+  const answerSessionRef = useRef(0);
+  const versionedRestartingRef = useRef(false);
   const [versionedReload,setVersionedReload]=useState(0);
   useEffect(()=>{const reconnect=()=>{if(versionedTrainingRef.current)setVersionedReload(n=>n+1);};window.addEventListener('online',reconnect);return()=>window.removeEventListener('online',reconnect);},[]);
 
@@ -714,6 +717,10 @@ useEffect(() => {
   const restartDialogRef = useRef<HTMLDialogElement>(null);
   // Stato della verifica per domanda: serve a mostrare attesa ed errore con "Riprova".
   const [checkState, setCheckState] = useState<Record<string, 'pending' | 'failed'>>({});
+  const invalidateAnswerSession = () => {
+    answerSessionRef.current += 1;
+    answerCheckingRef.current = new Set<string>();
+  };
   const setCheck = useCallback((key: string, value: 'pending' | 'failed' | null) => {
     setCheckState((current) => {
       if (value === null) {
@@ -981,6 +988,9 @@ const openFeedback = () => {
     const controller = new AbortController();
     hydratedRef.current = false;
     setHydrated(false);
+    versionedRestartingRef.current = false;
+    setCheckState({});
+    revealAnswerErrorRef.current = false;
 
     (async () => {
       setLoading(true);
@@ -1101,7 +1111,10 @@ const openFeedback = () => {
           const pendingClose = readPendingClose(scopedKey);
           if (pendingClose && !dbRow.completed && pendingClose.seed === dbRow.seed) {
             void closeServerProgress(apiFetch, { topicId: topicId as number, lang, mode: effectiveMode, ...pendingClose })
-              .then((ok) => { if (ok) clearPendingClose(scopedKey); });
+              .then((ok) => {
+                const current = readPendingClose(scopedKey);
+                if (ok && current?.seed === pendingClose.seed && current.rev === pendingClose.rev) clearPendingClose(scopedKey);
+              });
             dbRow = { ...dbRow, completed: true };
           } else if (pendingClose) {
             clearPendingClose(scopedKey);
@@ -1486,6 +1499,7 @@ const openFeedback = () => {
 
     return () => {
       alive = false;
+      invalidateAnswerSession();
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1654,6 +1668,8 @@ const openFeedback = () => {
     // blocca switch se già risposto qualcosa (se ti rompe, commenta)
     if (Object.keys(marked).length > 0) return;
 
+    invalidateAnswerSession();
+    setCheckState({});
     clearProgress(`${storageScope}:training`);
 clearProgress(`${storageScope}:exam`);
 clearProgress(`${storageScope}:assessment`);
@@ -1808,6 +1824,7 @@ clearProgress(`${storageScope}:assessment`);
     };
 
     const flush = () => {
+      if ((seedRef.current ?? undefined) !== payload.seed) return;
       saveProgress(scopedKey, payload);
       if (effectiveMode === 'exam' && attemptRef.current?.scope === scopedKey && remaining != null) {
         attemptRef.current = checkpointAttempt(attemptRef.current, remaining);
@@ -1878,7 +1895,10 @@ clearProgress(`${storageScope}:assessment`);
     if(versionedTrainingRef.current)return;
     if (!dbSyncEnabled) return;
 
+    const effectSeed = seedRef.current;
     const flushDb = async () => {
+      // A stale debounce/pagehide closure must not send old answers with the new seed.
+      if (seedRef.current !== effectSeed) return;
       if(versionedTrainingRef.current)return;
       dbFlushPendingRef.current = false;
       // Quiz concluso: lo stato e' stato chiuso lato server (tombstone). Un
@@ -1937,6 +1957,7 @@ clearProgress(`${storageScope}:assessment`);
         body.durationSec = effectiveDuration;
       }
 
+      const answerSession = answerSessionRef.current;
       try {
         const res = await apiFetch(
           `/me/quiz-progress/${topicId}?lang=${lang}&mode=${effectiveMode}`,
@@ -1951,7 +1972,7 @@ clearProgress(`${storageScope}:assessment`);
 
         const data = await res.json();
         const row = data?.row;
-        if (!row) return;
+        if (!row || answerSession !== answerSessionRef.current || seedRef.current !== effectSeed) return;
 
         // Un client con rev piu' basso di quello del server (rete caduta
         // prima, riga DB sconosciuta) si autocorregge al primo giro riuscito,
@@ -2024,19 +2045,20 @@ clearProgress(`${storageScope}:assessment`);
     if (results[key] || recheckAttemptedRef.current.has(key)) return;
 
     recheckAttemptedRef.current.add(key);
+    const answerSession = answerSessionRef.current;
     let alive = true;
     let settled = false;
     setCheck(key, 'pending');
     (async () => {
       try {
         const checked = await withTimeout((signal) => checkAnswer(q.id, chosen, lang, signal), ANSWER_CHECK_TIMEOUT_MS);
-        if (!alive) return;
+        if (!alive || answerSession !== answerSessionRef.current) return;
         settled = true;
         setCheck(key, null);
         mergeResults([checked]);
         applyCheckedAccess(checked);
       } catch (err) {
-        if (!alive) return;
+        if (!alive || answerSession !== answerSessionRef.current) return;
         settled = true;
         recheckAttemptedRef.current.delete(key); // riprova alla prossima visita
         setCheck(key, 'failed');
@@ -2046,6 +2068,7 @@ clearProgress(`${storageScope}:assessment`);
 
     return () => {
       alive = false;
+      if (answerSession !== answerSessionRef.current) return;
       recheckAttemptedRef.current.delete(key);
       if (!settled) setCheck(key, null);
     };
@@ -2193,6 +2216,8 @@ clearProgress(`${storageScope}:assessment`);
   };
 
  const choose = async (q: Question, a: Answer) => {
+  if (versionedRestartingRef.current || !hydratedRef.current) return;
+  const answerSession = answerSessionRef.current;
   setActionsOpen(false);
   if (blockReview) return;
   // Valutazione finale in corso, o fallita a tempo scaduto: le risposte sono quelle
@@ -2226,16 +2251,18 @@ clearProgress(`${storageScope}:assessment`);
       // Nessun timeout sul percorso CCST versionato: ha una propria coda di scritture
       // e un secondo invio mentre il primo e' ancora in volo non va introdotto.
       checked = versionedTrainingRef.current?await versionedTrainingRef.current.checkAnswer(Number(q.id),Number(a.id)):await withTimeout((signal) => checkAnswer(q.id, a.id, lang, signal), ANSWER_CHECK_TIMEOUT_MS);
+      if (answerSession !== answerSessionRef.current) return;
       setCheck(key, null);
       mergeResults([checked]);
       applyCheckedAccess(checked);
     } catch (err) {
+      if (answerSession !== answerSessionRef.current) return;
       console.error("Errore answers/check:", err);
       revealAnswerErrorRef.current = true;
       setCheck(key, 'failed');
       setMarked((current) => ({ ...current }));
     } finally {
-      answerCheckingRef.current.delete(key);
+      if (answerSession === answerSessionRef.current) answerCheckingRef.current.delete(key);
     }
   }
 
@@ -2714,10 +2741,31 @@ const submitAssessmentReport = async () => {
 };
 
   const restart = async () => {
+  if (finishingRef.current || versionedRestartingRef.current) return;
+  invalidateAnswerSession();
   setActionsOpen(false);
   setCheckState({});
+  revealAnswerErrorRef.current = false;
   scrollToQuestionRef.current = true;
-  if(versionedTrainingRef.current){try{await versionedTrainingRef.current.restart();setVersionedReload(n=>n+1);}catch(e){console.error('Versioned restart failed',e);}return;}
+  if (versionedTrainingRef.current) {
+    versionedRestartingRef.current = true;
+    try { await versionedTrainingRef.current.restart(); }
+    catch (e) { console.error('Versioned restart failed', e); }
+    // Reload authoritative state on either outcome; do not accept new answers in between.
+    setVersionedReload(n => n + 1);
+    return;
+  }
+  // An explicit restart abandons this legacy topic attempt. Reuse the existing
+  // server tombstone protocol so a late PUT cannot restore its old answers.
+  // Leave the durable marker until the server confirms the same seed is closed.
+  if (!completedRef.current && isLoggedIn && effectiveMode === 'training' && context?.topicId && seedRef.current != null && (answeredCount > 0 || idx > 0 || reviewLater.size > 0)) {
+    const closing = { seed: seedRef.current, rev: revRef.current, qidsHash: hashIds(questions.map(q => q.id)) };
+    savePendingClose(scopedKey, closing);
+    void closeServerProgress(apiFetch, { topicId: context.topicId, lang, mode: effectiveMode, ...closing }).then(ok => {
+      const pending = readPendingClose(scopedKey);
+      if (ok && pending?.seed === closing.seed && pending.rev === closing.rev) clearPendingClose(scopedKey);
+    });
+  }
   completedRef.current = false;
   resultAttemptIdRef.current = null;
   setFinishError(null);
