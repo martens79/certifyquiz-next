@@ -8,7 +8,7 @@ import { useParams } from "next/navigation";
 import QuizEngine from "@/components/quiz/QuizEngine";
 import type { Locale, Question as UiQuestion } from "@/lib/quiz-types";
 import { withLang } from "@/lib/i18n";
-import { CERT_ID_BY_SLUG } from "@/lib/certs";
+import { CERT_ID_BY_SLUG } from "@/lib/cert-ids";
 
 import {
   getMockExamQuestions,
