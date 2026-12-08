@@ -45,7 +45,7 @@ test("names keep the two EIPASS paths distinct", () => {
   }
   assert.match(EIPASS_STANDARD_PACKAGE_SCOPE_NOTE, /Solo in italiano/);
   assert.match(EIPASS_STANDARD_PACKAGE_SCOPE_NOTE, /guide PDF e mappe concettuali incluse sono disponibili esclusivamente in italiano/i);
-  assert.match(EIPASS_STANDARD_PACKAGE_SCOPE_NOTE, /non EIPASS 7 Moduli User/);
+  assert.match(EIPASS_STANDARD_PACKAGE_SCOPE_NOTE, /distinto da EIPASS 7 Moduli User/);
   assert.doesNotMatch(EIPASS_STANDARD_PACKAGE_SCOPE_NOTE, /garanti|completa|tutto il programma/i);
 });
 

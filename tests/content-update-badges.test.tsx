@@ -73,12 +73,29 @@ test("active badges per language on 2026-12-06 and their expiry", () => {
     getActiveContentBadges(lang, at(now)).map((b) => `${b.slug}:${b.type}`).sort();
   assert.deepEqual(summary("it", "2026-12-06T12:00:00Z"), ["eipass-standard:new_guides_maps", "eipass:new_guides_maps"]);
   for (const lang of ["en", "fr", "es"] as const) assert.deepEqual(summary(lang, "2026-12-06T12:00:00Z"), ["icdl:updated_content"]);
-  assert.deepEqual(summary("en", "2026-12-26T00:00:00Z"), []);
-  assert.deepEqual(summary("it", "2027-01-03T00:00:00Z"), []);
+  // PL-300 (2026-12-07) è l'ultimo a scadere: 2027-01-06.
+  assert.deepEqual(summary("en", "2026-12-26T00:00:00Z"), ["pl-300-power-bi-data-analyst:new_guides_maps"]);
+  assert.deepEqual(summary("it", "2027-01-03T00:00:00Z"), ["pl-300-power-bi-data-analyst:new_guides_maps"]);
+  assert.deepEqual(summary("it", "2027-01-06T00:00:00Z"), []);
   assert.equal(getActiveContentBadge("ecdl", "fr", at("2026-12-06T12:00:00Z"))?.slug, "icdl");
   for (const slug of ["ccna", "az-802", "network-plus"]) {
     for (const lang of ["it", "en", "fr", "es"] as const) assert.equal(getActiveContentBadge(slug, lang, at("2026-12-06T12:00:00Z")), null, slug);
   }
+});
+
+test("PL-300 guides and maps badge: from 2026-12-07 in all four languages, 30 days", () => {
+  const slug = "pl-300-power-bi-data-analyst";
+  assert.equal(getActiveContentBadge(slug, "it", at("2026-12-06T12:00:00Z")), null);
+  for (const lang of ["it", "en", "fr", "es"] as const) {
+    const b = getActiveContentBadge(slug, lang, at("2026-12-08T10:00:00Z"));
+    assert.equal(b?.type, "new_guides_maps", lang);
+    assert.equal(getActiveContentBadge(slug, lang, at("2027-01-06T00:00:00Z")), null, lang);
+  }
+  assert.deepEqual(
+    getActiveContentBadges("it", at("2026-12-08T10:00:00Z")).map((b) => b.slug).sort(),
+    ["eipass-standard", "eipass", slug].sort(),
+  );
+  assert.equal(getActiveContentBadge("network-plus", "it", at("2026-12-08T10:00:00Z")), null);
 });
 
 test("badge markup: decorative dot, dark variants only when adaptive", () => {

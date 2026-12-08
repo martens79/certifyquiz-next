@@ -5,16 +5,17 @@
 // The scope note names what the package really includes (offer inclusions checked by activate.sql): the reviews
 // of the 9 topics, the PDF guide and the concept maps in the selected language. No exam-simulation claim.
 import type { Locale } from "@/lib/paths";
+import { isPl300Slug, PL300_PACKAGE_NAME } from "@/lib/pl300-package";
 
 export const ICDL_SLUG = "icdl";
 
 const CERT_NAME: Record<Locale, string> = { it: "ECDL (ICDL)", en: "ICDL", fr: "ICDL", es: "ICDL" };
 
 export const ICDL_PACKAGE_NOTE: Record<Locale, string> = {
-  it: "Include i ripassi dei 9 argomenti, la guida PDF e le mappe concettuali nella lingua selezionata. Preparazione indipendente: CertifyQuiz non rilascia la certificazione e non è affiliato a ICDL Foundation o AICA.",
-  en: "Includes the reviews of all 9 topics, the PDF guide and the concept maps in the language you selected. Independent preparation: CertifyQuiz does not issue the certification and is not affiliated with ICDL Foundation.",
-  fr: "Comprend les révisions des 9 thèmes, le guide PDF et les cartes conceptuelles dans la langue sélectionnée. Préparation indépendante : CertifyQuiz ne délivre pas la certification et n'est pas affilié à l'ICDL Foundation.",
-  es: "Incluye los repasos de los 9 temas, la guía PDF y los mapas conceptuales en el idioma seleccionado. Preparación independiente: CertifyQuiz no emite la certificación y no está afiliado a ICDL Foundation.",
+  it: "Include i ripassi dei 9 argomenti, la guida PDF e le mappe concettuali nella lingua selezionata.",
+  en: "Includes the reviews of all 9 topics, the PDF guide and the concept maps in the language you selected.",
+  fr: "Comprend les révisions des 9 thèmes, le guide PDF et les cartes conceptuelles dans la langue sélectionnée.",
+  es: "Incluye los repasos de los 9 temas, la guía PDF y los mapas conceptuales en el idioma seleccionado.",
 };
 
 export function isIcdlSlug(slug: string | null | undefined): boolean {
@@ -27,6 +28,7 @@ export function packageCertificationName(
   name: string | null | undefined,
   lang: Locale
 ): string | null | undefined {
+  if (isPl300Slug(slug)) return PL300_PACKAGE_NAME;
   return isIcdlSlug(slug) ? CERT_NAME[lang] : name;
 }
 

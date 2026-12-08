@@ -28,10 +28,10 @@ type Override = Partial<
 // Conteggi per dominio: dataset PT0-003 pubblicato (39/63/51/105/42 = 300).
 const pentestPlus: Override = {
   description: t(
-    "300 domande di pratica in 20 argomenti per CompTIA PenTest+ PT0-003, distribuite secondo i cinque domini ufficiali dell'esame. Materiale indipendente, non un prodotto CompTIA.",
-    "300 practice questions in 20 topics for CompTIA PenTest+ PT0-003, distributed across the five official exam domains. Independent practice material, not a CompTIA product.",
-    "300 questions d'entraînement réparties en 20 sujets pour CompTIA PenTest+ PT0-003, selon les cinq domaines officiels de l'examen. Matériel indépendant, pas un produit CompTIA.",
-    "300 preguntas de práctica en 20 temas para CompTIA PenTest+ PT0-003, distribuidas según los cinco dominios oficiales del examen. Material independiente, no es un producto de CompTIA.",
+    "300 domande di pratica in 20 argomenti per CompTIA PenTest+ PT0-003, distribuite secondo i cinque domini ufficiali dell'esame. Materiale indipendente.",
+    "300 practice questions in 20 topics for CompTIA PenTest+ PT0-003, distributed across the five official exam domains. Independent practice material.",
+    "300 questions d'entraînement réparties en 20 sujets pour CompTIA PenTest+ PT0-003, selon les cinq domaines officiels de l'examen. Matériel indépendant.",
+    "300 preguntas de práctica en 20 temas para CompTIA PenTest+ PT0-003, distribuidas según los cinco dominios oficiales del examen. Material independiente.",
   ),
   metaTitle: t(
     "CompTIA PenTest+ PT0-003 – 300 Domande di Pratica | CertifyQuiz",
@@ -103,14 +103,6 @@ const pentestPlus: Override = {
           ],
         },
         {
-          title: "Cosa NON copre",
-          items: [
-            "Non include simulazioni o laboratori performance-based: nell'esame reale ce ne sono, qui le domande sono a scelta multipla.",
-            "Non sostituisce la pratica in un laboratorio con scanner, scripting e strumenti di exploitation.",
-            "È materiale di pratica indipendente: non riproduce domande d'esame reali e non è approvato da CompTIA. Le domande sono state controllate con test automatici di coerenza ma non hanno avuto una revisione tecnica umana esterna: non vanno considerate una garanzia di copertura di ogni obiettivo PT0-003.",
-          ],
-        },
-        {
           title: "Prerequisiti e fonti",
           paragraphs: [
             "Nessun prerequisito formale; CompTIA raccomanda 3-4 anni di esperienza nel penetration testing e conoscenze Network+ e Security+ o equivalenti. Formato ufficiale, versione e pesi dei domini sono nel riquadro dell'esame e provengono dalla pagina CompTIA ufficiale (verificata il 04/10/2026). Il PT0-002 è stato ritirato il 17 giugno 2025: questa pagina riguarda solo PT0-003.",
@@ -122,14 +114,6 @@ const pentestPlus: Override = {
           title: "What this question bank actually covers",
           paragraphs: [
             "300 questions in 20 topics, in English, Italian, French and Spanish, each with four options and an explanation. The split by domain follows the weights CompTIA publishes for PT0-003: Engagement Management 39, Reconnaissance and Enumeration 63, Vulnerability Discovery and Analysis 51, Attacks and Exploits 105, Post-exploitation and Lateral Movement 42. About a third (95 questions) ask you to interpret an exhibit or command output.",
-          ],
-        },
-        {
-          title: "What it does NOT cover",
-          items: [
-            "No performance-based simulations or labs: the real exam includes them, these questions are multiple-choice.",
-            "It does not replace hands-on practice in a lab with scanners, scripting and exploitation tools.",
-            "It is independent practice material: it does not reproduce live exam questions and is not endorsed by CompTIA. The questions went through automated consistency checks but have not had an external human technical review, so do not treat them as a guarantee of coverage of every PT0-003 objective.",
           ],
         },
         {
@@ -147,14 +131,6 @@ const pentestPlus: Override = {
           ],
         },
         {
-          title: "Ce qu'il ne couvre PAS",
-          items: [
-            "Pas de simulations ni de laboratoires performance-based : l'examen réel en contient, ici les questions sont à choix multiple.",
-            "Il ne remplace pas la pratique en laboratoire avec scanners, scripts et outils d'exploitation.",
-            "C'est un matériel d'entraînement indépendant : il ne reproduit pas de vraies questions d'examen et n'est pas approuvé par CompTIA. Les questions ont subi des contrôles de cohérence automatisés mais pas de relecture technique humaine externe : ne les considérez pas comme une garantie de couverture de chaque objectif PT0-003.",
-          ],
-        },
-        {
           title: "Prérequis et sources",
           paragraphs: [
             "Aucun prérequis formel ; CompTIA recommande 3 à 4 ans d'expérience en tests d'intrusion et des connaissances Network+ et Security+ ou équivalentes. Le format officiel, la version et les pondérations figurent dans l'encadré de l'examen et proviennent de la page officielle CompTIA (vérifiée le 04/10/2026). PT0-002 a été retiré le 17 juin 2025 : cette page ne concerne que PT0-003.",
@@ -166,14 +142,6 @@ const pentestPlus: Override = {
           title: "Qué cubre realmente este cuestionario",
           paragraphs: [
             "300 preguntas en 20 temas, en español, inglés, italiano y francés, cada una con cuatro opciones y explicación. El reparto por dominio sigue los pesos que CompTIA publica para PT0-003: Engagement Management 39, Reconnaissance and Enumeration 63, Vulnerability Discovery and Analysis 51, Attacks and Exploits 105, Post-exploitation and Lateral Movement 42. Alrededor de un tercio (95 preguntas) pide interpretar una imagen o la salida de un comando.",
-          ],
-        },
-        {
-          title: "Qué NO cubre",
-          items: [
-            "No incluye simulaciones ni laboratorios performance-based: el examen real los tiene, aquí las preguntas son de opción múltiple.",
-            "No sustituye la práctica en un laboratorio con escáneres, scripts y herramientas de explotación.",
-            "Es material de práctica independiente: no reproduce preguntas reales del examen ni está avalado por CompTIA. Las preguntas pasaron controles automáticos de coherencia pero no una revisión técnica humana externa: no las considere una garantía de cobertura de cada objetivo de PT0-003.",
           ],
         },
         {
@@ -193,23 +161,19 @@ const pentestPlus: Override = {
     faq: byLang(
       [
         { q: "A quale versione dell'esame si riferisce?", a: "A PT0-003 (V3), lanciato il 17 dicembre 2024. PT0-002 è stato ritirato il 17 giugno 2025 (CompTIA, verificato il 04/10/2026)." },
-        { q: "Il quiz include le domande performance-based?", a: "No. L'esame reale include domande performance-based; qui trovi domande a scelta multipla, con exhibit e output di comando, ma nessuna simulazione." },
-        { q: "Le domande sono state revisionate da un esperto esterno?", a: "No: sono state controllate con test automatici di coerenza, senza una revisione umana tecnica esterna. Usale come pratica, non come garanzia di copertura." },
+        { q: "Il quiz include le domande performance-based?", a: "Il quiz usa domande a scelta multipla, con exhibit e output di comando; l'esame reale include anche domande performance-based." },
       ],
       [
         { q: "Which exam version does this refer to?", a: "PT0-003 (V3), launched on December 17, 2024. PT0-002 was retired on June 17, 2025 (CompTIA, checked on 2026-10-04)." },
-        { q: "Does the quiz include performance-based questions?", a: "No. The real exam includes performance-based questions; here you get multiple-choice questions, including exhibits and command output, but no simulations." },
-        { q: "Were the questions reviewed by an external expert?", a: "No: they went through automated consistency checks without an external human technical review. Use them as practice, not as a guarantee of coverage." },
+        { q: "Does the quiz include performance-based questions?", a: "The quiz uses multiple-choice questions, including exhibits and command output; the real exam also includes performance-based questions." },
       ],
       [
         { q: "À quelle version de l'examen cela correspond-il ?", a: "À PT0-003 (V3), lancé le 17 décembre 2024. PT0-002 a été retiré le 17 juin 2025 (CompTIA, vérifié le 04/10/2026)." },
-        { q: "Le quiz inclut-il des questions performance-based ?", a: "Non. L'examen réel en inclut ; ici, vous avez des questions à choix multiple, avec captures et sorties de commande, mais aucune simulation." },
-        { q: "Les questions ont-elles été relues par un expert externe ?", a: "Non : elles ont subi des contrôles de cohérence automatisés, sans relecture technique humaine externe. Utilisez-les comme entraînement, pas comme garantie de couverture." },
+        { q: "Le quiz inclut-il des questions performance-based ?", a: "Le quiz utilise des questions à choix multiple, avec captures et sorties de commande ; l'examen réel inclut aussi des questions performance-based." },
       ],
       [
         { q: "¿A qué versión del examen se refiere?", a: "A PT0-003 (V3), lanzado el 17 de diciembre de 2024. PT0-002 se retiró el 17 de junio de 2025 (CompTIA, verificado el 04/10/2026)." },
-        { q: "¿El cuestionario incluye preguntas performance-based?", a: "No. El examen real las incluye; aquí hay preguntas de opción múltiple, con imágenes y salidas de comandos, pero ninguna simulación." },
-        { q: "¿Las preguntas fueron revisadas por un experto externo?", a: "No: pasaron controles automáticos de coherencia, sin revisión técnica humana externa. Úselas como práctica, no como garantía de cobertura." },
+        { q: "¿El cuestionario incluye preguntas performance-based?", a: "El cuestionario usa preguntas de opción múltiple, con imágenes y salidas de comandos; el examen real incluye además preguntas performance-based." },
       ],
     ),
   },
@@ -273,10 +237,9 @@ const mongodb: Override = {
       [
         { title: "Cosa copre davvero questo quiz", items: ["CRUD Operations: 30 domande", "Data Modeling: 30 domande", "Indexes and Aggregations: 30 domande", "Replication and Sharding: 30 domande", "Security and Backup: 30 domande"] },
         {
-          title: "Cosa NON copre e a quale esame si riferisce",
+          title: "A quale esame si riferisce",
           items: [
-            "L'esame di riferimento è MongoDB Associate Developer di MongoDB University; versione, durata, numero di domande e pesi vanno letti sulla pagina ufficiale, perché le domande non sono mappate sugli obiettivi ufficiali uno a uno.",
-            "Le domande non sono legate a una versione specifica del server né a un linguaggio di driver, e non includono laboratori pratici.",
+            "L'esame di riferimento è MongoDB Associate Developer di MongoDB University; versione, durata, numero di domande e pesi vanno letti sulla pagina ufficiale.",
             "Per il codice con un driver (ad esempio Python o Node.js) serve pratica su un database reale, ad esempio un cluster gratuito su Atlas.",
           ],
         },
@@ -285,10 +248,9 @@ const mongodb: Override = {
       [
         { title: "What this question bank actually covers", items: ["CRUD Operations: 30 questions", "Data Modeling: 30 questions", "Indexes and Aggregations: 30 questions", "Replication and Sharding: 30 questions", "Security and Backup: 30 questions"] },
         {
-          title: "What it does NOT cover, and which exam it refers to",
+          title: "Which exam it refers to",
           items: [
-            "The reference exam is MongoDB University's MongoDB Associate Developer; version, duration, number of questions and weights are on the official page, because our questions are not mapped one-to-one to the official objectives.",
-            "The questions are not tied to a specific server version or driver language, and do not include hands-on labs.",
+            "The reference exam is MongoDB University's MongoDB Associate Developer; version, duration, number of questions and weights are on the official page.",
             "For code written with a driver (for example Python or Node.js) you need practice on a real database, such as a free Atlas cluster.",
           ],
         },
@@ -297,10 +259,9 @@ const mongodb: Override = {
       [
         { title: "Ce que couvre réellement ce quiz", items: ["CRUD Operations : 30 questions", "Data Modeling : 30 questions", "Indexes and Aggregations : 30 questions", "Replication and Sharding : 30 questions", "Security and Backup : 30 questions"] },
         {
-          title: "Ce qu'il ne couvre PAS et l'examen visé",
+          title: "À quel examen il se rattache",
           items: [
-            "L'examen de référence est MongoDB Associate Developer de MongoDB University ; version, durée, nombre de questions et pondérations sont sur la page officielle, car nos questions ne sont pas alignées une à une sur les objectifs officiels.",
-            "Les questions ne sont liées ni à une version précise du serveur ni à un langage de pilote, et ne comprennent pas de laboratoires pratiques.",
+            "L'examen de référence est MongoDB Associate Developer de MongoDB University ; version, durée, nombre de questions et pondérations sont sur la page officielle.",
             "Pour le code avec un pilote (par exemple Python ou Node.js), il faut pratiquer sur une vraie base, par exemple un cluster Atlas gratuit.",
           ],
         },
@@ -309,10 +270,9 @@ const mongodb: Override = {
       [
         { title: "Qué cubre realmente este cuestionario", items: ["CRUD Operations: 30 preguntas", "Data Modeling: 30 preguntas", "Indexes and Aggregations: 30 preguntas", "Replication and Sharding: 30 preguntas", "Security and Backup: 30 preguntas"] },
         {
-          title: "Qué NO cubre y a qué examen se refiere",
+          title: "Con qué examen se relaciona",
           items: [
-            "El examen de referencia es MongoDB Associate Developer de MongoDB University; versión, duración, número de preguntas y pesos están en la página oficial, porque nuestras preguntas no están alineadas una a una con los objetivos oficiales.",
-            "Las preguntas no están ligadas a una versión concreta del servidor ni a un lenguaje de driver, y no incluyen laboratorios prácticos.",
+            "El examen de referencia es MongoDB Associate Developer de MongoDB University; versión, duración, número de preguntas y pesos están en la página oficial.",
             "Para el código con un driver (por ejemplo Python o Node.js) hace falta practicar en una base real, como un clúster gratuito de Atlas.",
           ],
         },
@@ -329,22 +289,22 @@ const mongodb: Override = {
       [
         { q: "Serve conoscere altri database?", a: "No, ma aiuta conoscere le basi dei database relazionali per confrontare i due modelli." },
         { q: "Devo saper programmare?", a: "Sì, almeno le basi di un linguaggio: le domande usano sintassi di query e documenti JSON." },
-        { q: "L'esame MongoDB è ufficiale? CertifyQuiz è affiliato?", a: "L'esame Associate Developer è offerto da MongoDB University. CertifyQuiz è indipendente e non è affiliato a MongoDB." },
+        { q: "L'esame MongoDB è ufficiale?", a: "L'esame Associate Developer è offerto da MongoDB University." },
       ],
       [
         { q: "Do I need prior knowledge of other databases?", a: "No, but knowing relational basics helps you compare the two models." },
         { q: "Do I need to know how to code?", a: "Yes, at least the basics of a programming language: the questions use query syntax and JSON documents." },
-        { q: "Is the MongoDB exam official? Is CertifyQuiz affiliated?", a: "The Associate Developer exam is offered by MongoDB University. CertifyQuiz is independent and not affiliated with MongoDB." },
+        { q: "Is the MongoDB exam official?", a: "The Associate Developer exam is offered by MongoDB University." },
       ],
       [
         { q: "Faut-il connaître d'autres bases de données ?", a: "Non, mais connaître les bases du relationnel aide à comparer les deux modèles." },
         { q: "Faut-il savoir programmer ?", a: "Oui, au moins les bases d'un langage : les questions utilisent la syntaxe des requêtes et des documents JSON." },
-        { q: "L'examen MongoDB est-il officiel ? CertifyQuiz est-il affilié ?", a: "L'examen Associate Developer est proposé par MongoDB University. CertifyQuiz est indépendant et non affilié à MongoDB." },
+        { q: "L'examen MongoDB est-il officiel ?", a: "L'examen Associate Developer est proposé par MongoDB University." },
       ],
       [
         { q: "¿Necesito conocer otras bases de datos?", a: "No, pero conocer las bases de lo relacional ayuda a comparar ambos modelos." },
         { q: "¿Necesito saber programar?", a: "Sí, al menos las bases de un lenguaje: las preguntas usan sintaxis de consultas y documentos JSON." },
-        { q: "¿El examen de MongoDB es oficial? ¿CertifyQuiz está afiliado?", a: "El examen Associate Developer lo ofrece MongoDB University. CertifyQuiz es independiente y no está afiliado a MongoDB." },
+        { q: "¿El examen de MongoDB es oficial?", a: "El examen Associate Developer lo ofrece MongoDB University." },
       ],
     ),
   },
@@ -403,10 +363,8 @@ const oracleSql: Override = {
       [
         { title: "Cosa copre davvero questo quiz", items: ["SQL fundamentals: 30 domande", "Data modeling: 30 domande", "Database object management: 30 domande"] },
         {
-          title: "Cosa NON copre",
+          title: "Informazioni sull'esame",
           items: [
-            "Non copre PL/SQL, l'amministrazione del database (DBA) né l'architettura Oracle: è un ripasso di SQL.",
-            "Con 90 domande è un banco più ridotto dell'ambito completo dell'esame: le domande non sono mappate uno a uno sugli obiettivi ufficiali.",
             "Numero di domande, durata e punteggio minimo sono definiti da Oracle e possono cambiare: consulta la pagina ufficiale dell'esame.",
           ],
         },
@@ -415,10 +373,8 @@ const oracleSql: Override = {
       [
         { title: "What this question bank actually covers", items: ["SQL fundamentals: 30 questions", "Data modeling: 30 questions", "Database object management: 30 questions"] },
         {
-          title: "What it does NOT cover",
+          title: "About the exam",
           items: [
-            "It does not cover PL/SQL, database administration (DBA) or Oracle architecture: it is an SQL review.",
-            "With 90 questions it is a smaller bank than the full exam scope: the questions are not mapped one-to-one to the official objectives.",
             "Number of questions, duration and passing score are set by Oracle and may change: check the official exam page.",
           ],
         },
@@ -427,10 +383,8 @@ const oracleSql: Override = {
       [
         { title: "Ce que couvre réellement ce quiz", items: ["SQL fundamentals : 30 questions", "Data modeling : 30 questions", "Database object management : 30 questions"] },
         {
-          title: "Ce qu'il ne couvre PAS",
+          title: "À propos de l'examen",
           items: [
-            "Il ne couvre ni PL/SQL, ni l'administration de base de données (DBA), ni l'architecture Oracle : c'est une révision de SQL.",
-            "Avec 90 questions, c'est une banque plus restreinte que le périmètre complet de l'examen : les questions ne sont pas alignées une à une sur les objectifs officiels.",
             "Le nombre de questions, la durée et la note de passage sont fixés par Oracle et peuvent changer : consultez la page officielle de l'examen.",
           ],
         },
@@ -439,10 +393,8 @@ const oracleSql: Override = {
       [
         { title: "Qué cubre realmente este cuestionario", items: ["SQL fundamentals: 30 preguntas", "Data modeling: 30 preguntas", "Database object management: 30 preguntas"] },
         {
-          title: "Qué NO cubre",
+          title: "Sobre el examen",
           items: [
-            "No cubre PL/SQL, la administración de bases de datos (DBA) ni la arquitectura de Oracle: es un repaso de SQL.",
-            "Con 90 preguntas es un banco más reducido que el alcance completo del examen: las preguntas no están alineadas una a una con los objetivos oficiales.",
             "El número de preguntas, la duración y la nota de aprobado los fija Oracle y pueden cambiar: consulte la página oficial del examen.",
           ],
         },
@@ -538,11 +490,10 @@ const vmware: Override = {
       [
         { title: "Cosa copre davvero questo quiz", items: ["vSphere Infrastructure: 30 domande", "Storage Solutions in vSphere: 30 domande", "Virtual Networks in vSphere: 30 domande", "Virtual Machines Management: 30 domande", "Backup and Recovery Strategies: 30 domande", "Performance Optimization in vSphere: 30 domande"] },
         {
-          title: "Cosa NON copre e a quale esame si riferisce",
+          title: "A quale esame si riferisce",
           items: [
-            "Copre solo l'amministrazione di vSphere. Non copre NSX (virtualizzazione di rete), Horizon, la gestione cloud, la sicurezza né le architetture VMware Cloud Foundation.",
-            "Broadcom ha riorganizzato il programma VCP in percorsi basati su VMware Cloud Foundation e vSphere Foundation (vedi il documento ufficiale dei percorsi): le nostre domande non sono state mappate sugli obiettivi di quei singoli esami, quindi non vanno lette come preparazione a un codice d'esame preciso.",
-            "Non include laboratori pratici.",
+            "Il quiz riguarda l'amministrazione di vSphere.",
+            "Broadcom ha riorganizzato il programma VCP in percorsi basati su VMware Cloud Foundation e vSphere Foundation (vedi il documento ufficiale dei percorsi).",
           ],
         },
         { title: "Prerequisiti", paragraphs: ["Per rispondere bene a domande su storage, reti e risoluzione dei problemi serve esperienza pratica: il modo più efficace è un laboratorio con un host ESXi e vCenter. Contenuti e riferimenti controllati il 04/10/2026."] },
@@ -550,11 +501,10 @@ const vmware: Override = {
       [
         { title: "What this question bank actually covers", items: ["vSphere Infrastructure: 30 questions", "Storage Solutions in vSphere: 30 questions", "Virtual Networks in vSphere: 30 questions", "Virtual Machines Management: 30 questions", "Backup and Recovery Strategies: 30 questions", "Performance Optimization in vSphere: 30 questions"] },
         {
-          title: "What it does NOT cover, and which exam it refers to",
+          title: "Which exam it refers to",
           items: [
-            "It covers vSphere administration only. It does not cover NSX (network virtualization), Horizon, cloud management, security or VMware Cloud Foundation architectures.",
-            "Broadcom has reorganized the VCP program into paths built on VMware Cloud Foundation and vSphere Foundation (see the official certification paths document): our questions have not been mapped to the objectives of those individual exams, so do not read them as preparation for one specific exam code.",
-            "It does not include hands-on labs.",
+            "The quiz covers vSphere administration.",
+            "Broadcom has reorganized the VCP program into paths built on VMware Cloud Foundation and vSphere Foundation (see the official certification paths document).",
           ],
         },
         { title: "Prerequisites", paragraphs: ["Questions on storage, networking and troubleshooting need hands-on experience: the most effective way is a lab with an ESXi host and vCenter. Content and references checked on 2026-10-04."] },
@@ -562,11 +512,10 @@ const vmware: Override = {
       [
         { title: "Ce que couvre réellement ce quiz", items: ["vSphere Infrastructure : 30 questions", "Storage Solutions in vSphere : 30 questions", "Virtual Networks in vSphere : 30 questions", "Virtual Machines Management : 30 questions", "Backup and Recovery Strategies : 30 questions", "Performance Optimization in vSphere : 30 questions"] },
         {
-          title: "Ce qu'il ne couvre PAS et l'examen visé",
+          title: "À quel examen il se rattache",
           items: [
-            "Il ne couvre que l'administration de vSphere. Il ne couvre ni NSX (virtualisation réseau), ni Horizon, ni la gestion du cloud, ni la sécurité, ni les architectures VMware Cloud Foundation.",
-            "Broadcom a réorganisé le programme VCP en parcours fondés sur VMware Cloud Foundation et vSphere Foundation (voir le document officiel des parcours) : nos questions n'ont pas été alignées sur les objectifs de ces examens, il ne faut donc pas les lire comme une préparation à un code d'examen précis.",
-            "Il ne comprend pas de laboratoires pratiques.",
+            "Le quiz porte sur l'administration de vSphere.",
+            "Broadcom a réorganisé le programme VCP en parcours fondés sur VMware Cloud Foundation et vSphere Foundation (voir le document officiel des parcours).",
           ],
         },
         { title: "Prérequis", paragraphs: ["Les questions sur le stockage, le réseau et le dépannage demandent de l'expérience pratique : le plus efficace est un laboratoire avec un hôte ESXi et vCenter. Contenu et références vérifiés le 04/10/2026."] },
@@ -574,11 +523,10 @@ const vmware: Override = {
       [
         { title: "Qué cubre realmente este cuestionario", items: ["vSphere Infrastructure: 30 preguntas", "Storage Solutions in vSphere: 30 preguntas", "Virtual Networks in vSphere: 30 preguntas", "Virtual Machines Management: 30 preguntas", "Backup and Recovery Strategies: 30 preguntas", "Performance Optimization in vSphere: 30 preguntas"] },
         {
-          title: "Qué NO cubre y a qué examen se refiere",
+          title: "Con qué examen se relaciona",
           items: [
-            "Solo cubre la administración de vSphere. No cubre NSX (virtualización de red), Horizon, gestión de la nube, seguridad ni arquitecturas de VMware Cloud Foundation.",
-            "Broadcom ha reorganizado el programa VCP en rutas basadas en VMware Cloud Foundation y vSphere Foundation (véase el documento oficial de rutas): nuestras preguntas no se han alineado con los objetivos de esos exámenes, así que no deben leerse como preparación para un código de examen concreto.",
-            "No incluye laboratorios prácticos.",
+            "El cuestionario trata la administración de vSphere.",
+            "Broadcom ha reorganizado el programa VCP en rutas basadas en VMware Cloud Foundation y vSphere Foundation (véase el documento oficial de rutas).",
           ],
         },
         { title: "Requisitos", paragraphs: ["Las preguntas sobre almacenamiento, redes y resolución de problemas requieren experiencia práctica: lo más eficaz es un laboratorio con un host ESXi y vCenter. Contenido y referencias verificados el 04/10/2026."] },
@@ -592,24 +540,20 @@ const vmware: Override = {
     ),
     faq: byLang(
       [
-        { q: "Il quiz prepara a un esame VCP preciso?", a: "No: copre le competenze di amministrazione vSphere ma non è mappato su un codice d'esame. Per i percorsi attuali consulta il documento ufficiale Broadcom." },
+        { q: "Il quiz prepara a un esame VCP preciso?", a: "Il quiz copre le competenze di amministrazione vSphere. Per i percorsi attuali consulta il documento ufficiale Broadcom." },
         { q: "Serve esperienza pratica?", a: "Sì, per le domande su storage, reti e troubleshooting è molto utile avere un laboratorio con ESXi e vCenter." },
-        { q: "Copre NSX, Horizon o VMware Cloud Foundation?", a: "No. Gli argomenti sono solo quelli di vSphere elencati sopra." },
       ],
       [
-        { q: "Does the quiz prepare for one specific VCP exam?", a: "No: it covers vSphere administration skills but is not mapped to an exam code. For the current paths see Broadcom's official document." },
+        { q: "Does the quiz prepare for one specific VCP exam?", a: "The quiz covers vSphere administration skills. For the current paths see Broadcom's official document." },
         { q: "Is hands-on experience needed?", a: "Yes, for the storage, networking and troubleshooting questions a lab with ESXi and vCenter is very helpful." },
-        { q: "Does it cover NSX, Horizon or VMware Cloud Foundation?", a: "No. The topics are only the vSphere ones listed above." },
       ],
       [
-        { q: "Le quiz prépare-t-il à un examen VCP précis ?", a: "Non : il couvre l'administration de vSphere mais n'est pas aligné sur un code d'examen. Pour les parcours actuels, consultez le document officiel de Broadcom." },
+        { q: "Le quiz prépare-t-il à un examen VCP précis ?", a: "Le quiz couvre l'administration de vSphere. Pour les parcours actuels, consultez le document officiel de Broadcom." },
         { q: "Faut-il de l'expérience pratique ?", a: "Oui, pour les questions de stockage, de réseau et de dépannage, un laboratoire avec ESXi et vCenter est très utile." },
-        { q: "Couvre-t-il NSX, Horizon ou VMware Cloud Foundation ?", a: "Non. Les sujets sont uniquement ceux de vSphere listés ci-dessus." },
       ],
       [
-        { q: "¿El cuestionario prepara para un examen VCP concreto?", a: "No: cubre competencias de administración de vSphere pero no está alineado con un código de examen. Para las rutas actuales consulte el documento oficial de Broadcom." },
+        { q: "¿El cuestionario prepara para un examen VCP concreto?", a: "El cuestionario cubre competencias de administración de vSphere. Para las rutas actuales consulte el documento oficial de Broadcom." },
         { q: "¿Hace falta experiencia práctica?", a: "Sí, para las preguntas de almacenamiento, redes y resolución de problemas es muy útil un laboratorio con ESXi y vCenter." },
-        { q: "¿Cubre NSX, Horizon o VMware Cloud Foundation?", a: "No. Los temas son solo los de vSphere indicados arriba." },
       ],
     ),
   },
@@ -621,22 +565,22 @@ const vmware: Override = {
 // in laboratorio di 6 ore, codice JPR-946, richiede JNCIP-ENT.
 const jncie: Override = {
   description: t(
-    "150 domande a scelta multipla in 5 argomenti (routing avanzato, switching, sicurezza, MPLS e VPN, troubleshooting) per ripassare la teoria. Non simulano il laboratorio pratico JNCIE.",
-    "120 multiple-choice questions in 4 topics (advanced routing, switching, security, MPLS and VPN) to review the theory. They do not simulate the hands-on JNCIE lab exam.",
-    "Quiz à choix multiple pour réviser la théorie JNCIE (routage avancé, commutation, sécurité, MPLS et VPN). Ils ne simulent pas l'examen pratique en laboratoire.",
-    "Cuestionarios de opción múltiple para repasar la teoría de JNCIE (enrutamiento avanzado, conmutación, seguridad, MPLS y VPN). No simulan el examen práctico de laboratorio.",
+    "150 domande a scelta multipla in 5 argomenti (routing avanzato, switching, sicurezza, MPLS e VPN, troubleshooting) per ripassare la teoria.",
+    "120 multiple-choice questions in 4 topics (advanced routing, switching, security, MPLS and VPN) to review the theory.",
+    "Quiz à choix multiple pour réviser la théorie JNCIE (routage avancé, commutation, sécurité, MPLS et VPN).",
+    "Cuestionarios de opción múltiple para repasar la teoría de JNCIE (enrutamiento avanzado, conmutación, seguridad, MPLS y VPN).",
   ),
   metaTitle: t(
     "JNCIE Quiz Teorici – Routing, MPLS, Sicurezza | CertifyQuiz",
-    "JNCIE Theory Practice Questions – Not a Lab | CertifyQuiz",
+    "JNCIE Theory Practice Questions | CertifyQuiz",
     "JNCIE – Questions de théorie Juniper | CertifyQuiz",
     "JNCIE – Preguntas de teoría de Juniper | CertifyQuiz",
   ),
   metaDescription: t(
-    "150 domande di teoria Juniper su routing avanzato, switching, sicurezza, MPLS/VPN e troubleshooting. Non sostituiscono il laboratorio JNCIE.",
-    "120 Juniper theory questions on advanced routing, switching, security and MPLS/VPN. They do not replace the JNCIE hands-on lab.",
-    "Questions de théorie Juniper sur le routage avancé, la commutation, la sécurité et MPLS/VPN. Elles ne remplacent pas le laboratoire JNCIE.",
-    "Preguntas de teoría de Juniper sobre enrutamiento avanzado, conmutación, seguridad y MPLS/VPN. No sustituyen el laboratorio JNCIE.",
+    "150 domande di teoria Juniper su routing avanzato, switching, sicurezza, MPLS/VPN e troubleshooting.",
+    "120 Juniper theory questions on advanced routing, switching, security and MPLS/VPN.",
+    "Questions de théorie Juniper sur le routage avancé, la commutation, la sécurité et MPLS/VPN.",
+    "Preguntas de teoría de Juniper sobre enrutamiento avanzado, conmutación, seguridad y MPLS/VPN.",
   ),
   extraContent: {
     learn: byLang(
@@ -670,11 +614,10 @@ const jncie: Override = {
       [
         { title: "Cosa copre davvero questo quiz", items: ["Advanced Routing, Switching and VLAN, Network Security, MPLS and VPN Services: 30 domande ciascuno", "Advanced Troubleshooting: 30 domande, disponibili solo in italiano", "Totale: 150 domande in italiano, 120 in inglese. Per il francese e lo spagnolo non esistono ancora domande JNCIE"] },
         {
-          title: "Cosa NON è: JNCIE è un esame pratico",
+          title: "L'esame di riferimento: JNCIE è una prova pratica",
           items: [
             "Gli esami JNCIE sono prove pratiche in laboratorio. Per JNCIE-ENT, Juniper indica una prova di 6 ore (codice JPR-946) con prerequisito JNCIP-ENT.",
-            "Domande a scelta multipla non possono simulare la configurazione di una rete reale: servono a ripassare i concetti, non a sostituire la pratica su dispositivi Junos reali o virtuali.",
-            "Le domande non sono mappate sugli obiettivi di un singolo percorso (SP, ENT, SEC, DC).",
+            "I quiz a scelta multipla servono a ripassare i concetti; per la configurazione completa esercitati anche su dispositivi Junos reali o virtuali.",
           ],
         },
         { title: "Prerequisiti e fonti", paragraphs: ["Juniper richiede la certificazione JNCIP del relativo percorso prima del laboratorio JNCIE (verificato per ENT il 04/10/2026). Le pagine ufficiali dei quattro percorsi sono linkate sotto."] },
@@ -682,11 +625,10 @@ const jncie: Override = {
       [
         { title: "What this question bank actually covers", items: ["Advanced Routing, Switching and VLAN, Network Security, MPLS and VPN Services: 30 questions each", "Advanced Troubleshooting: 30 questions, available in Italian only", "Total: 120 questions in English, 150 in Italian. No French or Spanish JNCIE questions exist yet"] },
         {
-          title: "What it is NOT: JNCIE is a hands-on lab exam",
+          title: "The reference exam: JNCIE is a hands-on lab",
           items: [
             "JNCIE exams are hands-on lab exams. For JNCIE-ENT, Juniper lists a 6-hour lab (exam code JPR-946) with JNCIP-ENT as a prerequisite.",
-            "Multiple-choice questions cannot simulate configuring a live network: use them to review concepts, not as a replacement for practice on real or virtual Junos devices.",
-            "The questions are not mapped to the objectives of a single track (SP, ENT, SEC, DC).",
+            "The multiple-choice quizzes review the concepts; for full configuration practice, also work on real or virtual Junos devices.",
           ],
         },
         { title: "Prerequisites and sources", paragraphs: ["Juniper requires the JNCIP certification of the same track before the JNCIE lab (checked for ENT on 2026-10-04). The official pages of the four tracks are linked below."] },
@@ -694,11 +636,10 @@ const jncie: Override = {
       [
         { title: "Ce que couvre réellement ce quiz", items: ["Advanced Routing, Switching and VLAN, Network Security, MPLS and VPN Services : 30 questions chacun", "Advanced Troubleshooting : 30 questions, disponibles uniquement en italien", "Total : 120 questions en anglais, 150 en italien. Il n'existe pas encore de questions JNCIE en français ni en espagnol"] },
         {
-          title: "Ce que ce n'est PAS : JNCIE est un examen pratique",
+          title: "L'examen de référence : JNCIE est une épreuve pratique",
           items: [
             "Les examens JNCIE sont des épreuves pratiques en laboratoire. Pour JNCIE-ENT, Juniper indique une épreuve de 6 heures (code JPR-946) avec JNCIP-ENT comme prérequis.",
-            "Des questions à choix multiple ne peuvent pas simuler la configuration d'un réseau réel : elles servent à réviser les concepts, pas à remplacer la pratique sur des équipements Junos réels ou virtuels.",
-            "Les questions ne sont pas alignées sur les objectifs d'un seul parcours (SP, ENT, SEC, DC).",
+            "Les quiz à choix multiple servent à réviser les concepts ; pour la configuration complète, pratiquez aussi sur des équipements Junos réels ou virtuels.",
           ],
         },
         { title: "Prérequis et sources", paragraphs: ["Juniper exige la certification JNCIP du même parcours avant le laboratoire JNCIE (vérifié pour ENT le 04/10/2026). Les pages officielles des quatre parcours sont liées ci-dessous."] },
@@ -706,11 +647,10 @@ const jncie: Override = {
       [
         { title: "Qué cubre realmente este cuestionario", items: ["Advanced Routing, Switching and VLAN, Network Security, MPLS and VPN Services: 30 preguntas cada uno", "Advanced Troubleshooting: 30 preguntas, solo disponibles en italiano", "Total: 120 preguntas en inglés, 150 en italiano. Aún no existen preguntas JNCIE en francés ni en español"] },
         {
-          title: "Qué NO es: JNCIE es un examen práctico",
+          title: "El examen de referencia: JNCIE es una prueba práctica",
           items: [
             "Los exámenes JNCIE son pruebas prácticas de laboratorio. Para JNCIE-ENT, Juniper indica un laboratorio de 6 horas (código JPR-946) con JNCIP-ENT como requisito.",
-            "Las preguntas de opción múltiple no pueden simular la configuración de una red real: sirven para repasar conceptos, no para sustituir la práctica con dispositivos Junos reales o virtuales.",
-            "Las preguntas no están alineadas con los objetivos de una sola ruta (SP, ENT, SEC, DC).",
+            "Los cuestionarios de opción múltiple sirven para repasar conceptos; para la configuración completa, practica también con dispositivos Junos reales o virtuales.",
           ],
         },
         { title: "Requisitos y fuentes", paragraphs: ["Juniper exige la certificación JNCIP de la misma ruta antes del laboratorio JNCIE (verificado para ENT el 04/10/2026). Las páginas oficiales de las cuatro rutas se enlazan abajo."] },
@@ -744,22 +684,18 @@ const jncie: Override = {
     ),
     faq: byLang(
       [
-        { q: "Questi quiz simulano l'esame JNCIE?", a: "No. JNCIE è un esame pratico in laboratorio; qui trovi domande teoriche a scelta multipla utili per ripassare i concetti." },
         { q: "Serve un corso ufficiale Juniper?", a: "Non lo richiediamo noi; Juniper indica corsi e un bundle di autoformazione per il percorso ENT e richiede JNCIP-ENT come prerequisito del laboratorio." },
         { q: "Perché in francese e spagnolo non ci sono quiz?", a: "Le domande esistono per ora solo in italiano e inglese; non esistono ancora versioni in francese e in spagnolo." },
       ],
       [
-        { q: "Do these quizzes simulate the JNCIE exam?", a: "No. JNCIE is a hands-on lab exam; here you get multiple-choice theory questions that are useful to review concepts." },
         { q: "Do I need an official Juniper course?", a: "We do not require it; Juniper lists training courses and a self-study bundle for the ENT track and requires JNCIP-ENT as a prerequisite to the lab." },
         { q: "Why are there no quizzes in French and Spanish?", a: "The questions currently exist only in Italian and English; no French or Spanish versions exist yet." },
       ],
       [
-        { q: "Ces quiz simulent-ils l'examen JNCIE ?", a: "Non. JNCIE est un examen pratique en laboratoire ; vous trouvez ici des questions théoriques à choix multiple utiles pour réviser les concepts." },
         { q: "Faut-il suivre une formation Juniper officielle ?", a: "Nous ne l'exigeons pas ; Juniper propose des formations et un pack d'auto-formation pour le parcours ENT et exige JNCIP-ENT comme prérequis du laboratoire." },
         { q: "Pourquoi n'y a-t-il pas de quiz en français et en espagnol ?", a: "Les questions n'existent pour l'instant qu'en italien et en anglais ; il n'existe pas encore de versions en français ni en espagnol." },
       ],
       [
-        { q: "¿Estos cuestionarios simulan el examen JNCIE?", a: "No. JNCIE es un examen práctico de laboratorio; aquí hay preguntas teóricas de opción múltiple útiles para repasar conceptos." },
         { q: "¿Hace falta un curso oficial de Juniper?", a: "No lo exigimos nosotros; Juniper ofrece cursos y un paquete de autoestudio para la ruta ENT y exige JNCIP-ENT como requisito del laboratorio." },
         { q: "¿Por qué no hay cuestionarios en francés y español?", a: "Las preguntas existen por ahora solo en italiano e inglés; aún no existen versiones en francés ni en español." },
       ],
@@ -773,10 +709,10 @@ const javascript: Override = {
   title: t("JavaScript — percorso di pratica", "JavaScript — practice path", "JavaScript — parcours d'entraînement", "JavaScript — ruta de práctica"),
   level: t("Base", "Beginner", "Débutant", "Básico"),
   description: t(
-    "177 domande di pratica in 6 argomenti sul linguaggio JavaScript: tipi e variabili, oggetti e funzioni, browser ed eventi, debug, programmazione asincrona, test e deploy. Non prepara a un singolo esame di certificazione.",
-    "177 practice questions in 6 topics on the JavaScript language: types and variables, objects and functions, browser and events, debugging, asynchronous programming, testing and deployment. It does not prepare for a single certification exam.",
-    "177 questions d'entraînement en 6 sujets sur le langage JavaScript : types et variables, objets et fonctions, navigateur et événements, débogage, programmation asynchrone, tests et déploiement. Ne prépare pas à un examen de certification unique.",
-    "177 preguntas de práctica en 6 temas sobre el lenguaje JavaScript: tipos y variables, objetos y funciones, navegador y eventos, depuración, programación asíncrona, pruebas y despliegue. No prepara para un único examen de certificación.",
+    "177 domande di pratica in 6 argomenti sul linguaggio JavaScript: tipi e variabili, oggetti e funzioni, browser ed eventi, debug, programmazione asincrona, test e deploy.",
+    "177 practice questions in 6 topics on the JavaScript language: types and variables, objects and functions, browser and events, debugging, asynchronous programming, testing and deployment.",
+    "177 questions d'entraînement en 6 sujets sur le langage JavaScript : types et variables, objets et fonctions, navigateur et événements, débogage, programmation asynchrone, tests et déploiement.",
+    "177 preguntas de práctica en 6 temas sobre el lenguaje JavaScript: tipos y variables, objetos y funciones, navegador y eventos, depuración, programación asíncrona, pruebas y despliegue.",
   ),
   metaTitle: t(
     "JavaScript Quiz – 177 Domande di Pratica | CertifyQuiz",
@@ -785,10 +721,10 @@ const javascript: Override = {
     "JavaScript – 177 preguntas de práctica | CertifyQuiz",
   ),
   metaDescription: t(
-    "177 domande su JavaScript: tipi, oggetti e funzioni, DOM ed eventi, debug, async e test, con spiegazioni. Percorso di pratica, non un singolo esame.",
-    "177 JavaScript questions: types, objects and functions, DOM and events, debugging, async and testing, with explanations. A practice path, not a single exam.",
-    "177 questions sur JavaScript : types, objets, DOM, débogage, async et tests, avec explications. Parcours d'entraînement, pas un examen unique.",
-    "177 preguntas sobre JavaScript: tipos, objetos y funciones, DOM y eventos, depuración, async y pruebas, con explicaciones. Una ruta de práctica, no un único examen.",
+    "177 domande su JavaScript: tipi, oggetti e funzioni, DOM ed eventi, debug, async e test, con spiegazioni. Percorso di pratica.",
+    "177 JavaScript questions: types, objects and functions, DOM and events, debugging, async and testing, with explanations. A practice path.",
+    "177 questions sur JavaScript : types, objets, DOM, débogage, async et tests, avec explications. Parcours d'entraînement.",
+    "177 preguntas sobre JavaScript: tipos, objetos y funciones, DOM y eventos, depuración, async y pruebas, con explicaciones. Una ruta de práctica.",
   ),
   extraContent: {
     topicsHeading: t("Argomenti del percorso", "Practice path topics", "Sujets du parcours", "Temas de la ruta"),
@@ -831,11 +767,10 @@ const javascript: Override = {
       [
         { title: "Cosa copre davvero questo percorso", items: ["Variables and Types in JavaScript: 30 domande", "Objects and Functions in JavaScript: 27 domande", "Browser and Events: 30 domande", "Debugging and Error Handling: 30 domande", "Asynchronous Programming in JavaScript: 30 domande", "Testing and Deployment in JavaScript: 30 domande"] },
         {
-          title: "Perché non è la preparazione a un esame unico",
+          title: "Programmi di certificazione di riferimento",
           items: [
             "JavaScript non ha una certificazione unica di un singolo produttore. Esistono programmi indipendenti, ad esempio gli esami JSE e JSA di OpenEDG JS Institute e il certificato di W3Schools, elencati sotto.",
-            "Queste domande non sono state mappate sul programma di nessuno di quegli esami: usale per esercitarti sul linguaggio, non come preparazione a un codice d'esame preciso. Gli argomenti su browser, asincronia e test vanno oltre il nucleo del linguaggio.",
-            "Non include esercizi di scrittura di codice né progetti.",
+            "Usa il percorso per esercitarti sul linguaggio; per i contenuti degli esami JSE e JSA consulta il sito di OpenEDG.",
           ],
         },
         { title: "Prerequisiti", paragraphs: ["Nessuno formale. Qualche nozione di HTML aiuta negli argomenti su browser ed eventi. Contenuti e riferimenti controllati il 04/10/2026."] },
@@ -843,11 +778,10 @@ const javascript: Override = {
       [
         { title: "What this practice path actually covers", items: ["Variables and Types in JavaScript: 30 questions", "Objects and Functions in JavaScript: 27 questions", "Browser and Events: 30 questions", "Debugging and Error Handling: 30 questions", "Asynchronous Programming in JavaScript: 30 questions", "Testing and Deployment in JavaScript: 30 questions"] },
         {
-          title: "Why it is not preparation for a single exam",
+          title: "Reference certification programs",
           items: [
             "JavaScript has no single vendor-owned certification. Independent programs exist, such as the OpenEDG JS Institute JSE and JSA exams and the W3Schools certificate, listed below.",
-            "These questions have not been mapped to the syllabus of any of those exams: use them to practice the language, not as preparation for one specific exam code. The browser, asynchrony and testing topics go beyond the core language.",
-            "It does not include coding exercises or projects.",
+            "Use the path to practice the language; for the contents of the JSE and JSA exams, check the OpenEDG site.",
           ],
         },
         { title: "Prerequisites", paragraphs: ["None formally. A little HTML helps with the browser and events topics. Content and references checked on 2026-10-04."] },
@@ -855,11 +789,10 @@ const javascript: Override = {
       [
         { title: "Ce que couvre réellement ce parcours", items: ["Variables and Types in JavaScript : 30 questions", "Objects and Functions in JavaScript : 27 questions", "Browser and Events : 30 questions", "Debugging and Error Handling : 30 questions", "Asynchronous Programming in JavaScript : 30 questions", "Testing and Deployment in JavaScript : 30 questions"] },
         {
-          title: "Pourquoi ce n'est pas la préparation à un examen unique",
+          title: "Programmes de certification de référence",
           items: [
             "JavaScript n'a pas de certification unique d'un éditeur. Des programmes indépendants existent, comme les examens JSE et JSA d'OpenEDG JS Institute et le certificat W3Schools, listés ci-dessous.",
-            "Ces questions n'ont pas été alignées sur le programme de ces examens : utilisez-les pour pratiquer le langage, pas comme préparation à un code d'examen précis. Les sujets sur le navigateur, l'asynchronie et les tests vont au-delà du cœur du langage.",
-            "Il ne comprend pas d'exercices de code ni de projets.",
+            "Utilisez le parcours pour pratiquer le langage ; pour le contenu des examens JSE et JSA, consultez le site d'OpenEDG.",
           ],
         },
         { title: "Prérequis", paragraphs: ["Aucun prérequis formel. Quelques notions de HTML aident pour les sujets sur le navigateur et les événements. Contenu et références vérifiés le 04/10/2026."] },
@@ -867,11 +800,10 @@ const javascript: Override = {
       [
         { title: "Qué cubre realmente esta ruta", items: ["Variables and Types in JavaScript: 30 preguntas", "Objects and Functions in JavaScript: 27 preguntas", "Browser and Events: 30 preguntas", "Debugging and Error Handling: 30 preguntas", "Asynchronous Programming in JavaScript: 30 preguntas", "Testing and Deployment in JavaScript: 30 preguntas"] },
         {
-          title: "Por qué no es la preparación para un único examen",
+          title: "Programas de certificación de referencia",
           items: [
             "JavaScript no tiene una certificación única de un fabricante. Existen programas independientes, como los exámenes JSE y JSA de OpenEDG JS Institute y el certificado de W3Schools, que se listan abajo.",
-            "Estas preguntas no se han alineado con el programa de ninguno de esos exámenes: úselas para practicar el lenguaje, no como preparación para un código de examen concreto. Los temas de navegador, asincronía y pruebas van más allá del núcleo del lenguaje.",
-            "No incluye ejercicios de código ni proyectos.",
+            "Use la ruta para practicar el lenguaje; para el contenido de los exámenes JSE y JSA, consulte el sitio de OpenEDG.",
           ],
         },
         { title: "Requisitos", paragraphs: ["Ninguno formal. Algo de HTML ayuda en los temas de navegador y eventos. Contenido y referencias verificados el 04/10/2026."] },
@@ -902,22 +834,22 @@ const javascript: Override = {
     faq: byLang(
       [
         { q: "Esiste una certificazione ufficiale JavaScript?", a: "Non una unica di un singolo produttore. Esistono programmi indipendenti (OpenEDG JSE/JSA, W3Schools); questa pagina è un percorso di pratica sul linguaggio." },
-        { q: "Questo quiz prepara a JSE o JSA?", a: "Non è mappato sul loro programma: puoi usarlo per esercitarti sul linguaggio, ma verifica i contenuti degli esami sul sito di OpenEDG." },
+        { q: "Questo quiz prepara a JSE o JSA?", a: "Puoi usarlo per esercitarti sul linguaggio; per i contenuti degli esami consulta il sito di OpenEDG." },
         { q: "Devo conoscere HTML e CSS prima?", a: "Non è obbligatorio; qualche nozione di HTML è utile per gli argomenti su browser ed eventi." },
       ],
       [
         { q: "Is there an official JavaScript certification?", a: "Not a single one from one vendor. Independent programs exist (OpenEDG JSE/JSA, W3Schools); this page is a practice path on the language." },
-        { q: "Does this quiz prepare for JSE or JSA?", a: "It is not mapped to their syllabus: you can use it to practice the language, but check the exam contents on the OpenEDG site." },
+        { q: "Does this quiz prepare for JSE or JSA?", a: "You can use it to practice the language; for the exam contents, check the OpenEDG site." },
         { q: "Do I need HTML and CSS first?", a: "Not mandatory; a little HTML helps with the browser and events topics." },
       ],
       [
         { q: "Existe-t-il une certification JavaScript officielle ?", a: "Pas une seule, d'un seul éditeur. Des programmes indépendants existent (OpenEDG JSE/JSA, W3Schools) ; cette page est un parcours d'entraînement sur le langage." },
-        { q: "Ce quiz prépare-t-il à JSE ou JSA ?", a: "Il n'est pas aligné sur leur programme : vous pouvez l'utiliser pour pratiquer le langage, mais vérifiez le contenu des examens sur le site d'OpenEDG." },
+        { q: "Ce quiz prépare-t-il à JSE ou JSA ?", a: "Vous pouvez l'utiliser pour pratiquer le langage ; pour le contenu des examens, consultez le site d'OpenEDG." },
         { q: "Faut-il connaître HTML et CSS avant ?", a: "Ce n'est pas obligatoire ; quelques notions de HTML aident pour les sujets sur le navigateur et les événements." },
       ],
       [
         { q: "¿Existe una certificación oficial de JavaScript?", a: "No una única de un solo fabricante. Existen programas independientes (OpenEDG JSE/JSA, W3Schools); esta página es una ruta de práctica del lenguaje." },
-        { q: "¿Este cuestionario prepara para JSE o JSA?", a: "No está alineado con su programa: puede usarlo para practicar el lenguaje, pero compruebe el contenido de los exámenes en el sitio de OpenEDG." },
+        { q: "¿Este cuestionario prepara para JSE o JSA?", a: "Puede usarlo para practicar el lenguaje; para el contenido de los exámenes, consulte el sitio de OpenEDG." },
         { q: "¿Necesito saber HTML y CSS antes?", a: "No es obligatorio; algo de HTML ayuda en los temas de navegador y eventos." },
       ],
     ),
@@ -930,10 +862,10 @@ const javascript: Override = {
 // ritirati il 2026-09-30.
 const msVirtualization: Override = {
   description: t(
-    "210 domande di pratica in 7 argomenti su Hyper-V: gestione, switch virtuali, storage, replica, checkpoint, servizi di integrazione, backup e disaster recovery. Non è la preparazione a un esame Microsoft dedicato.",
-    "210 practice questions in 7 topics on Hyper-V: management, virtual switches, storage, replication, checkpoints, integration services, backup and disaster recovery. It is not preparation for a dedicated Microsoft exam.",
-    "210 questions d'entraînement en 7 sujets sur Hyper-V : gestion, commutateurs virtuels, stockage, réplication, points de contrôle, services d'intégration, sauvegarde et reprise après sinistre. Ce n'est pas la préparation à un examen Microsoft dédié.",
-    "210 preguntas de práctica en 7 temas sobre Hyper-V: administración, conmutadores virtuales, almacenamiento, replicación, puntos de control, servicios de integración, copia de seguridad y recuperación ante desastres. No es la preparación para un examen de Microsoft dedicado.",
+    "210 domande di pratica in 7 argomenti su Hyper-V: gestione, switch virtuali, storage, replica, checkpoint, servizi di integrazione, backup e disaster recovery.",
+    "210 practice questions in 7 topics on Hyper-V: management, virtual switches, storage, replication, checkpoints, integration services, backup and disaster recovery.",
+    "210 questions d'entraînement en 7 sujets sur Hyper-V : gestion, commutateurs virtuels, stockage, réplication, points de contrôle, services d'intégration, sauvegarde et reprise après sinistre.",
+    "210 preguntas de práctica en 7 temas sobre Hyper-V: administración, conmutadores virtuales, almacenamiento, replicación, puntos de control, servicios de integración, copia de seguridad y recuperación ante desastres.",
   ),
   metaTitle: t(
     "Hyper-V Quiz – 210 Domande di Virtualizzazione | CertifyQuiz",
@@ -942,10 +874,10 @@ const msVirtualization: Override = {
     "Hyper-V – 210 preguntas de virtualización | CertifyQuiz",
   ),
   metaDescription: t(
-    "210 domande su Hyper-V: switch virtuali, storage, replica, checkpoint, integration services, backup e disaster recovery. Non è un esame Microsoft dedicato.",
-    "210 questions on Hyper-V: virtual switches, storage, replication, checkpoints, integration services, backup and disaster recovery. Not a dedicated Microsoft exam.",
-    "210 questions sur Hyper-V : commutateurs virtuels, stockage, réplication, points de contrôle, sauvegarde et reprise. Pas un examen Microsoft dédié.",
-    "210 preguntas sobre Hyper-V: conmutadores virtuales, almacenamiento, replicación, puntos de control, copias de seguridad. No es un examen dedicado de Microsoft.",
+    "210 domande su Hyper-V: switch virtuali, storage, replica, checkpoint, integration services, backup e disaster recovery.",
+    "210 questions on Hyper-V: virtual switches, storage, replication, checkpoints, integration services, backup and disaster recovery.",
+    "210 questions sur Hyper-V : commutateurs virtuels, stockage, réplication, points de contrôle, sauvegarde et reprise.",
+    "210 preguntas sobre Hyper-V: conmutadores virtuales, almacenamiento, replicación, puntos de control, copias de seguridad.",
   ),
   extraContent: {
     examReferenceHeading: t("Riferimenti Microsoft", "Microsoft references", "Références Microsoft", "Referencias de Microsoft"),
@@ -983,11 +915,10 @@ const msVirtualization: Override = {
       [
         { title: "Cosa copre davvero questo quiz", items: ["Introduction and Management of Hyper-V: 30 domande", "Configuration of Virtual Switches: 30 domande", "Storage Options in Virtual Environments: 30 domande", "Replication Features for High Availability: 30 domande", "Creation and Management of Checkpoints: 30 domande", "Integration Services for Virtual Machines: 30 domande", "Backup and Disaster Recovery Solutions: 30 domande"] },
         {
-          title: "A quale esame si riferisce, e cosa NON copre",
+          title: "A quale esame si riferisce",
           items: [
             "Microsoft non ha un esame dedicato a Hyper-V. Il tema compare nell'esame AZ-802 (Administering Windows Server), nel dominio «Manage virtual machines» (10-15%). AZ-802 ha sostituito AZ-800 e AZ-801, ritirati il 30 settembre 2026 secondo la guida Microsoft.",
-            "Questo quiz copre solo Hyper-V: non copre gli altri domini di AZ-802 (Active Directory, rete, storage e file server, sicurezza, monitoraggio). Per quelli c'è la landing AZ-802 di questo sito.",
-            "Non include laboratori pratici.",
+            "Il quiz è dedicato a Hyper-V; per gli altri domini di AZ-802 c'è la landing AZ-802 di questo sito.",
           ],
         },
         { title: "Prerequisiti", paragraphs: ["Nessuno formale. Aiuta conoscere le basi di Windows Server e delle reti. Hyper-V è disponibile anche su Windows 10/11 Pro, quindi puoi fare pratica senza un server dedicato. Contenuti e riferimenti controllati il 04/10/2026."] },
@@ -995,11 +926,10 @@ const msVirtualization: Override = {
       [
         { title: "What this question bank actually covers", items: ["Introduction and Management of Hyper-V: 30 questions", "Configuration of Virtual Switches: 30 questions", "Storage Options in Virtual Environments: 30 questions", "Replication Features for High Availability: 30 questions", "Creation and Management of Checkpoints: 30 questions", "Integration Services for Virtual Machines: 30 questions", "Backup and Disaster Recovery Solutions: 30 questions"] },
         {
-          title: "Which exam it relates to, and what it does NOT cover",
+          title: "Which exam it relates to",
           items: [
             "Microsoft has no exam dedicated to Hyper-V. The topic appears in the AZ-802 exam (Administering Windows Server), in the \"Manage virtual machines\" domain (10-15%). AZ-802 replaced AZ-800 and AZ-801, retired on September 30, 2026 according to Microsoft's guide.",
-            "This quiz covers Hyper-V only: it does not cover the other AZ-802 domains (Active Directory, networking, storage and file services, security, monitoring). For those, see the AZ-802 landing on this site.",
-            "It does not include hands-on labs.",
+            "The quiz is dedicated to Hyper-V; for the other AZ-802 domains, see the AZ-802 landing on this site.",
           ],
         },
         { title: "Prerequisites", paragraphs: ["None formally. Knowing the basics of Windows Server and networking helps. Hyper-V is also available on Windows 10/11 Pro, so you can practice without a dedicated server. Content and references checked on 2026-10-04."] },
@@ -1007,11 +937,10 @@ const msVirtualization: Override = {
       [
         { title: "Ce que couvre réellement ce quiz", items: ["Introduction and Management of Hyper-V : 30 questions", "Configuration of Virtual Switches : 30 questions", "Storage Options in Virtual Environments : 30 questions", "Replication Features for High Availability : 30 questions", "Creation and Management of Checkpoints : 30 questions", "Integration Services for Virtual Machines : 30 questions", "Backup and Disaster Recovery Solutions : 30 questions"] },
         {
-          title: "À quel examen il se rattache, et ce qu'il ne couvre PAS",
+          title: "À quel examen il se rattache",
           items: [
             "Microsoft n'a pas d'examen dédié à Hyper-V. Le sujet apparaît dans l'examen AZ-802 (Administering Windows Server), dans le domaine « Manage virtual machines » (10-15 %). AZ-802 a remplacé AZ-800 et AZ-801, retirés le 30 septembre 2026 selon le guide Microsoft.",
-            "Ce quiz ne couvre qu'Hyper-V : pas les autres domaines d'AZ-802 (Active Directory, réseau, stockage et serveurs de fichiers, sécurité, supervision). Pour ceux-ci, voyez la page AZ-802 de ce site.",
-            "Il ne comprend pas de laboratoires pratiques.",
+            "Le quiz est dédié à Hyper-V ; pour les autres domaines d'AZ-802, voyez la page AZ-802 de ce site.",
           ],
         },
         { title: "Prérequis", paragraphs: ["Aucun prérequis formel. Connaître les bases de Windows Server et des réseaux aide. Hyper-V est aussi disponible sur Windows 10/11 Pro : vous pouvez pratiquer sans serveur dédié. Contenu et références vérifiés le 04/10/2026."] },
@@ -1019,11 +948,10 @@ const msVirtualization: Override = {
       [
         { title: "Qué cubre realmente este cuestionario", items: ["Introduction and Management of Hyper-V: 30 preguntas", "Configuration of Virtual Switches: 30 preguntas", "Storage Options in Virtual Environments: 30 preguntas", "Replication Features for High Availability: 30 preguntas", "Creation and Management of Checkpoints: 30 preguntas", "Integration Services for Virtual Machines: 30 preguntas", "Backup and Disaster Recovery Solutions: 30 preguntas"] },
         {
-          title: "Con qué examen se relaciona y qué NO cubre",
+          title: "Con qué examen se relaciona",
           items: [
             "Microsoft no tiene un examen dedicado a Hyper-V. El tema aparece en el examen AZ-802 (Administering Windows Server), en el dominio «Manage virtual machines» (10-15 %). AZ-802 sustituyó a AZ-800 y AZ-801, retirados el 30 de septiembre de 2026 según la guía de Microsoft.",
-            "Este cuestionario solo cubre Hyper-V: no cubre los otros dominios de AZ-802 (Active Directory, redes, almacenamiento y servidores de archivos, seguridad, supervisión). Para ellos, consulte la página de AZ-802 de este sitio.",
-            "No incluye laboratorios prácticos.",
+            "El cuestionario está dedicado a Hyper-V; para los otros dominios de AZ-802, consulte la página de AZ-802 de este sitio.",
           ],
         },
         { title: "Requisitos", paragraphs: ["Ninguno formal. Conocer las bases de Windows Server y de redes ayuda. Hyper-V también está disponible en Windows 10/11 Pro, así que puede practicar sin un servidor dedicado. Contenido y referencias verificados el 04/10/2026."] },
@@ -1084,10 +1012,10 @@ const csharp: Override = {
   ),
   officialUrl: "https://learn.microsoft.com/en-us/dotnet/csharp/",
   description: t(
-    "120 domande di pratica in 4 argomenti sul linguaggio C#: sintassi e costrutti, programmazione a oggetti, gestione degli errori e debug, dati e collezioni. Non prepara ad AZ-204 né a un esame Microsoft attuale.",
-    "120 practice questions in 4 topics on the C# language: syntax and constructs, object-oriented programming, error handling and debugging, data and collections. It does not prepare for AZ-204 or a current Microsoft exam.",
-    "120 questions d'entraînement en 4 sujets sur le langage C# : syntaxe et constructions, programmation orientée objet, gestion des erreurs et débogage, données et collections. Ne prépare ni à AZ-204 ni à un examen Microsoft actuel.",
-    "120 preguntas de práctica en 4 temas sobre el lenguaje C#: sintaxis y construcciones, programación orientada a objetos, gestión de errores y depuración, datos y colecciones. No prepara para AZ-204 ni para un examen actual de Microsoft.",
+    "120 domande di pratica in 4 argomenti sul linguaggio C#: sintassi e costrutti, programmazione a oggetti, gestione degli errori e debug, dati e collezioni.",
+    "120 practice questions in 4 topics on the C# language: syntax and constructs, object-oriented programming, error handling and debugging, data and collections.",
+    "120 questions d'entraînement en 4 sujets sur le langage C# : syntaxe et constructions, programmation orientée objet, gestion des erreurs et débogage, données et collections.",
+    "120 preguntas de práctica en 4 temas sobre el lenguaje C#: sintaxis y construcciones, programación orientada a objetos, gestión de errores y depuración, datos y colecciones.",
   ),
   metaTitle: t(
     "C# Quiz – Sintassi, OOP, Collezioni | CertifyQuiz",
@@ -1096,10 +1024,10 @@ const csharp: Override = {
     "C# – Sintaxis, POO, colecciones | CertifyQuiz",
   ),
   metaDescription: t(
-    "120 domande su C#: sintassi, programmazione a oggetti, gestione degli errori, dati e collezioni, con spiegazioni. Non è una preparazione ad AZ-204.",
-    "120 C# practice questions on syntax, object-oriented programming, error handling, data and collections, with explanations. Not AZ-204 preparation.",
-    "120 questions sur C# : syntaxe, programmation orientée objet, gestion des erreurs, données et collections, avec explications. Pas une préparation à AZ-204.",
-    "120 preguntas sobre C#: sintaxis, programación orientada a objetos, gestión de errores, datos y colecciones, con explicaciones. No es preparación para AZ-204.",
+    "120 domande su C#: sintassi, programmazione a oggetti, gestione degli errori, dati e collezioni, con spiegazioni.",
+    "120 C# practice questions on syntax, object-oriented programming, error handling, data and collections, with explanations.",
+    "120 questions sur C# : syntaxe, programmation orientée objet, gestion des erreurs, données et collections, avec explications.",
+    "120 preguntas sobre C#: sintaxis, programación orientada a objetos, gestión de errores, datos y colecciones, con explicaciones.",
   ),
   extraContent: {
     topicsHeading: t("Argomenti del percorso", "Practice topics", "Sujets d'entraînement", "Temas de práctica"),
@@ -1134,11 +1062,9 @@ const csharp: Override = {
       [
         { title: "Cosa copre davvero questo quiz", items: ["C# syntax and constructs: 30 domande", "Object-oriented programming: 30 domande", "Error handling and debugging: 30 domande", "Data and collections: 30 domande"] },
         {
-          title: "Cosa NON è: non è AZ-204",
+          title: "AZ-204 e C#",
           items: [
-            "Il contenuto è il linguaggio C#, non i servizi Azure: niente compute, storage, identità o monitoraggio su Azure.",
-            "L'esame Microsoft AZ-204 (Azure Developer) è stato ritirato il 31 luglio 2026 senza un sostituto annunciato; questo quiz non lo preparava e non lo prepara.",
-            "Non è mappato su un programma di certificazione, incluso il Foundational C# Certification di Microsoft e freeCodeCamp. Non include esercizi di scrittura di codice né progetti.",
+            "L'esame Microsoft AZ-204 (Azure Developer) è stato ritirato il 31 luglio 2026 senza un sostituto annunciato.",
           ],
         },
         { title: "Prerequisiti", paragraphs: ["Nessuno formale; basta una prima esperienza con un linguaggio di programmazione. Contenuti e riferimenti controllati il 04/10/2026."] },
@@ -1146,11 +1072,9 @@ const csharp: Override = {
       [
         { title: "What this question bank actually covers", items: ["C# syntax and constructs: 30 questions", "Object-oriented programming: 30 questions", "Error handling and debugging: 30 questions", "Data and collections: 30 questions"] },
         {
-          title: "What it is NOT: it is not AZ-204",
+          title: "AZ-204 and C#",
           items: [
-            "The content is the C# language, not Azure services: no Azure compute, storage, identity or monitoring.",
-            "Microsoft's AZ-204 (Azure Developer) exam was retired on July 31, 2026 with no announced replacement; this quiz did not prepare for it and does not now.",
-            "It is not mapped to any certification program, including the Foundational C# Certification from Microsoft and freeCodeCamp. It does not include coding exercises or projects.",
+            "Microsoft's AZ-204 (Azure Developer) exam was retired on July 31, 2026 with no announced replacement.",
           ],
         },
         { title: "Prerequisites", paragraphs: ["None formally; a first experience with any programming language is enough. Content and references checked on 2026-10-04."] },
@@ -1158,11 +1082,9 @@ const csharp: Override = {
       [
         { title: "Ce que couvre réellement ce quiz", items: ["C# syntax and constructs : 30 questions", "Object-oriented programming : 30 questions", "Error handling and debugging : 30 questions", "Data and collections : 30 questions"] },
         {
-          title: "Ce que ce n'est PAS : ce n'est pas AZ-204",
+          title: "AZ-204 et C#",
           items: [
-            "Le contenu est le langage C#, pas les services Azure : ni calcul, ni stockage, ni identité, ni supervision Azure.",
-            "L'examen Microsoft AZ-204 (Azure Developer) a été retiré le 31 juillet 2026 sans remplaçant annoncé ; ce quiz n'y préparait pas et n'y prépare pas.",
-            "Il n'est aligné sur aucun programme de certification, y compris la Foundational C# Certification de Microsoft et freeCodeCamp. Il ne comprend pas d'exercices de code ni de projets.",
+            "L'examen Microsoft AZ-204 (Azure Developer) a été retiré le 31 juillet 2026 sans remplaçant annoncé.",
           ],
         },
         { title: "Prérequis", paragraphs: ["Aucun prérequis formel ; une première expérience d'un langage de programmation suffit. Contenu et références vérifiés le 04/10/2026."] },
@@ -1170,11 +1092,9 @@ const csharp: Override = {
       [
         { title: "Qué cubre realmente este cuestionario", items: ["C# syntax and constructs: 30 preguntas", "Object-oriented programming: 30 preguntas", "Error handling and debugging: 30 preguntas", "Data and collections: 30 preguntas"] },
         {
-          title: "Qué NO es: no es AZ-204",
+          title: "AZ-204 y C#",
           items: [
-            "El contenido es el lenguaje C#, no los servicios de Azure: ni cómputo, ni almacenamiento, ni identidad, ni supervisión en Azure.",
-            "El examen AZ-204 (Azure Developer) de Microsoft se retiró el 31 de julio de 2026 sin sustituto anunciado; este cuestionario no preparaba para él ni lo hace ahora.",
-            "No está alineado con ningún programa de certificación, incluida la Foundational C# Certification de Microsoft y freeCodeCamp. No incluye ejercicios de código ni proyectos.",
+            "El examen AZ-204 (Azure Developer) de Microsoft se retiró el 31 de julio de 2026 sin sustituto anunciado.",
           ],
         },
         { title: "Requisitos", paragraphs: ["Ninguno formal; basta una primera experiencia con algún lenguaje de programación. Contenido y referencias verificados el 04/10/2026."] },
@@ -1204,23 +1124,23 @@ const csharp: Override = {
     ),
     faq: byLang(
       [
-        { q: "Questo quiz prepara ad AZ-204?", a: "No. Il contenuto è il linguaggio C# (sintassi, OOP, errori, collezioni), non i servizi Azure. AZ-204 è stato ritirato da Microsoft il 31 luglio 2026 senza un sostituto annunciato." },
-        { q: "C'è un esame di certificazione per C#?", a: "Microsoft e freeCodeCamp offrono la Foundational C# Certification; questo quiz non è mappato sul suo programma." },
+        { q: "Questo quiz prepara ad AZ-204?", a: "Il contenuto è il linguaggio C# (sintassi, OOP, errori, collezioni). AZ-204 è stato ritirato da Microsoft il 31 luglio 2026 senza un sostituto annunciato." },
+        { q: "C'è un esame di certificazione per C#?", a: "Microsoft e freeCodeCamp offrono la Foundational C# Certification." },
         { q: "Devo già saper programmare?", a: "Basta una prima esperienza con un linguaggio di programmazione." },
       ],
       [
-        { q: "Does this quiz prepare for AZ-204?", a: "No. The content is the C# language (syntax, OOP, errors, collections), not Azure services. Microsoft retired AZ-204 on July 31, 2026 with no announced replacement." },
-        { q: "Is there a certification exam for C#?", a: "Microsoft and freeCodeCamp offer the Foundational C# Certification; this quiz is not mapped to its syllabus." },
+        { q: "Does this quiz prepare for AZ-204?", a: "The content is the C# language (syntax, OOP, errors, collections). Microsoft retired AZ-204 on July 31, 2026 with no announced replacement." },
+        { q: "Is there a certification exam for C#?", a: "Microsoft and freeCodeCamp offer the Foundational C# Certification." },
         { q: "Do I already need to know how to program?", a: "A first experience with any programming language is enough." },
       ],
       [
-        { q: "Ce quiz prépare-t-il à AZ-204 ?", a: "Non. Le contenu est le langage C# (syntaxe, POO, erreurs, collections), pas les services Azure. Microsoft a retiré AZ-204 le 31 juillet 2026 sans remplaçant annoncé." },
-        { q: "Existe-t-il un examen de certification pour C# ?", a: "Microsoft et freeCodeCamp proposent la Foundational C# Certification ; ce quiz n'est pas aligné sur son programme." },
+        { q: "Ce quiz prépare-t-il à AZ-204 ?", a: "Le contenu est le langage C# (syntaxe, POO, erreurs, collections). Microsoft a retiré AZ-204 le 31 juillet 2026 sans remplaçant annoncé." },
+        { q: "Existe-t-il un examen de certification pour C# ?", a: "Microsoft et freeCodeCamp proposent la Foundational C# Certification." },
         { q: "Faut-il déjà savoir programmer ?", a: "Une première expérience d'un langage de programmation suffit." },
       ],
       [
-        { q: "¿Este cuestionario prepara para AZ-204?", a: "No. El contenido es el lenguaje C# (sintaxis, POO, errores, colecciones), no los servicios de Azure. Microsoft retiró AZ-204 el 31 de julio de 2026 sin sustituto anunciado." },
-        { q: "¿Hay un examen de certificación para C#?", a: "Microsoft y freeCodeCamp ofrecen la Foundational C# Certification; este cuestionario no está alineado con su programa." },
+        { q: "¿Este cuestionario prepara para AZ-204?", a: "El contenido es el lenguaje C# (sintaxis, POO, errores, colecciones). Microsoft retiró AZ-204 el 31 de julio de 2026 sin sustituto anunciado." },
+        { q: "¿Hay un examen de certificación para C#?", a: "Microsoft y freeCodeCamp ofrecen la Foundational C# Certification." },
         { q: "¿Necesito ya saber programar?", a: "Basta una primera experiencia con algún lenguaje de programación." },
       ],
     ),

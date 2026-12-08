@@ -76,6 +76,14 @@ export const CONTENT_UPDATES: ReadonlyArray<ContentUpdate> = [
     languages: ["en", "fr", "es"],
     evidence: "Backend #197 (2026-11-26): guide EN/FR/ES ricostruite; landing pubbliche con guida (68 pagine) e mappe (11 pagine), verificate il 2026-12-06.",
   },
+  {
+    slug: "pl-300-power-bi-data-analyst",
+    name: "PL-300",
+    type: "new_guides_maps",
+    enabled: true,
+    publishedAt: "2026-12-07",
+    evidence: "Attivazione Dolphin PL-300 del 2026-12-07 (backend #223, frontend #263); pagine pubbliche con guida PDF (IT 50, EN 50, FR 52, ES 50 pagine) e mappe PDF (25 pagine in tutte le lingue), verificate il 2026-12-08.",
+  },
 ];
 
 const TYPE_LABELS: Record<ContentUpdateType, Record<Locale, string>> = {

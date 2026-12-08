@@ -12,7 +12,7 @@ import type {
 import CertificationPracticeBox from "@/components/certifications/CertificationPracticeBox";
 import StudyMaterialGrid from "@/components/certification/StudyMaterialGrid";
 import { isEipassStandardSlug, EIPASS_STANDARD_PACKAGE_NAME, EIPASS_STANDARD_PACKAGE_SCOPE_NOTE } from "@/lib/eipass-standard";
-import { EipassStandardPointer } from "@/components/certification/EipassStandardComingSoon";
+import { EipassStandardPointer, EipassUserPointer } from "@/components/certification/EipassStandardComingSoon";
 import EipassStandardModules from "@/components/certification/EipassStandardModules";
 import PremiumResourcesCta from "@/components/certification/PremiumResourcesCta";
 import CertificationPackageOffers from "@/components/certification/CertificationPackageOffers";
@@ -29,6 +29,8 @@ import { resolveQuestionCountTokens } from "@/lib/question-count-tokens";
 import { practiceTopicCoverage, practiceTopicLimit } from "@/lib/practice-topic-coverage";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
 import { icdlPackageNote, isIcdlSlug, packageCertificationName } from "@/lib/icdl-package";
+import { isPl300Slug, pl300PackageNote } from "@/lib/pl300-package";
+import Pl300LabCsvDownload from "@/components/certification/Pl300LabCsvDownload";
 import { CCNA_EN_RELATED_RESOURCES, CCNA_EN_RELATED_RESOURCES_TITLE, CCNA_EN_REVIEWS_LINK } from "@/lib/ccna-en-related-resources";
 type Lang = "it" | "en" | "fr" | "es";
 
@@ -436,8 +438,8 @@ const pageTopics =
           </div>
         )}
 
-        {data.slug === "eipass" && <p className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">{EIPASS_USER_COPY.notice[lang]}</p>}
         {data.slug === "eipass" && lang === "it" && <EipassStandardPointer />}
+        {isEipassStandardSlug(data.slug) && lang === "it" && <EipassUserPointer />}
         {data.slug === "ccna" && <p className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4"><Link className="font-semibold underline" href={`/${lang}/study-path/ccna`}>{({it:"Scopri quanto sei preparato per il CCNA · 30 domande",en:"Find out how ready you are for the CCNA · 30 questions",fr:"Découvrez où vous en êtes pour le CCNA · 30 questions",es:"Descubre cómo vas de preparación para el CCNA · 30 preguntas"})[lang]}</Link></p>}
 
 
@@ -461,6 +463,8 @@ const pageTopics =
           mapsHref={mapsPath(lang)}
           labsHref={`${interactiveLabsPath(lang)}?certification=${encodeURIComponent(data.slug)}`}
         />}
+
+        {isPl300Slug(data.slug) && <Pl300LabCsvDownload lang={lang} />}
 
         {/* Acquisition primaria: il test viene prima delle offerte e chiede
             l'email solo dopo aver mostrato il risultato. */}
@@ -491,8 +495,8 @@ const pageTopics =
               certificationSlug={data.slug}
               freeQuizHref={hasQuestions ? quizHref : undefined}
               resources={resources}
-              certificationName={data.slug === "eipass" ? EIPASS_USER_COPY.name[lang] : isIcdlSlug(data.slug) ? packageCertificationName(data.slug, null, lang) ?? undefined : undefined}
-              scopeNote={data.slug === "eipass" ? EIPASS_USER_COPY.packageNote[lang] : icdlPackageNote(data.slug, lang)}
+              certificationName={data.slug === "eipass" ? EIPASS_USER_COPY.name[lang] : isIcdlSlug(data.slug) || isPl300Slug(data.slug) ? packageCertificationName(data.slug, null, lang) ?? undefined : undefined}
+              scopeNote={data.slug === "eipass" ? EIPASS_USER_COPY.packageNote[lang] : icdlPackageNote(data.slug, lang) ?? pl300PackageNote(data.slug, lang)}
             />
 
             <PremiumResourcesCta

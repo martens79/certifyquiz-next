@@ -44,7 +44,8 @@ test("ordinary card is unchanged: 'Scopri e prova gratis →' and no pill", asyn
 
 test("wiring: only registry coming-soon certifications are flagged on the catalogue cards", () => {
   const view = readFileSync(new URL("../src/app/[lang]/certificazioni/CertificationsListView.tsx", import.meta.url), "utf8");
-  assert.match(view, /comingSoon: isComingSoonCertification\(CERTS_BY_SLUG\[c\.slug\]\) \|\| undefined/);
+  assert.match(view, /comingSoon: \(c\.slug !== EIPASS_STANDARD_SLUG && isComingSoonCertification\(CERTS_BY_SLUG\[c\.slug\]\)\) \|\| undefined/);
+  assert.doesNotMatch(view, /pillLabel|cardPill/, "the EIPASS Standard card carries no status pill");
   const client = readFileSync(new URL("../src/components/CertificationListClient.tsx", import.meta.url), "utf8");
   assert.match(client, /comingSoon=\{c\.comingSoon\}/);
 });

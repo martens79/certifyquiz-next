@@ -18,8 +18,6 @@ type CertListClientItem = {
   category?: string | null;
   /** Landing-only certification: the card promises no quiz. */
   comingSoon?: boolean;
-  /** Replaces the "coming soon" pill text (EIPASS Standard with an available module). */
-  pillLabel?: string;
   /** Computed on the server (lib/content-update-badges.ts). */
   updateLabel?: string;
 };
@@ -261,7 +259,6 @@ export function CertificationListClient({
               level={c.level ?? undefined}
               description={c.description ?? undefined}
               comingSoon={c.comingSoon}
-              pillLabel={c.pillLabel}
               updateLabel={c.updateLabel}
               lang={lang}
             />

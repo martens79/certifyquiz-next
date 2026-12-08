@@ -12,7 +12,6 @@ level,
 description,
 badgeLabel,
 comingSoon,
-pillLabel,
 updateLabel,
 lang,
 }: {
@@ -24,15 +23,12 @@ description?: string | null;
 badgeLabel?: string;
 /** Landing-only certification (no quiz yet): no "try for free" promise, an explicit "coming soon" pill. */
 comingSoon?: boolean;
-/** Overrides the "coming soon" pill (EIPASS Standard once a module is available). */
-pillLabel?: string;
 /** Recently published content (lib/content-update-badges.ts). */
 updateLabel?: string;
 lang: Locale;
 }) {
 const soonCta = lang === "it" ? "Scopri di più →" : lang === "fr" ? "En savoir plus →" : lang === "es" ? "Saber más →" : "Learn more →";
 const defaultSoonPill = lang === "it" ? "Prossimamente" : lang === "fr" ? "Bientôt disponible" : lang === "es" ? "Próximamente" : "Coming soon";
-const soonPill = pillLabel ?? defaultSoonPill;
 const cta = comingSoon
 ? soonCta
 : lang === "it"
@@ -65,7 +61,7 @@ dark:border-neutral-800 dark:bg-neutral-900"
 ) : null}
 {updateLabel ? <ContentUpdateBadge label={updateLabel} adaptive className="mr-2 mt-2" /> : null}
 {comingSoon ? (
-<span className="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">{soonPill}</span>
+<span className="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">{defaultSoonPill}</span>
 ) : null}
 {badgeLabel ? (
 <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-900">

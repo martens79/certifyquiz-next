@@ -4,7 +4,7 @@ const base='http://127.0.0.1:3459';
 const topics=JSON.parse(fs.readFileSync(new URL('../tests/fixtures/eipass-user/topics-before.json',import.meta.url),'utf8'));
 const expected=[17,20,19,18,23,22,21];
 const paths={it:'/it/certificazioni',en:'/certifications',fr:'/fr/certifications',es:'/es/certificaciones'};
-const mixedDescriptions={it:'Il percorso comprende sette moduli',en:'The path has seven modules',fr:'Le parcours comporte sept modules',es:'El itinerario tiene siete módulos'};
+const mixedDescriptions={it:'domande miste dai sette moduli',en:'mixed questions from the seven modules',fr:'questions mixtes issues des sept modules',es:'preguntas mixtas de los siete módulos'};
 let checked=0;
 for(const [lang,root] of Object.entries(paths)){
   const landing=await fetch(`${base}${root}/eipass`);
