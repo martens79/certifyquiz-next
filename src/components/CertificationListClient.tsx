@@ -18,6 +18,8 @@ type CertListClientItem = {
   category?: string | null;
   /** Landing-only certification: the card promises no quiz. */
   comingSoon?: boolean;
+  /** Computed on the server (lib/content-update-badges.ts). */
+  updateLabel?: string;
 };
 
 const UI = {
@@ -257,6 +259,7 @@ export function CertificationListClient({
               level={c.level ?? undefined}
               description={c.description ?? undefined}
               comingSoon={c.comingSoon}
+              updateLabel={c.updateLabel}
               lang={lang}
             />
           ))

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { getLabel } from "@/utils/langUtils";
 import { categoryPath, type CategoryKey, type Locale } from "@/lib/paths";
+import { ContentUpdateDot } from "@/components/certification/ContentUpdateBadge";
 
 /* ----------------------------- UI COLORS ----------------------------- */
 
@@ -78,6 +79,8 @@ type I18nDict = Record<string, string>;
 type CertificationChip = {
   name: string;
   link: string | null;
+  /** Recently published content: shown as a small dot on the chip. */
+  updateLabel?: string;
 };
 
 type RoadmapKey = "cybersecurity" | "cloud" | "networking" | "devops";
@@ -246,9 +249,14 @@ export default function CategoryBox({
                       key={`${cert.name}-${i}`}
                       href={cert.link}
                       prefetch={false}
-                      className={`${chipText} ${chipPad} max-w-full truncate rounded-full border border-blue-100 bg-white text-blue-600 hover:bg-blue-50 hover:underline`}
-                      title={cert.name}
+                      className={`${chipText} ${chipPad} max-w-full truncate rounded-full border bg-white text-blue-600 hover:bg-blue-50 hover:underline ${cert.updateLabel ? "border-emerald-400" : "border-blue-100"}`}
+                      title={cert.updateLabel ? `${cert.name} — ${cert.updateLabel}` : cert.name}
                     >
+                      {cert.updateLabel ? (
+                        <span className="mr-1 inline-block align-middle">
+                          <ContentUpdateDot />
+                        </span>
+                      ) : null}
                       {cert.name}
                     </Link>
                   ) : (
