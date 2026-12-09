@@ -38,3 +38,9 @@ test("mascot and heading stack vertically to preserve full title width", () => {
   assert.match(card, /flex-col items-start gap-2">\s*\{o\.productCode === "dolphin-study"/);
   assert.match(card, /text-lg! leading-tight! font-black text-slate-950 break-normal">\{hasDolphinBadge/);
 });
+
+test("Sloth Free and Owl Premium are consistent public names in every locale", () => {
+  const card = readFileSync(new URL("../src/components/certification/CertificationPackageOffers.tsx", import.meta.url), "utf8");
+  assert.match(card, /<PackageMascot tier="free" \/><span className="min-w-0">Sloth Free<\/span>/);
+  assert.match(card, /<PackageMascot tier="premium" \/><span className="min-w-0">Owl Premium<\/span>/);
+});
