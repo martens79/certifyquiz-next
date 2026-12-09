@@ -27,6 +27,7 @@ import { readPostGateCohort } from "@/lib/post-gate-tracking";
 import { packageReturnPath, readPackageIntent, savePackageIntent } from "@/lib/package-intent";
 import { isCheckoutAllowedHost, CHECKOUT_BLOCKED_NOTICE } from "@/lib/checkout-intent";
 import PurchaseWithdrawalNotice from "@/components/legal/PurchaseWithdrawalNotice";
+import PackageMascot from "./PackageMascot";
 import {
   accessValidityLabel,
   activeUntilLabel,
@@ -309,7 +310,7 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
         l'accordion allunga solo la propria scheda. */}
     <div className={`grid items-stretch gap-x-3 gap-y-0 sm:grid-cols-2 ${offers.length === 2 ? "xl:grid-cols-4" : offers.length === 1 ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
       <article className="mb-3 grid min-w-0 grid-rows-subgrid content-start rounded-xl border bg-white p-3 sm:p-4 row-span-5">
-        <h3 className="font-black">{t.free}</h3>
+        <h3 className="flex min-w-0 items-center gap-2 font-black"><PackageMascot tier="free" /><span className="min-w-0">{t.free}</span></h3>
         <p className="mt-3 text-2xl font-black">{new Intl.NumberFormat(lang === "en" ? "en-IE" : lang, { style: "currency", currency: offers[0].currency, maximumFractionDigits: 0 }).format(0)}</p>
         <p className="mt-2 text-sm leading-snug text-slate-600">{{it:"Inizia senza pagare",en:"Start without paying",fr:"Commencez sans payer",es:"Empieza sin pagar"}[lang]}</p>
         <div>{freeQuizHref ? <a href={freeQuizHref} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-2 py-2 text-center text-sm font-bold text-white! hover:bg-blue-700">{{it:"Inizia gratis",en:"Start free",fr:"Commencer gratuitement",es:"Empezar gratis"}[lang]}</a> : null}</div>
@@ -330,11 +331,14 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
           : t.buy;
         return <article key={o.code} className={`relative mb-3 grid min-w-0 grid-rows-subgrid content-start rounded-xl border p-3 sm:p-4 row-span-5 ${complete ? "border-indigo-400 bg-indigo-50 shadow-sm" : "bg-white"}`}>
           {complete ? <span className="absolute -top-2.5 right-3 rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold uppercase text-white">{t.recommended}</span> : null}
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-black text-slate-950">{hasDolphinBadge ? certificationName : packageDisplayName(o.productCode, certificationName, lang)}</h3>
+          <div className="flex min-w-0 items-center gap-2">
+            {o.productCode === "dolphin-study" ? <PackageMascot tier="dolphin-study" /> : o.productCode === "octopus-complete" ? <PackageMascot tier="octopus-complete" /> : null}
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
+            <h3 className="min-w-0 break-words font-black text-slate-950">{hasDolphinBadge ? certificationName : packageDisplayName(o.productCode, certificationName, lang)}</h3>
             {hasDolphinBadge
               ? <span className="rounded-full bg-cyan-100 px-2 py-0.5 text-[11px] font-bold text-cyan-900">Dolphin Study</span>
               : null}
+            </div>
           </div>
           <p className="mt-3 text-2xl font-black">{money(o)}</p>
           <div className="mt-1">
@@ -366,7 +370,7 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
         </article>;
       })}
       <article className="mb-3 grid min-w-0 grid-rows-subgrid content-start rounded-xl border border-blue-300 bg-blue-950 p-3 text-white sm:p-4 row-span-5">
-        <h3 className="font-black">Premium</h3>
+        <h3 className="flex min-w-0 items-center gap-2 font-black"><PackageMascot tier="premium" /><span className="min-w-0">Premium</span></h3>
         <p className="mt-3 text-lg font-black">{comparison.subscription}</p>
         <p className="mt-2 text-sm leading-snug text-blue-100">{{it:"Accesso all’intero catalogo",en:"Access the entire catalog",fr:"Accès à tout le catalogue",es:"Acceso a todo el catálogo"}[lang]}</p>
         <div><a href={`${pricingPath(lang)}?source=package_offers&cta=package_offers_premium&certification_slug=${encodeURIComponent(certificationSlug)}`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-white px-2 py-2 text-center text-sm font-bold text-blue-950!">{t.premiumCta}</a></div>
