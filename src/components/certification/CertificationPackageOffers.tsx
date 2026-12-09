@@ -317,6 +317,7 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
       </article>
       {offers.map((o) => {
         const complete = packageKind(o.productCode) === "complete";
+        const hasDolphinBadge = o.productCode === "dolphin-study" && (certificationSlug === "eipass" || certificationSlug === EIPASS_STANDARD_SLUG) && Boolean(certificationName?.trim());
         const owned = ownsTier(o);
         const activeUntil = owned ? activeUntilLabel(data?.owned?.expiresAt, lang) : null;
         const renewal = o.purchaseType === "renewal";
@@ -330,8 +331,8 @@ function CertificationPackageOffersInner({ lang, certificationSlug, resources, c
         return <article key={o.code} className={`relative mb-3 grid min-w-0 grid-rows-subgrid content-start rounded-xl border p-3 sm:p-4 row-span-5 ${complete ? "border-indigo-400 bg-indigo-50 shadow-sm" : "bg-white"}`}>
           {complete ? <span className="absolute -top-2.5 right-3 rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold uppercase text-white">{t.recommended}</span> : null}
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-black text-slate-950">{packageDisplayName(o.productCode, certificationName, lang)}</h3>
-            {o.productCode === "dolphin-study" && (certificationSlug === "eipass" || certificationSlug === EIPASS_STANDARD_SLUG)
+            <h3 className="font-black text-slate-950">{hasDolphinBadge ? certificationName : packageDisplayName(o.productCode, certificationName, lang)}</h3>
+            {hasDolphinBadge
               ? <span className="rounded-full bg-cyan-100 px-2 py-0.5 text-[11px] font-bold text-cyan-900">Dolphin Study</span>
               : null}
           </div>

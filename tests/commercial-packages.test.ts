@@ -9,15 +9,17 @@ import {
   packageTagline,
 } from "../src/lib/commercial-packages.ts";
 
-test("i product_code interni non compaiono mai nel nome commerciale", () => {
-  assert.equal(packageDisplayName("octopus-complete", "CCNA", "en"), "CCNA Complete");
-  assert.equal(packageDisplayName("dolphin-study", "CCNA", "it"), "CCNA Study");
-  assert.equal(packageDisplayName("octopus-complete", null, "fr"), "Complete Pass");
+test("i marchi pubblici sono riconoscibili in tutte le lingue, senza esporre i codici interni", () => {
   for (const lang of ["it", "en", "fr", "es"] as const) {
-    for (const code of ["octopus-complete", "dolphin-study"]) {
-      const name = packageDisplayName(code, "CCNA", lang);
-      assert.doesNotMatch(name, /octopus|dolphin/i, `${code}/${lang}`);
+    for (const [code, brand] of [["octopus-complete", "Octopus Complete"], ["dolphin-study", "Dolphin Study"]] as const) {
+      const name = packageDisplayName(code, " CCNA ", lang);
+      assert.equal(name, `${brand} · CCNA`, `${code}/${lang}`);
+      assert.doesNotMatch(name, /octopus-complete|dolphin-study/i);
+      assert.equal(packageDisplayName(code, null, lang), brand);
+      assert.equal(packageDisplayName(code, "   ", lang), brand);
     }
+    assert.equal(packageDisplayName("something-else", "CCNA", lang), "CCNA Pack");
+    assert.equal(packageDisplayName(null, null, lang), "Pack Pass");
   }
   assert.equal(packageKind("something-else"), "unknown");
 });

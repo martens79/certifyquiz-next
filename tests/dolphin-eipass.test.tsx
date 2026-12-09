@@ -37,9 +37,9 @@ test("packageFeatures with includedResources: no review, guide or map promised w
 });
 
 test("names keep the two EIPASS paths distinct", () => {
-  assert.equal(packageDisplayName("dolphin-study", EIPASS_STANDARD_PACKAGE_NAME, "it"), "EIPASS Standard Study");
+  assert.equal(packageDisplayName("dolphin-study", EIPASS_STANDARD_PACKAGE_NAME, "it"), "Dolphin Study · EIPASS Standard");
   for (const lang of ["it", "en", "fr", "es"] as const) {
-    assert.equal(packageDisplayName("dolphin-study", EIPASS_USER_COPY.name[lang], lang), "EIPASS 7 Moduli User Study");
+    assert.equal(packageDisplayName("dolphin-study", EIPASS_USER_COPY.name[lang], lang), "Dolphin Study · EIPASS 7 Moduli User");
     assert.match(EIPASS_USER_COPY.packageNote[lang], /EIPASS Standard \/ CIAD/);
     assert.match(EIPASS_USER_COPY.packageNote[lang], /italian|italiano|italien/i, `${lang} package note states guide/map language`);
   }
@@ -80,6 +80,7 @@ test("wiring: card uses includedResources, upsell filters by language, profile/s
   assert.match(card, /guidePages: offerResources\?\.guide\?\.pageCount/);
   assert.match(card, /mapPages: offerResources\?\.maps\?\.pageCount/);
   assert.match(card, /Dolphin Study/);
+  assert.match(card, /hasDolphinBadge \? certificationName : packageDisplayName\(o\.productCode, certificationName, lang\)/, "EIPASS badge avoids duplicating the brand in its heading");
   assert.match(card, /\/certifications\/\$\{encodeURIComponent\(certificationSlug\)\}\/resources\?lang=\$\{lang\}/);
   const gate = card.search(/if \(!isPackageCertificationOfferedInLang\(props\.certificationSlug, props\.lang\)\) return null;/);
   assert.ok(gate > 0 && gate < card.indexOf("<CertificationPackageOffersInner"), "card hidden (no offer fetch, no checkout) outside the commercial languages");
