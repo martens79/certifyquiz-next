@@ -30,3 +30,11 @@ test("card wiring selects each mascot by stable tier, never by translated labels
   assert.match(card, /<PackageMascot tier="premium" \/>/);
   assert.match(card, /<h3[^>]*>\{hasDolphinBadge \? certificationName : packageDisplayName/);
 });
+
+test("mascot and heading stack vertically to preserve full title width", () => {
+  const card = readFileSync(new URL("../src/components/certification/CertificationPackageOffers.tsx", import.meta.url), "utf8");
+  assert.match(card, /flex-col items-start gap-2 text-lg! leading-tight! font-black"><PackageMascot tier="free"/);
+  assert.match(card, /flex-col items-start gap-2 text-lg! leading-tight! font-black"><PackageMascot tier="premium"/);
+  assert.match(card, /flex-col items-start gap-2">\s*\{o\.productCode === "dolphin-study"/);
+  assert.match(card, /text-lg! leading-tight! font-black text-slate-950 break-normal">\{hasDolphinBadge/);
+});
