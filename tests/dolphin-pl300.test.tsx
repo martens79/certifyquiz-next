@@ -18,10 +18,10 @@ test("slug is the certification slug used by the backend and the frontend", () =
   assert.equal(isPl300Slug(null), false);
 });
 
-test("names: 'PL-300 Study' in every language, whatever the database name; other certifications unchanged", () => {
+test("names: 'Dolphin Study · PL-300' in every language, whatever the database name; other certifications unchanged", () => {
   for (const lang of LANGS) {
     const name = packageDisplayName("dolphin-study", packageCertificationName(PL300_SLUG, "Microsoft Power BI Data Analyst", lang), lang);
-    assert.equal(name, "PL-300 Study", lang);
+    assert.equal(name, "Dolphin Study · PL-300", lang);
   }
   assert.equal(packageCertificationName("ccna", "CCNA", "it"), "CCNA");
   assert.equal(packageCertificationName("icdl", "ECDL", "it"), "ECDL (ICDL)");
@@ -84,7 +84,7 @@ test("wiring: certification page passes the PL-300 name and note; surfaces share
 test("no activation, price or Stripe identifiers are hard-coded in the presentation module", () => {
   const src = read("../src/lib/pl300-package.ts").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
   assert.doesNotMatch(src, /price_[A-Za-z0-9]|prod_[A-Za-z0-9]|sk_(test|live)|1290|12[.,]90/);
-  assert.doesNotMatch(src, /Dolphin|Octopus/, "internal product names never shown in UI copy");
+  assert.doesNotMatch(src, /Dolphin|Octopus/, "certification-specific module does not duplicate the shared brand");
 });
 
 // ---- Free lab CSV download -------------------------------------------------
