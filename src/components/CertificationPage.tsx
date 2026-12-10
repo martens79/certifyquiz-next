@@ -30,6 +30,7 @@ import { practiceTopicCoverage, practiceTopicLimit } from "@/lib/practice-topic-
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
 import { icdlPackageNote, isIcdlSlug, packageCertificationName } from "@/lib/icdl-package";
 import { isPl300Slug, pl300PackageNote } from "@/lib/pl300-package";
+import { isNetworkPlusSlug, networkPlusPackageNote } from "@/lib/network-plus-package";
 import Pl300LabCsvDownload from "@/components/certification/Pl300LabCsvDownload";
 import { CCNA_EN_RELATED_RESOURCES, CCNA_EN_RELATED_RESOURCES_TITLE, CCNA_EN_REVIEWS_LINK } from "@/lib/ccna-en-related-resources";
 type Lang = "it" | "en" | "fr" | "es";
@@ -495,8 +496,8 @@ const pageTopics =
               certificationSlug={data.slug}
               freeQuizHref={hasQuestions ? quizHref : undefined}
               resources={resources}
-              certificationName={data.slug === "eipass" ? EIPASS_USER_COPY.name[lang] : isIcdlSlug(data.slug) || isPl300Slug(data.slug) ? packageCertificationName(data.slug, null, lang) ?? undefined : undefined}
-              scopeNote={data.slug === "eipass" ? EIPASS_USER_COPY.packageNote[lang] : icdlPackageNote(data.slug, lang) ?? pl300PackageNote(data.slug, lang)}
+              certificationName={data.slug === "eipass" ? EIPASS_USER_COPY.name[lang] : isIcdlSlug(data.slug) || isPl300Slug(data.slug) || isNetworkPlusSlug(data.slug) ? packageCertificationName(data.slug, null, lang) ?? undefined : undefined}
+              scopeNote={data.slug === "eipass" ? EIPASS_USER_COPY.packageNote[lang] : icdlPackageNote(data.slug, lang) ?? pl300PackageNote(data.slug, lang) ?? networkPlusPackageNote(data.slug, lang)}
             />
 
             <PremiumResourcesCta
