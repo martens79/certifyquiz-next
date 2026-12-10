@@ -7,11 +7,13 @@ import type { Locale } from "@/lib/paths";
 import { trackEventOnce } from "@/lib/analytics";
 import { activeUntilLabel, packageDisplayName } from "@/lib/commercial-packages";
 import { packageStudyHref } from "@/lib/eipass-standard";
+import { COPY as PROMO_COPY } from "@/lib/promo-christmas";
+import { formatAccessDate } from "@/lib/commercial-packages";
 import { packageCertificationName } from "@/lib/icdl-package";
 
 type Order = {
   status: string; tier: string; certification_name: string; certification_slug: string;
-  total_minor?: number; currency?: string; expires_at?: string | null;
+  total_minor?: number; currency?: string; expires_at?: string | null; product_type?: string | null;
 };
 
 const T={it:{wait:"Verifica del pagamento…",ok:"Accesso attivato",pending:"Pagamento in elaborazione",fail:"Non è stato possibile verificare l'ordine.",profile:"Vai ai miei pacchetti",study:"Continua a studiare"},en:{wait:"Checking payment…",ok:"Access activated",pending:"Payment is processing",fail:"We could not verify this order.",profile:"View my packages",study:"Continue studying"},fr:{wait:"Vérification du paiement…",ok:"Accès activé",pending:"Paiement en cours",fail:"Impossible de vérifier la commande.",profile:"Voir mes packs",study:"Continuer à étudier"},es:{wait:"Verificando el pago…",ok:"Acceso activado",pending:"Pago en proceso",fail:"No se pudo verificar el pedido.",profile:"Ver mis paquetes",study:"Seguir estudiando"}} as const;
@@ -62,5 +64,9 @@ export default function PackageSuccess({lang}:{lang:Locale}){
   }
   if(failed)return <main className="mx-auto max-w-xl p-6"><h1 className="text-2xl font-black">{t.fail}</h1></main>;
   const paid=data?.status==="paid";
+  if(paid&&data?.product_type==="promo_pass"){
+    const pc=PROMO_COPY[lang];const d=formatAccessDate(data.expires_at,lang)||"";
+    return <main className="mx-auto max-w-xl p-6"><div data-testid="christmas-success" className="rounded-2xl border border-red-200 bg-white p-6 text-center text-slate-900 shadow dark:border-red-900 dark:bg-slate-900 dark:text-slate-100"><div className="text-4xl" aria-hidden>🎄</div><h1 className="mt-3 text-2xl font-black">{pc.successTitle}</h1><p className="mt-2">{pc.successText(d)}</p><p className="mt-1 text-sm opacity-70">{data.certification_name}</p><Link className="mt-5 inline-block rounded-lg bg-red-700 px-4 py-3 font-bold text-white dark:text-white!" href={`${prefix}/profile`}>{t.profile}</Link></div></main>;
+  }
   const until=paid?activeUntilLabel(data?.expires_at,lang):null;
   return <main className="mx-auto max-w-xl p-6"><div className="rounded-2xl border bg-white p-6 text-center shadow"><div className="text-4xl">{paid?"✅":"⏳"}</div><h1 className="mt-3 text-2xl font-black">{!data?t.wait:paid?t.ok:t.pending}</h1>{data?<p className="mt-2 text-slate-600">{packageDisplayName(data.tier,packageCertificationName(data.certification_slug,data.certification_name,lang),lang)}</p>:null}{until?<p className="mt-1 text-sm font-semibold text-emerald-800">{until}</p>:null}<div className="mt-5 flex flex-wrap justify-center gap-3"><Link className="rounded-lg bg-blue-700 px-4 py-3 font-bold text-white" href={`${prefix}/profile#my-packages`}>{t.profile}</Link>{paid&&data?<Link className="rounded-lg border px-4 py-3 font-bold" href={packageStudyHref(prefix,data.certification_slug)}>{t.study}</Link>:null}</div></div></main>}

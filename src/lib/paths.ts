@@ -493,6 +493,17 @@ export const WITHDRAW_SLUG_BY_LANG: Record<Locale, string> = {
   es: "desistimiento",
 };
 
+/** Landing promozionale Christmas Pack (noindex): /christmas, /it/natale, /fr/noel, /es/navidad. */
+export const CHRISTMAS_SLUG_BY_LANG: Record<Locale, string> = {
+  it: "natale",
+  en: "christmas",
+  fr: "noel",
+  es: "navidad",
+};
+
+export const christmasPath = (lang: Locale): string =>
+  `${seoPrefix(lang)}/${CHRISTMAS_SLUG_BY_LANG[lang]}`;
+
 export const GAMES_SLUG_BY_LANG: Record<Locale, string> = {
   it: "giochi",
   en: "games",
