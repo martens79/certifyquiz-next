@@ -285,7 +285,7 @@ test("griglia: i topic mostrati sono quelli della lingua, non il conteggio globa
 
 test("CertificationPage: 'not available yet' solo con zero confermato", () => {
   const src = fs.readFileSync(path.resolve(process.cwd(), "src/components/CertificationPage.tsx"), "utf8");
-  assert.match(src, /inventory\.state === "zero" && <p[^>]*>\{unavailableQuizLabels\[lang\]\}/);
+  assert.match(src, /inventory\.state === "zero" && !isEipassStandardSlug\(data\.slug\) && <p[^>]*>\{unavailableQuizLabels\[lang\]\}/);
   assert.match(src, /const hasQuestions = inventory\.state !== "zero"/);
   assert.match(src, /resolveQuizInventory\(\s*getQuestionCountByLang\(data, lang\),\s*resources\?\.quiz\?\.questionCount/);
 });

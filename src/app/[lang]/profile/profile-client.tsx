@@ -1,6 +1,7 @@
 // src/app/[lang]/profile/profile-client.tsx
 "use client";
 
+import ChristmasProfileStatus from "@/components/promo/ChristmasProfileStatus";
 import { useEffect, useMemo, useState, type FC } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -1264,6 +1265,7 @@ const avatarBorderClass =
 </div>
 {/* App Android (TWA): niente push nella v1, niente pacchetti/acquisti (consumption-only) */}
 {!isTwa && <PushNotificationCard lang={lang} />}
+{!isTwa && <ChristmasProfileStatus lang={lang} />}
 {!isTwa && (
   <div id="my-packages">
     <MyPackages lang={lang} />
