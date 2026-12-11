@@ -1,6 +1,7 @@
 // src/app/(marketing)/pricing/PremiumComingSoonView.tsx
 "use client";
 
+import ChristmasPricingCard from "@/components/promo/ChristmasPricingCard";
 import { useConsent } from "@/components/analytics/ConsentProvider";
 import { checkoutRequest } from "@/lib/checkout-analytics";
 
@@ -1308,6 +1309,7 @@ function PremiumPricingView({ forceLang }: Props) {
       <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
         {QUARTERLY_ENABLED && authPremium && <PlanChangePanel lang={lang} />}
         {process.env.NEXT_PUBLIC_BLACK_FRIDAY_2026_ENABLED==='1'&&<BlackFridayOffer lang={lang} authenticated={!!user} />}
+        <ChristmasPricingCard lang={lang} />
 
         {/* Hero */}
         <section className="border-b border-gray-200 bg-gradient-to-b from-gray-50 to-white px-4 py-8 sm:px-6">

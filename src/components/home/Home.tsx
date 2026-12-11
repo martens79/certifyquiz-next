@@ -19,6 +19,7 @@ import BrandLineBand from "@/components/home/BrandLineBand";
 import NextChapterSection from "@/components/home/NextChapterSection";
 import AssessmentEntrySection from "@/components/home/AssessmentEntrySection";
 import MethodSection from "@/components/home/MethodSection";
+import ChristmasBanner from "@/components/promo/ChristmasBanner";
 import MobileCertFinder, { type FinderCategory } from "@/components/home/MobileCertFinder";
 import type { FinderCert } from "@/lib/home-finder";
 import {
@@ -416,6 +417,7 @@ export default function Home({
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-4 md:py-6 overflow-x-hidden min-h-[100dvh]">
+      <ChristmasBanner lang={(lang ?? "en") as Locale} />
       {/* HERO
           Mobile: flex-col con `order` (H1 → CTA → metriche → finder → testo descrittivo), così il
           finder compare nel primo viewport. Da md in su è un normale blocco: stesso ordine DOM

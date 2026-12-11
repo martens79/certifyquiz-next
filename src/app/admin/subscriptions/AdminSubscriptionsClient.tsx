@@ -13,6 +13,7 @@ const PremiumPanel = dynamic(() => import("./PremiumPanel"), { loading });
 const PackagesPanel = dynamic(() => import("./PackagesPanel"), { loading });
 const SinglesPanel = dynamic(() => import("./SinglesPanel"), { loading });
 const TransactionsPanel = dynamic(() => import("./TransactionsPanel"), { loading });
+const PromoPanel = dynamic(() => import("./PromoPanel"), { loading });
 const BusinessPanel = dynamic(() => import("./BusinessPanel"), { loading });
 
 const TABS = [
@@ -21,6 +22,7 @@ const TABS = [
   ["dolphin", "Dolphin Study"],
   ["octopus", "Octopus Complete"],
   ["singles", "Guide e mappe"],
+  ["promo", "Christmas Pack"],
   ["business", "Business e Scuole"],
   ["transactions", "Storico transazioni"],
 ] as const;
@@ -47,6 +49,7 @@ export default function AdminSubscriptionsClient() {
         {tab === "premium" ? <PremiumPanel token={token} /> : null}
         {tab === "dolphin" ? <PackagesPanel key="dolphin" token={token} product="dolphin-study" title="Dolphin Study" /> : null}
         {tab === "octopus" ? <PackagesPanel key="octopus" token={token} product="octopus-complete" title="Octopus Complete" /> : null}
+        {tab === "promo" ? <PromoPanel token={token} /> : null}
         {tab === "singles" ? <SinglesPanel token={token} /> : null}
         {tab === "transactions" ? <TransactionsPanel token={token} /> : null}
         {tab === "business" ? <BusinessPanel token={token} /> : null}

@@ -13,6 +13,8 @@ import {
   GAMES_SLUG_BY_LANG,
   RECOMMENDED_RESOURCES_SLUG_BY_LANG,
   WITHDRAW_SLUG_BY_LANG,
+  CHRISTMAS_SLUG_BY_LANG,
+  christmasPath,
   recommendedResourcesPath,
 } from "@/lib/paths";
 
@@ -61,6 +63,9 @@ const MAPS_LIST_RE = sectionListRe(MAPS_SLUG_BY_LANG);
 
 /** ✅ Pagina del recesso: slug tradotto per lingua */
 const WITHDRAW_RE = sectionListRe(WITHDRAW_SLUG_BY_LANG);
+
+/** ✅ Landing Christmas Pack: slug tradotto per lingua (noindex) */
+const CHRISTMAS_RE = sectionListRe(CHRISTMAS_SLUG_BY_LANG);
 
 /** ✅ Ripassi — lista e dettaglio per certificazione (slug cert invariante) */
 const REVIEWS_LIST_RE = sectionListRe(REVIEWS_SLUG_BY_LANG);
@@ -378,6 +383,12 @@ export default function LocaleSwitcher({ current }: { current: Locale }) {
     // Solo lista: nessuna route di dettaglio con slug al momento.
     if (MAPS_LIST_RE.test(pathname)) {
       router.push(qs(sectionRoot(next, MAPS_SLUG_BY_LANG), query));
+      return;
+    }
+
+    /* ------------------ CHRISTMAS PACK ------------------- */
+    if (CHRISTMAS_RE.test(pathname)) {
+      router.push(qs(christmasPath(next), query));
       return;
     }
 

@@ -28,6 +28,7 @@ import TopicIntro from "@/components/TopicIntro";
 import { resolveQuestionCountTokens } from "@/lib/question-count-tokens";
 import { practiceTopicCoverage, practiceTopicLimit } from "@/lib/practice-topic-coverage";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
+import ChristmasCertCard from "@/components/promo/ChristmasCertCard";
 import { icdlPackageNote, isIcdlSlug, packageCertificationName } from "@/lib/icdl-package";
 import { isPl300Slug, pl300PackageNote } from "@/lib/pl300-package";
 import { isNetworkPlusSlug, networkPlusPackageNote } from "@/lib/network-plus-package";
@@ -476,6 +477,8 @@ const pageTopics =
           quizHref={quizHref}
           className="mb-8"
         />)}
+
+        <ChristmasCertCard lang={lang} slug={data.slug} name={resources?.certificationName || pageTitle} />
 
         {/* EIPASS Standard: only the Dolphin Study card (shown only when the backend has an active offer), with an
             explicit Italian-only scope note. No Premium CTA: its client-rendered copy promises "complete preparation". */}
