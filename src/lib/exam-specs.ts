@@ -79,6 +79,8 @@ export const EXAM_SPECS_BY_CERT_ID: Record<number, ExamSpec> = {
 
   // 16 — Microsoft Azure Fundamentals
   16: { questions: 40, durationSec: 60 * 60 },
+  // DP-900: 60 questions is a CertifyQuiz choice; Microsoft assessment duration is 45 minutes.
+  52: { questions: 60, durationSec: 45 * 60 },
 
   /* ===================== DATABASE ===================== */
 
