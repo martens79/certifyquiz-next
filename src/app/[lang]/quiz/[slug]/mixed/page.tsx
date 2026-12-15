@@ -11,7 +11,7 @@ import type { Locale, Question as UiQuestion } from '@/lib/quiz-types';
 import { withLang } from '@/lib/i18n';
 
 // slug → certification_id
-import { CERT_ID_BY_SLUG } from '@/lib/cert-ids';
+import { getQuizCertId, resolveQuizCertSlug } from '@/lib/cert-ids';
 
 import ComingSoonBox from '@/components/ui/ComingSoonBox';
 
@@ -170,8 +170,11 @@ const isAssessmentMode = searchParams.get("mode") === "assessment";
 
   const currentLang = ((params?.lang as Locale) ?? 'it') as Locale;
   const currentSlug = (params?.slug ?? '') as string;
+  // Alias quiz espliciti (es. network-plus -> comptia-network-plus): la rotta
+  // resta raggiungibile direttamente senza modificare le mappe canoniche.
+  const resolvedSlug = resolveQuizCertSlug(currentSlug);
 
-  const staticCertId = CERT_ID_BY_SLUG[currentSlug];
+  const staticCertId = getQuizCertId(currentSlug);
   const [certId, setCertId] = useState<number | null>(staticCertId ?? null);
   const [isResolvingCert, setIsResolvingCert] = useState(!staticCertId);
 
@@ -202,7 +205,7 @@ const isAuthenticated = !!getAccessToken(); // ✅ utente loggato (guest check)
 
     let cancelled = false;
     setIsResolvingCert(true);
-    getCertificationBySlug(currentSlug)
+    getCertificationBySlug(resolvedSlug)
       .then((cert) => {
         if (!cancelled) setCertId(Number(cert.id) || null);
       })
@@ -214,7 +217,7 @@ const isAuthenticated = !!getAccessToken(); // ✅ utente loggato (guest check)
       });
 
     return () => { cancelled = true; };
-  }, [currentSlug, staticCertId]);
+  }, [currentSlug, resolvedSlug, staticCertId]);
 
   /* --------------------- poolTotal (light call) --------------------- */
   useEffect(() => {
@@ -415,7 +418,7 @@ const isAuthenticated = !!getAccessToken(); // ✅ utente loggato (guest check)
   context={{
   kind: 'mixed',
   certificationName: currentSlug === "eipass" ? EIPASS_USER_COPY.name[currentLang] : currentSlug.toUpperCase(),
-  certificationSlug: currentSlug,
+  certificationSlug: resolvedSlug,
   certificationId: certId,
   backHref: withLang(currentLang, `/quiz/${currentSlug}`),
   backLabel:

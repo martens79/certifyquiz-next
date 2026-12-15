@@ -8,7 +8,7 @@ import { useParams } from "next/navigation";
 import QuizEngine from "@/components/quiz/QuizEngine";
 import type { Locale, Question as UiQuestion } from "@/lib/quiz-types";
 import { withLang } from "@/lib/i18n";
-import { CERT_ID_BY_SLUG } from "@/lib/cert-ids";
+import { getQuizCertId, resolveQuizCertSlug } from "@/lib/cert-ids";
 
 import {
   getMockExamQuestions,
@@ -48,7 +48,10 @@ export default function MockExamPage() {
 
   const currentLang = (lang ?? "it") as Locale;
   const currentSlug = slug ?? "";
-  const staticCertId = CERT_ID_BY_SLUG[currentSlug];
+  // Alias quiz espliciti (es. network-plus -> comptia-network-plus): vedi
+  // src/lib/cert-ids.ts. Gli accessi diretti agli URL alias restano validi.
+  const resolvedSlug = resolveQuizCertSlug(currentSlug);
+  const staticCertId = getQuizCertId(currentSlug);
   const [certId, setCertId] = useState<number | null>(staticCertId ?? null);
   const [isResolvingCert, setIsResolvingCert] = useState(!staticCertId);
 
@@ -76,7 +79,7 @@ export default function MockExamPage() {
 
     let cancelled = false;
     setIsResolvingCert(true);
-    getCertificationBySlug(currentSlug)
+    getCertificationBySlug(resolvedSlug)
       .then((cert) => {
         if (!cancelled) setCertId(Number(cert.id) || null);
       })
@@ -282,7 +285,7 @@ export default function MockExamPage() {
           kind: "mock",
           certificationName: isAi103Slug(currentSlug) ? AI103_ENGINE_CERT_NAME.toUpperCase() : certName.toUpperCase(),
           mockLabels: isAi103Slug(currentSlug) ? (AI103_ENGINE_LABELS[currentLang] ?? AI103_ENGINE_LABELS.en) : undefined,
-          certificationSlug: currentSlug,
+          certificationSlug: resolvedSlug,
           certificationId: certId,
           backHref: withLang(currentLang, `/quiz/${currentSlug}`),
           backLabel: t.backLabel,

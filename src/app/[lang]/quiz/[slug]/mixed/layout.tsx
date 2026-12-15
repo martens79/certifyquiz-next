@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n";
+import { resolveQuizCertSlug } from "@/lib/cert-ids";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.certifyquiz.com").replace(/\/+$/, "");
 
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title,
     robots: { index: false, follow: true },
-    alternates: { canonical: `${SITE}/${locale}/quiz/${slug}/mixed` },
+    // Canonical sempre sulla rotta canonica anche per gli alias quiz espliciti.
+    alternates: { canonical: `${SITE}/${locale}/quiz/${resolveQuizCertSlug(slug)}/mixed` },
   };
 }
 

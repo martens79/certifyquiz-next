@@ -3,6 +3,7 @@ import { isLocale, locales, type Locale } from "@/lib/i18n";
 import { toHreflang } from "@/lib/paths";
 import { AI103_MOCK_META, isAi103Slug } from "@/lib/ai103-public-copy";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
+import { resolveQuizCertSlug } from "@/lib/cert-ids";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.certifyquiz.com").replace(/\/+$/, "");
 
@@ -24,10 +25,11 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     es: { title: `Simulacro de examen ${name} | CertifyQuiz`, description: `Realiza un simulacro completo de ${name} con temporizador, puntuación final y revisión de respuestas.` },
   }[locale];
   const copy = isAi103Slug(slug) ? AI103_MOCK_META[locale] : slug === "eipass" ? { title: `${EIPASS_USER_COPY.practiceTitle[locale]} — EIPASS 7 Moduli User | CertifyQuiz`, description: EIPASS_USER_COPY.practiceNotice[locale] } : defaultCopy;
-  const canonical = `${SITE}/${locale}/quiz/${slug}/mock-exam`;
+  const canonicalSlug = resolveQuizCertSlug(slug);
+  const canonical = `${SITE}/${locale}/quiz/${canonicalSlug}/mock-exam`;
   const languages: Record<string, string> = {};
-  for (const candidate of locales) languages[toHreflang(candidate)] = `${SITE}/${candidate}/quiz/${slug}/mock-exam`;
-  languages["x-default"] = `${SITE}/en/quiz/${slug}/mock-exam`;
+  for (const candidate of locales) languages[toHreflang(candidate)] = `${SITE}/${candidate}/quiz/${canonicalSlug}/mock-exam`;
+  languages["x-default"] = `${SITE}/en/quiz/${canonicalSlug}/mock-exam`;
 
   return { ...copy, robots: { index: false, follow: true }, alternates: { canonical, languages }, openGraph: { ...copy, url: canonical, type: "website", siteName: "CertifyQuiz" } };
 }
