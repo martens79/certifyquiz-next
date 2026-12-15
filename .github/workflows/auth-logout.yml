@@ -1,7 +1,7 @@
 name: Auth logout isolation
 on:
   pull_request:
-    paths: ['src/lib/auth*', 'src/lib/apiClient.ts', 'src/components/auth/**', 'src/components/layout/HeaderAuthSlot.tsx', 'src/app/**/login-client.tsx', 'src/app/**/register-client.tsx', 'src/app/auth/callback/**', 'tests/auth-logout*', 'playwright.auth-logout.config.ts', '.github/workflows/auth-logout.yml']
+    paths: ['src/lib/auth*', 'src/lib/apiClient.ts', 'src/lib/mock-exam-errors.ts', 'src/app/[lang]/quiz/[slug]/mock-exam/page.tsx', 'src/components/auth/**', 'src/components/layout/HeaderAuthSlot.tsx', 'src/app/**/login-client.tsx', 'src/app/**/register-client.tsx', 'src/app/auth/callback/**', 'tests/auth-logout*', 'tests/mock-exam-errors.test.ts', 'playwright.auth-logout.config.ts', '.github/workflows/auth-logout.yml']
 permissions:
   contents: read
 jobs:
