@@ -22,7 +22,7 @@ import SaveResultBanner from "@/components/quiz/SaveResultBanner";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getExamSpecForCert } from "@/lib/exam-specs";
-import { getMockExamLoadError } from "@/lib/mock-exam-errors";
+import { rethrowMockExamLoadError } from "@/lib/mock-exam-errors";
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from "@/lib/apple-device-support-release";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
 
@@ -198,13 +198,15 @@ export default function MockExamPage() {
 
   // Identita' stabile (vedi mixed/page.tsx): il motore rifa' il fetch ogni
   // volta che cambia, e per il mock ogni fetch e' un esame casuale diverso.
+  // Gli errori transitori (429/5xx/timeout/rete) devono propagarsi al
+  // QuizEngine: li gestisce mostrando retry senza chiudere il tentativo attivo
+  // ne' cancellare risposte/timer/snapshot/progressi. I codici con messaggio
+  // localizzato restano espliciti; mai mascherare un errore come pool vuoto.
   const fetchQuestions = useCallback(async (): Promise<UiQuestion[]> => {
     try {
       return await fetchExamQuestions();
     } catch (error) {
-      const message = getMockExamLoadError(error, currentLang);
-      if (message) throw new Error(message);
-      return [];
+      rethrowMockExamLoadError(error, currentLang);
     }
   }, [fetchExamQuestions, currentLang]);
 
