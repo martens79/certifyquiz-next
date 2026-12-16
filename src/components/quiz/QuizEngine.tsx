@@ -1255,7 +1255,7 @@ const openFeedback = () => {
           activeIds = active.map((q) => q.id);
         }
 
-        let canRestore = idMatch || !!snapshotQuestions;
+        const canRestore = idMatch || !!snapshotQuestions;
 
         // Unavailable authorization/payload is not a definitive invalidation.
         if (fetchError && !canRestore) throw fetchError;

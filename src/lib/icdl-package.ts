@@ -6,6 +6,7 @@
 // of the 9 topics, the PDF guide and the concept maps in the selected language. No exam-simulation claim.
 import type { Locale } from "@/lib/paths";
 import { isPl300Slug, PL300_PACKAGE_NAME } from "@/lib/pl300-package";
+import { isNetworkPlusSlug, NETWORK_PLUS_PACKAGE_NAME } from "@/lib/network-plus-package";
 
 export const ICDL_SLUG = "icdl";
 
@@ -29,6 +30,7 @@ export function packageCertificationName(
   lang: Locale
 ): string | null | undefined {
   if (isPl300Slug(slug)) return PL300_PACKAGE_NAME;
+  if (isNetworkPlusSlug(slug)) return NETWORK_PLUS_PACKAGE_NAME;
   return isIcdlSlug(slug) ? CERT_NAME[lang] : name;
 }
 

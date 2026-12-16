@@ -90,4 +90,25 @@ if (CERT_ID_BY_SLUG["cisco-ccst-security"] != null) {
   CERT_ID_BY_SLUG["cisco-ccst-cybersecurity"] = CERT_ID_BY_SLUG["cisco-ccst-security"];
 }
 
+/**
+ * Alias con una rotta quiz canonica nota che restano volutamente fuori da
+ * CERT_ID_BY_SLUG per preservare il fallback storico delle altre certificazioni
+ * overlay-only. La risoluzione è confinata alle pagine quiz runtime: le mappe
+ * canoniche (CERT_ID_BY_SLUG / CERT_SLUG_BY_ID) non cambiano.
+ */
+const QUIZ_SLUG_ALIASES: Record<string, string> = {
+  "network-plus": "comptia-network-plus",
+};
+
+/** Slug canonico per una rotta quiz; lascia invariati gli slug non alias. */
+export function resolveQuizCertSlug(slug: string): string {
+  const key = (slug || "").trim().toLowerCase();
+  return QUIZ_SLUG_ALIASES[key] ?? key;
+}
+
+/** ID certificazione per una rotta quiz, risolvendo gli alias quiz espliciti. */
+export function getQuizCertId(slug: string): number | undefined {
+  return CERT_ID_BY_SLUG[resolveQuizCertSlug(slug)];
+}
+
 export const getCertSlugById = (id: number): string | null => CERT_SLUG_BY_ID[id] ?? null;
