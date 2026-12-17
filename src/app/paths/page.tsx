@@ -1,4 +1,8 @@
+import { isFeatureNew } from "@/lib/content-update-badges";
 import Link from "next/link";
+
+// Le etichette NEW scadono senza nuovo deploy.
+export const revalidate = 3600;
 
 const roadmapItems = [
   {
@@ -33,7 +37,7 @@ const roadmapItems = [
     desc: "From fundamentals to CEH, Offensive Labs and practical penetration testing preparation.",
     href: "/offensive-security",
     icon: "🎯",
-    badge: "NEW",
+    badge: isFeatureNew("offensiveSecurityPath") ? "NEW" : undefined,
     certs: ["CEH", "Offensive Labs", "PenTest+", "Practical prep"],
     color: "from-red-50 via-white to-white",
   },
@@ -60,7 +64,7 @@ const roadmapItems = [
     desc: "Build SQL, analytics and Power BI skills with practical and career-oriented certifications.",
     href: "/roadmap-data-analytics",
     icon: "📊",
-    badge: "NEW",
+    badge: isFeatureNew("dataAnalyticsArea") ? "NEW" : undefined,
     certs: ["DP-900", "PL-300", "SQL"],
     color: "from-emerald-50 via-white to-white",
   },

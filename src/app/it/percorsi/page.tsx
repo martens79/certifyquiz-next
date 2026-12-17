@@ -1,4 +1,8 @@
+import { isFeatureNew } from "@/lib/content-update-badges";
 import Link from "next/link";
+
+// Le etichette NEW scadono senza nuovo deploy.
+export const revalidate = 3600;
 
 const roadmapItems = [
   {
@@ -60,7 +64,7 @@ const roadmapItems = [
     desc: "SQL, Power BI, dashboard, KPI, analytics e prime certificazioni data.",
     href: "/it/roadmap-data-analytics",
     icon: "📊",
-    badge: "NEW",
+    badge: isFeatureNew("dataAnalyticsArea") ? "NEW" : undefined,
     certs: ["Data Foundations", "DP-900", "PL-300", "SQL"],
     color: "from-emerald-50 via-white to-white",
   },

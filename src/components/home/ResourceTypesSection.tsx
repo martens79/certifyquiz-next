@@ -1,3 +1,4 @@
+import { isFeatureNew } from "@/lib/content-update-badges";
 import Link from "next/link";
 import { BookOpen, Gamepad2, Terminal } from "lucide-react";
 
@@ -144,7 +145,7 @@ export default function ResourceTypesSection({ lang }: Props) {
       title: t.games,
       desc: t.gamesDesc,
       href: gamesPath(lang),
-      isNew: true,
+      isNew: isFeatureNew("games"),
     },
     {
       icon: <BookOpen size={19} strokeWidth={2.25} />,

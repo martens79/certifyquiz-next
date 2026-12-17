@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   CONTENT_UPDATES,
   contentBadgeLabels,
+  FEATURE_LAUNCHES,
+  isFeatureNew,
   parseRemoteUpdates,
   getActiveContentBadge,
   getActiveContentBadges,
@@ -55,11 +57,22 @@ test("language scope, slug aliases and one badge per certification", () => {
   assert.equal(all[0].type, "new_guides_maps");
 });
 
-test("Network+: bank and guides/maps are published, one badge per certification", () => {
-  const badge = getActiveContentBadge("network-plus", "it", at("2026-12-17T12:00:00Z"))!;
-  assert.equal(badge.type, "new_guides_maps");
-  assert.equal(getActiveContentBadge("network-plus", "it", at("2026-12-10T00:00:00Z"))!.label, "Ora con 500 domande!");
+test("Network+: substantial update from 2026-12-17, 30 days, in all four languages", () => {
+  const labels = (["it", "en", "fr", "es"] as const).map((l) => getActiveContentBadge("network-plus", l, at("2026-12-17T00:00:00Z"))!.label);
+  assert.deepEqual(labels, ["Contenuti aggiornati", "Updated content", "Contenu mis à jour", "Contenido actualizado"]);
+  assert.equal(getActiveContentBadge("network-plus", "it", at("2026-12-16T23:59:59Z")), null);
+  assert.ok(getActiveContentBadge("network-plus", "it", at("2027-01-15T23:59:59Z")));
   assert.equal(getActiveContentBadge("network-plus", "it", at("2027-01-16T00:00:00Z")), null);
+});
+
+test("feature NEW labels expire 30 days after publication", () => {
+  for (const key of Object.keys(FEATURE_LAUNCHES) as Array<keyof typeof FEATURE_LAUNCHES>) {
+    const start = Date.parse(`${FEATURE_LAUNCHES[key]}T00:00:00Z`);
+    assert.equal(isFeatureNew(key, new Date(start - 1)), false, key);
+    assert.equal(isFeatureNew(key, new Date(start)), true, key);
+    assert.equal(isFeatureNew(key, new Date(start + 30 * 86_400_000)), false, key);
+    assert.equal(isFeatureNew(key, at("2026-12-17T12:00:00Z")), false, key);
+  }
 });
 
 test("unconfirmed publication date keeps AZ-802 off", () => {
@@ -97,7 +110,7 @@ test("active badges per language on 2026-12-06 and their expiry", () => {
   const summary = (lang: "it" | "en" | "fr" | "es", now: string) =>
     getActiveContentBadges(lang, at(now)).map((b) => `${b.slug}:${b.type}`).sort();
   const aws = "aws-cloud-practitioner:new_maps";
-  const net = "network-plus:new_guides_maps";
+  const net = "network-plus:updated_content";
   const pl = "pl-300-power-bi-data-analyst:new_guides_maps";
   assert.deepEqual(summary("it", "2026-12-06T12:00:00Z"), [aws, "eipass-standard:new_guides_maps", "eipass:new_guides_maps"]);
   for (const lang of ["en", "fr", "es"] as const) assert.deepEqual(summary(lang, "2026-12-06T12:00:00Z"), [aws, "icdl:updated_content"]);

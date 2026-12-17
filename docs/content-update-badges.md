@@ -19,7 +19,7 @@ Un badge si attiva **dopo** la pubblicazione, mai in anticipo: non programmare d
 
 | Certificazione | Badge | Dal | Lingue |
 |---|---|---|---|
-| Network+ | guide e mappe (prima: 500 domande, dall'8/12) | 17/12 | tutte |
+| Network+ | Contenuti aggiornati | 17/12 | tutte |
 | PL-300 | guide e mappe | 7/12 | tutte |
 | EIPASS 7 Moduli User, EIPASS Standard | guide e mappe | 4/12 | IT |
 | AWS Cloud Practitioner | mappe | 28/11 | tutte |
@@ -44,3 +44,8 @@ Se il backend non risponde resta il registro statico.
 ## Risorse
 
 `resources` (`quiz`, `guides`, `maps`) è implicito nel tipo; va indicato per `updated_content`.
+
+## Etichette NEW di funzionalità
+
+`FEATURE_LAUNCHES` + `isFeatureNew()` nello stesso file: 30 giorni dalla data di pubblicazione. Per una
+nuova funzionalità si aggiunge la data; nessuna etichetta va scritta come valore fisso.

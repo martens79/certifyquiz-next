@@ -46,19 +46,11 @@ export const CONTENT_UPDATES: ReadonlyArray<ContentUpdate> = [
   {
     slug: "network-plus",
     name: "CompTIA Network+",
-    type: "new_guides_maps",
+    type: "updated_content",
+    resources: ["quiz", "guides", "maps"],
     enabled: true,
     publishedAt: "2026-12-17",
-    evidence: "Attivazione commerciale in Production del 2026-12-17; elenchi pubblici di guide (81 pagine) e mappe (26 pagine), verificati lo stesso giorno.",
-  },
-  {
-    slug: "network-plus",
-    name: "CompTIA Network+",
-    type: "new_question_bank",
-    enabled: true,
-    publishedAt: "2026-12-08",
-    verifiedQuestionCount: 500,
-    evidence: "Importazione in Production avviata il 2026-12-08; API pubblica con 500 domande, verificata il 2026-12-17.",
+    evidence: "Attivazione commerciale in Production del 2026-12-17 (banco da 500 domande importato l'8/12, guide e mappe). Classificato come aggiornamento sostanziale di una certificazione esistente.",
   },
   {
     slug: "aws-cloud-practitioner",
@@ -257,4 +249,22 @@ export function getActiveContentBadge(
 ): ActiveContentBadge | null {
   const key = normalizeSlug(slug);
   return getActiveContentBadges(lang, now, updates).find((b) => b.slug === key) ?? null;
+}
+
+/**
+ * Etichette "NEW" di funzionalità del sito (non certificazioni): stessa regola dei badge, 30 giorni dalla
+ * pubblicazione. Data = commit che ha pubblicato la funzionalità. Senza data l'etichetta resta spenta.
+ */
+export const FEATURE_LAUNCHES = {
+  games: "2026-08-01",
+  interactiveLabsOfficeSql: "2026-08-03",
+  dataAnalyticsArea: "2026-06-03",
+  offensiveSecurityPath: "2026-09-27",
+} as const satisfies Record<string, string>;
+
+export type FeatureKey = keyof typeof FEATURE_LAUNCHES;
+
+export function isFeatureNew(feature: FeatureKey, now: Date = new Date()): boolean {
+  const w = activeWindow({ slug: feature, name: feature, type: "new_questions", enabled: true, publishedAt: FEATURE_LAUNCHES[feature], evidence: "feature" });
+  return !!w && now.getTime() >= w.start && now.getTime() < w.end;
 }
