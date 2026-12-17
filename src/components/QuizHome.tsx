@@ -21,7 +21,8 @@ import QuizTitle from "@/components/QuizTitle";
 import CategoryBox from "@/components/CategoryBox";
 import BottomNavbar from "@/components/BottomNavbar";
 import { ContentUpdateDot } from "@/components/certification/ContentUpdateBadge";
-import { RECENT_UPDATES_HEADING, type ActiveContentBadge } from "@/lib/content-update-badges";
+import RecentUpdatesStrip from "@/components/certification/RecentUpdatesStrip";
+import type { ActiveContentBadge } from "@/lib/content-update-badges";
 
 
 // Locale + builder dei path certificazioni (client-safe)
@@ -361,31 +362,7 @@ name: getLabel(
       <main className="flex-1 overflow-y-auto px-3 pt-2 pb-15.5">
         <QuizTitle lang={lang} />
 
-        {updates.length > 0 && (
-          <section
-            aria-label={RECENT_UPDATES_HEADING[lang]}
-            data-testid="recent-content-updates"
-            className="mx-auto max-w-345 mb-3 flex flex-wrap items-center gap-2 text-xs"
-          >
-            <p className="font-semibold text-slate-600">{RECENT_UPDATES_HEADING[lang]}</p>
-            <ul className="contents">
-              {updates.slice(0, 3).map((u) => (
-                <li key={u.slug} className="max-w-full">
-                  <Link
-                    href={certPath(lang, u.slug)}
-                    prefetch={false}
-                    className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-emerald-800 hover:bg-emerald-100"
-                  >
-                    <ContentUpdateDot />
-                    <span>
-                      <strong className="font-semibold">{u.name}</strong> · {u.label}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <RecentUpdatesStrip lang={lang} updates={updates} className="mx-auto max-w-345 mb-3" />
 
         {/* Percorsi gratuiti in evidenza prima delle categorie */}
         <Link

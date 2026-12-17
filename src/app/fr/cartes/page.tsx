@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { contentBadgeLabels } from "@/lib/content-update-badges";
+import { getContentUpdates } from "@/lib/server/content-updates";
 import { getMapCards } from "@/lib/server/maps";
 import MapOverviewGrid from "@/components/maps/MapOverviewGrid";
 
@@ -31,5 +33,5 @@ export const metadata: Metadata = {
 export default async function CartesFrPage() {
   const maps = await getMapCards("fr");
 
-  return <MapOverviewGrid lang="fr" items={maps} />;
+  return <MapOverviewGrid lang="fr" items={maps} updateLabels={contentBadgeLabels("fr", "maps", await getContentUpdates())} />;
 }

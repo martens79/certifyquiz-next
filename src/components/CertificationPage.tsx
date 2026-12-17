@@ -17,7 +17,7 @@ import EipassStandardModules from "@/components/certification/EipassStandardModu
 import PremiumResourcesCta from "@/components/certification/PremiumResourcesCta";
 import CertificationPackageOffers from "@/components/certification/CertificationPackageOffers";
 import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
-import { getActiveContentBadge } from "@/lib/content-update-badges";
+import { getActiveContentBadge, type ContentUpdate } from "@/lib/content-update-badges";
 import ExamBlueprintCard from "@/components/certification/ExamBlueprintCard";
 import type { CertificationResources } from "@/lib/data";
 import { certPath, guidePath, interactiveLabsPath, mapsPath, offensiveSecurityPath } from "@/lib/paths";
@@ -150,12 +150,15 @@ export default function CertificationPage({
   dbTopics = [],
   hasScenarios = false,
   resources = null,
+  contentUpdates,
 }: {
   lang: Lang;
   data: CertificationData;
   dbTopics?: DbTopicLink[];
   hasScenarios?: boolean;
   resources?: CertificationResources | null;
+  /** Registro letto dalla vista server; assente = solo quello statico. */
+  contentUpdates?: ReadonlyArray<ContentUpdate>;
 }) {
   const {
     title,
@@ -365,7 +368,7 @@ const pageTopics =
     }
   })();
 
-  const updateBadge = getActiveContentBadge(data.slug, lang);
+  const updateBadge = getActiveContentBadge(data.slug, lang, new Date(), contentUpdates);
 
   return (
     <>

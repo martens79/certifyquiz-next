@@ -1,5 +1,7 @@
 "use client";
 
+import RecentUpdatesStrip from "@/components/certification/RecentUpdatesStrip";
+import type { ActiveContentBadge } from "@/lib/content-update-badges";
 import Link from "next/link";
 import GeoRecommendations from "./GeoRecommendations";
 import Image from "next/image";
@@ -135,6 +137,7 @@ type Props = {
   showIndustrialAutomation?: boolean;
   /** Lista leggera per il finder mobile (server-side). null/assente = solo chip. */
   finderCerts?: FinderCert[] | null;
+  updates?: ReadonlyArray<ActiveContentBadge>;
 };
 
 export default function Home({
@@ -143,6 +146,7 @@ export default function Home({
   stats,
   showIndustrialAutomation = false,
   finderCerts = null,
+  updates = [],
 }: Props) {
   const safeLang: Locale =
     lang === "it" || lang === "en" || lang === "fr" || lang === "es"
@@ -550,6 +554,8 @@ export default function Home({
           <MobileCertFinder lang={safeLang} certs={finderCerts} categories={finderCategories} />
         </div>
       </header>
+
+      <RecentUpdatesStrip lang={safeLang} updates={updates} className="mx-auto mt-3 w-full max-w-6xl justify-center" />
 
       {HOME_GEO_ENABLED && <GeoRecommendations lang={safeLang} />}
 

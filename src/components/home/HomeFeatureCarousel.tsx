@@ -1,6 +1,7 @@
 // src/components/home/HomeFeatureCarousel.tsx
 "use client";
 
+import { isFeatureNew } from "@/lib/content-update-badges";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -157,8 +158,8 @@ const getSlides = (lang: Lang): FeatureCard[][] => {
         tone: "green",
       },
       {
-        eyebrow: "📊 NEW AREA",
-        badge: "NEW",
+        eyebrow: isFeatureNew("dataAnalyticsArea") ? "📊 NEW AREA" : "📊 DATA AREA",
+        badge: isFeatureNew("dataAnalyticsArea") ? "NEW" : undefined,
         title: "Data & Analytics",
         description: T(
           {

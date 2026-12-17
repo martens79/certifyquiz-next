@@ -1,5 +1,7 @@
 "use client";
 
+import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
+import { normalizeSlug } from "@/lib/cert-slug";
 import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -23,6 +25,8 @@ export type MapCardItem = MapOverviewItem & { imageUrl: string | null };
 type Props = {
   lang: Locale;
   items: MapCardItem[];
+  /** Etichette "novità" per slug canonico, calcolate lato server. */
+  updateLabels?: Record<string, string>;
 };
 
 const LABELS = {
@@ -215,6 +219,7 @@ export function MapCard({
   item,
   access,
   userStatus,
+  updateLabel,
   purchase,
 }: {
   lang: Locale;
@@ -226,6 +231,7 @@ export function MapCard({
    * dall'app Android, vendita attiva). La card resta senza dipendenze di contesto.
    */
   purchase?: { signedIn: boolean; onAccessChanged: () => void };
+  updateLabel?: string;
 }) {
   const t = LABELS[lang];
   const [downloading, setDownloading] = useState(false);
@@ -423,6 +429,8 @@ export function MapCard({
         )}
       </div>
 
+      {updateLabel ? <ContentUpdateBadge label={updateLabel} className="mb-2 w-fit" /> : null}
+
       <h2
         className="mb-2 line-clamp-2 text-lg font-extrabold text-slate-950"
         title={item.title}
@@ -603,7 +611,7 @@ export function PurchaseReturnBanner({ lang, state }: { lang: Locale; state: Ret
   );
 }
 
-export default function MapOverviewGrid({ lang, items }: Props) {
+export default function MapOverviewGrid({ lang, items, updateLabels = {} }: Props) {
   const t = LABELS[lang];
   const [query, setQuery] = useState("");
   const { loading: authLoading, user } = useAuth();
@@ -736,6 +744,7 @@ export default function MapOverviewGrid({ lang, items }: Props) {
                     lang={lang}
                     item={{ ...item, purchase_available: userId === null ? item.purchase_available : mine?.purchasable === true }}
                     access={mine?.access ?? item.access}
+                    updateLabel={updateLabels[normalizeSlug(item.certification_slug)]}
                     userStatus={userStatus}
                     // Nell'app Android (TWA) nessun checkout, per le norme di pagamento di Google Play.
                     purchase={authLoading || isTwa ? undefined : { signedIn: userId !== null, onAccessChanged: refreshAccess }}
