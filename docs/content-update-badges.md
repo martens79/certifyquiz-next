@@ -49,3 +49,5 @@ Se il backend non risponde resta il registro statico.
 
 `FEATURE_LAUNCHES` + `isFeatureNew()` nello stesso file: 30 giorni dalla data di pubblicazione. Per una
 nuova funzionalità si aggiunge la data; nessuna etichetta va scritta come valore fisso.
+
+La lettura delle pubblicazioni dal backend è attiva solo con `CONTENT_UPDATES_REMOTE=1` (variabile Vercel, lato server): impostarla dopo il deploy backend che espone `/content-updates`.
