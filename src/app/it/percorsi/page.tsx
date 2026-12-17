@@ -60,6 +60,7 @@ const roadmapItems = [
     desc: "SQL, Power BI, dashboard, KPI, analytics e prime certificazioni data.",
     href: "/it/roadmap-data-analytics",
     icon: "📊",
+    badge: "NEW",
     certs: ["Data Foundations", "DP-900", "PL-300", "SQL"],
     color: "from-emerald-50 via-white to-white",
   },

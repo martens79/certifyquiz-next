@@ -144,6 +144,7 @@ export default function ResourceTypesSection({ lang }: Props) {
       title: t.games,
       desc: t.gamesDesc,
       href: gamesPath(lang),
+      isNew: true,
     },
     {
       icon: <BookOpen size={19} strokeWidth={2.25} />,
@@ -178,7 +179,7 @@ export default function ResourceTypesSection({ lang }: Props) {
         <details className="mt-4">
           <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600">{prep.more}</summary>
         <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 lg:gap-3">
-          {items.map(({ icon, title, desc, href, trackingEvent }) => (
+          {items.map(({ icon, title, desc, href, isNew, trackingEvent }) => (
             <li key={href} className="min-w-0">
               <Link
                 href={href}
@@ -201,6 +202,11 @@ export default function ResourceTypesSection({ lang }: Props) {
                     <span className="min-w-0 text-sm font-bold leading-tight text-slate-900">
                       {title}
                     </span>
+                    {isNew && (
+                      <span className="shrink-0 rounded-full bg-blue-600 px-1.5 py-0.5 text-[9px] font-extrabold uppercase leading-none tracking-wide text-white">
+                        {t.newBadge}
+                      </span>
+                    )}
                   </span>
                   <span className="mt-1 block break-words text-[11px] leading-snug text-slate-600 sm:text-xs">
                     {desc}
