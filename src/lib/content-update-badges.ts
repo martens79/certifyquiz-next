@@ -16,7 +16,10 @@ import type { Locale } from "@/lib/i18n";
 
 export const DEFAULT_BADGE_DAYS = 30;
 
-export type ContentUpdateType = "new_question_bank" | "new_questions" | "updated_content" | "new_guides_maps";
+export type ContentUpdateType = "new_question_bank" | "new_questions" | "updated_content" | "new_guides_maps" | "new_maps";
+
+/** Risorsa toccata dall'aggiornamento: nei cataloghi guide/mappe compaiono solo le voci che la riguardano. */
+export type ContentResource = "quiz" | "guides" | "maps";
 
 export type ContentUpdate = Readonly<{
   /** Slug canonico (gli alias passano da normalizeSlug). */
@@ -33,6 +36,8 @@ export type ContentUpdate = Readonly<{
   verifiedQuestionCount?: number;
   /** Lingue in cui il contenuto nuovo esiste davvero. Assente = tutte e quattro. */
   languages?: ReadonlyArray<Locale>;
+  /** Risorse toccate. Assente = quelle implicite nel tipo (updated_content: nessuna, va indicata). */
+  resources?: ReadonlyArray<ContentResource>;
   /** Su cosa si basa l'attivazione. */
   evidence: string;
 }>;
@@ -41,12 +46,37 @@ export const CONTENT_UPDATES: ReadonlyArray<ContentUpdate> = [
   {
     slug: "network-plus",
     name: "CompTIA Network+",
+    type: "new_guides_maps",
+    enabled: true,
+    publishedAt: "2026-12-17",
+    evidence: "Attivazione commerciale in Production del 2026-12-17; elenchi pubblici di guide (81 pagine) e mappe (26 pagine), verificati lo stesso giorno.",
+  },
+  {
+    slug: "network-plus",
+    name: "CompTIA Network+",
     type: "new_question_bank",
-    // SPENTO: attivare solo dopo l'importazione in Production e il postcheck (500 domande attive).
+    enabled: true,
+    publishedAt: "2026-12-08",
+    verifiedQuestionCount: 500,
+    evidence: "Importazione in Production avviata il 2026-12-08; API pubblica con 500 domande, verificata il 2026-12-17.",
+  },
+  {
+    slug: "aws-cloud-practitioner",
+    name: "AWS Cloud Practitioner",
+    type: "new_maps",
+    enabled: true,
+    publishedAt: "2026-11-28",
+    evidence: "Backend #199 (2026-11-28); elenco pubblico con 12 mappe in quattro lingue, verificato il 2026-12-17. Data = merge del backend.",
+  },
+  {
+    slug: "az-802",
+    name: "AZ-802",
+    type: "new_questions",
+    // SPENTO: l'API pubblica conta 400 domande, ma la data di attivazione non è documentata.
     enabled: false,
     publishedAt: null,
-    verifiedQuestionCount: 500,
-    evidence: "Backend PR #219: importazione non ancora eseguita in Production.",
+    verifiedQuestionCount: 400,
+    evidence: "API pubblica: 400 domande il 2026-12-17. Inserire la data di attivazione prima di accendere.",
   },
   {
     slug: "eipass",
@@ -71,6 +101,7 @@ export const CONTENT_UPDATES: ReadonlyArray<ContentUpdate> = [
     name: "ICDL",
     // Solo le guide EN/FR/ES sono state ricostruite: guida IT e mappe (4 lingue) sono di luglio 2026.
     type: "updated_content",
+    resources: ["guides"],
     enabled: true,
     publishedAt: "2026-11-26",
     languages: ["en", "fr", "es"],
@@ -101,6 +132,7 @@ const TYPE_LABELS: Record<ContentUpdateType, Record<Locale, string>> = {
     fr: "Nouveaux guides et cartes mentales",
     es: "Nuevas guías y mapas mentales",
   },
+  new_maps: { it: "Nuove mappe", en: "New mind maps", fr: "Nouvelles cartes mentales", es: "Nuevos mapas mentales" },
 };
 
 const COUNT_LABELS: Record<Locale, (n: number) => string> = {
@@ -121,6 +153,14 @@ export type ActiveContentBadge = Readonly<{ slug: string; name: string; type: Co
 
 const DAY_MS = 86_400_000;
 
+const TYPE_RESOURCES: Record<ContentUpdateType, ReadonlyArray<ContentResource>> = {
+  new_question_bank: ["quiz"],
+  new_questions: ["quiz"],
+  updated_content: [],
+  new_guides_maps: ["guides", "maps"],
+  new_maps: ["maps"],
+};
+
 function parseDay(value: string | null | undefined): number | null {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const ms = Date.parse(`${value}T00:00:00Z`);
@@ -136,18 +176,64 @@ function activeWindow(u: ContentUpdate): { start: number; end: number } | null {
   return end === null ? null : { start, end };
 }
 
+const LOCALES: ReadonlyArray<Locale> = ["it", "en", "fr", "es"];
+const RESOURCES: ReadonlyArray<ContentResource> = ["quiz", "guides", "maps"];
+const strings = (v: unknown): string[] => (typeof v === "string" ? v.split(",").map((x) => x.trim()).filter(Boolean) : []);
+
+/**
+ * Voci registrate dal backend al momento della pubblicazione (GET /content-updates).
+ * Una riga non valida viene ignorata: un dato sbagliato non deve accendere un badge.
+ */
+export function parseRemoteUpdates(payload: unknown): ContentUpdate[] {
+  const items = (payload as { items?: unknown } | null)?.items;
+  if (!Array.isArray(items)) return [];
+  return items.flatMap((raw): ContentUpdate[] => {
+    const r = (raw ?? {}) as Record<string, unknown>;
+    if (typeof r.slug !== "string" || !r.slug || typeof r.name !== "string" || !r.name) return [];
+    if (typeof r.type !== "string" || !Object.prototype.hasOwnProperty.call(TYPE_LABELS, r.type)) return [];
+    if (typeof r.published_at !== "string" || parseDay(r.published_at) === null) return [];
+    const languages = strings(r.languages).filter((l): l is Locale => (LOCALES as ReadonlyArray<string>).includes(l));
+    if (!languages.length) return [];
+    const resources = strings(r.resources).filter((x): x is ContentResource => (RESOURCES as ReadonlyArray<string>).includes(x));
+    const count = Number(r.question_count);
+    return [{
+      slug: r.slug,
+      name: r.name,
+      type: r.type as ContentUpdateType,
+      enabled: true,
+      publishedAt: r.published_at,
+      languages,
+      ...(resources.length ? { resources } : {}),
+      ...(Number.isInteger(count) && count > 0 ? { verifiedQuestionCount: count } : {}),
+      evidence: "Registrato dalla procedura di rilascio in Production.",
+    }];
+  });
+}
+
+/** Etichetta per slug canonico, per i cataloghi di una sola risorsa. */
+export function contentBadgeLabels(
+  lang: Locale,
+  resource: ContentResource,
+  updates: ReadonlyArray<ContentUpdate> = CONTENT_UPDATES,
+  now: Date = new Date(),
+): Record<string, string> {
+  return Object.fromEntries(getActiveContentBadges(lang, now, updates, resource).map((b) => [b.slug, b.label]));
+}
+
 /** Tutti i badge attivi in una lingua: uno solo per certificazione (il più recente), dal più nuovo. */
 export function getActiveContentBadges(
   lang: Locale,
   now: Date = new Date(),
   updates: ReadonlyArray<ContentUpdate> = CONTENT_UPDATES,
+  resource?: ContentResource,
 ): ActiveContentBadge[] {
   const t = now.getTime();
   const active = updates
     .flatMap((u) => {
       const w = activeWindow(u);
       const inLang = !u.languages || u.languages.includes(lang);
-      return w && inLang && t >= w.start && t < w.end ? [{ u, start: w.start }] : [];
+      const inResource = !resource || (u.resources ?? TYPE_RESOURCES[u.type]).includes(resource);
+      return w && inLang && inResource && t >= w.start && t < w.end ? [{ u, start: w.start }] : [];
     })
     .sort((a, b) => b.start - a.start);
 

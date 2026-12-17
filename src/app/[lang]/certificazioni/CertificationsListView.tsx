@@ -10,6 +10,7 @@ import { isCatalogListed, isComingSoonCertification } from "@/certifications/pub
 import { mergeComingSoonCatalogEntries } from "@/lib/catalog-coming-soon";
 import { normalizeSlug } from "@/lib/cert-slug";
 import { getActiveContentBadge } from "@/lib/content-update-badges";
+import { getContentUpdates } from "@/lib/server/content-updates";
 import { EIPASS_STANDARD_SLUG } from "@/lib/eipass-standard";
 
 /* ------------------------- CANONICAL PATHS (PUBLIC) ------------------------- */
@@ -212,6 +213,7 @@ export default async function CertificationsListView({ lang }: ViewProps) {
   const L = lang;
 
   const raw = await getCertificationsListRSC();
+  const contentUpdates = await getContentUpdates();
 
   const certs: CertListItem[] = (raw as any[]).map((c: any) => {
     const slug = normalizeSlug(c.slug);
@@ -362,7 +364,7 @@ export default async function CertificationsListView({ lang }: ViewProps) {
             levelKey,
             category: c.category ?? null,
             comingSoon: (c.slug !== EIPASS_STANDARD_SLUG && isComingSoonCertification(CERTS_BY_SLUG[c.slug])) || undefined,
-            updateLabel: getActiveContentBadge(c.slug, L)?.label,
+            updateLabel: getActiveContentBadge(c.slug, L, new Date(), contentUpdates)?.label,
           };
         })}
       />

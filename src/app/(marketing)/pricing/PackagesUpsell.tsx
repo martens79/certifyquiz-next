@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
+import { normalizeSlug } from "@/lib/cert-slug";
+import { CONTENT_UPDATES, getActiveContentBadges, parseRemoteUpdates, type ContentUpdate } from "@/lib/content-update-badges";
 import { apiFetch } from "@/lib/auth";
 import { certPath, type Locale } from "@/lib/paths";
 import { detectTwa } from "@/lib/twa";
@@ -43,6 +46,25 @@ const NUMBER_LOCALE: Record<Locale, string> = {
 export default function PackagesUpsell({ lang }: { lang: Locale }) {
   const t = TEXT[lang];
   const [certs, setCerts] = useState<Cert[] | null>(null);
+  const [updateLabels, setUpdateLabels] = useState<Record<string, string>>({});
+
+  // Il blocco compare solo dopo il caricamento lato client: nessun rischio di divergenza col server.
+  useEffect(() => {
+    let alive = true;
+    const apply = (updates: ReadonlyArray<ContentUpdate>) => {
+      if (!alive) return;
+      const active = getActiveContentBadges(lang, new Date(), updates);
+      setUpdateLabels(Object.fromEntries(active.map((b) => [b.slug, b.label])));
+    };
+    apply(CONTENT_UPDATES);
+    apiFetch("/content-updates", { cache: "default" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v) => apply([...CONTENT_UPDATES, ...parseRemoteUpdates(v)]))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [lang]);
 
   useEffect(() => {
     if (detectTwa()) return;
@@ -85,12 +107,13 @@ export default function PackagesUpsell({ lang }: { lang: Locale }) {
           <a
             key={c.slug}
             href={`${certPath(lang, c.slug)}#package-title`}
-            className="inline-flex items-center gap-2 rounded-full border border-indigo-300 bg-white px-4 py-2 text-sm font-medium text-indigo-950 transition hover:border-indigo-500 hover:bg-indigo-100"
+            className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-indigo-300 bg-white px-4 py-2 text-sm font-medium text-indigo-950 transition hover:border-indigo-500 hover:bg-indigo-100"
           >
             {c.name}
             <span className="text-indigo-500">
               · {t.from} {money(c.fromPriceMinor, c.currency)}
             </span>
+            {updateLabels[normalizeSlug(c.slug)] ? <ContentUpdateBadge label={updateLabels[normalizeSlug(c.slug)]} /> : null}
           </a>
         ))}
       </div>

@@ -1,4 +1,6 @@
 ﻿import HomeWithAuth from "@/components/home/HomeWithAuth";
+import { getActiveContentBadges } from "@/lib/content-update-badges";
+import { getContentUpdates } from "@/lib/server/content-updates";
 import StructuredData from "@/components/StructuredData";
 import type { Locale, Localized } from "@/lib/i18n";
 import type { Metadata } from "next";
@@ -208,6 +210,7 @@ export default async function LangHome(
           showIndustrialAutomation={isIndustrialAutomationPublic(lang)}
           initialStats={homeStats}
           finderCerts={finderCerts}
+          updates={getActiveContentBadges(lang, new Date(), await getContentUpdates())}
         />
       </main>
     </>

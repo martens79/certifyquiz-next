@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { getToken } from "@/lib/auth";
 import Home, { type HomeStats } from "./Home";
+import type { ActiveContentBadge } from "@/lib/content-update-badges";
 import type { FinderCert } from "@/lib/home-finder";
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
   /** Metriche lette lato server. Se null/assenti si ricade sul fetch client. */
   initialStats?: HomeStats | null;
   finderCerts?: FinderCert[] | null;
+  updates?: ReadonlyArray<ActiveContentBadge>;
 };
 
 export default function HomeWithAuth({
@@ -20,6 +22,7 @@ export default function HomeWithAuth({
   showIndustrialAutomation = false,
   initialStats = null,
   finderCerts = null,
+  updates = [],
 }: Props) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [stats, setStats] = useState<HomeStats | null>(initialStats);
@@ -51,6 +54,7 @@ export default function HomeWithAuth({
       stats={stats ?? undefined}
       showIndustrialAutomation={showIndustrialAutomation}
       finderCerts={finderCerts}
+      updates={updates}
     />
   );
 }

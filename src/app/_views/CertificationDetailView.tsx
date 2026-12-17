@@ -1,4 +1,5 @@
 // src/app/_views/CertificationDetailView.tsx
+import { getContentUpdates } from "@/lib/server/content-updates";
 import { notFound, redirect } from "next/navigation";
 
 import type { Locale } from "@/lib/i18n";
@@ -132,7 +133,7 @@ export async function CertificationDetailView({
   if (reg && isEipassStandardSlug(reg.slug)) {
     if (!isComingSoonCertification(reg)) return notFound();
     const landing: DynamicCertData = { ...reg, questionCount: 0, questionCountByLang: { [lang]: 0 } };
-    return <CertificationPage lang={lang} data={landing} dbTopics={[]} hasScenarios={false} resources={null} />;
+    return <CertificationPage contentUpdates={await getContentUpdates()} lang={lang} data={landing} dbTopics={[]} hasScenarios={false} resources={null} />;
   }
   // PLC Fundamentals is offered in English and Italian only: no FR/ES landing.
   if (reg?.slug === INDUSTRIAL_AUTOMATION_CERT_SLUG && !INDUSTRIAL_AUTOMATION_LANGS.includes(lang)) return notFound();
@@ -142,6 +143,7 @@ export async function CertificationDetailView({
   // (quiz, ripassi, guida, mappe, lab, scenari): senza di essa servirebbero
   // sei fetch. Le altre due restano perché portano contenuto — l'elenco
   // dei topic e i dati della certificazione — non conteggi.
+  const contentUpdates = await getContentUpdates();
   const [dbTopics, cert, resources] = await Promise.all([
     getTopicsByCertSlug(dbSlug, lang),
     getCertBySlug(dbSlug, lang),
@@ -159,6 +161,7 @@ export async function CertificationDetailView({
 
     return (
       <CertificationPage
+        contentUpdates={contentUpdates}
         lang={lang}
         data={data}
         dbTopics={dbTopics}
@@ -174,6 +177,7 @@ export async function CertificationDetailView({
 
   return (
     <CertificationPage
+      contentUpdates={contentUpdates}
       lang={lang}
       data={data}
       dbTopics={dbTopics}

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { contentBadgeLabels } from "@/lib/content-update-badges";
+import { getContentUpdates } from "@/lib/server/content-updates";
 import { getGuidesList } from "@/lib/data";
 import GuideOverviewGrid from "@/components/guides/GuideOverviewGrid";
 
@@ -29,5 +31,5 @@ export const metadata: Metadata = {
 export default async function GuidesPage() {
   const guides = await getGuidesList("en");
 
-  return <GuideOverviewGrid lang="en" items={guides} />;
+  return <GuideOverviewGrid lang="en" items={guides} updateLabels={contentBadgeLabels("en", "guides", await getContentUpdates())} />;
 }

@@ -15,22 +15,32 @@ Configurazione unica: `src/lib/content-update-badges.ts` (`CONTENT_UPDATES`).
 
 Un badge si attiva **dopo** la pubblicazione, mai in anticipo: non programmare date future.
 
-## Badge attivi
+## Badge attivi (17/12/2026)
 
-EIPASS 7 Moduli User e EIPASS Standard (guide e mappe, IT, dal 2026-12-04), ICDL (EN/FR/ES, dal 2026-11-26) e PL-300 (guide e mappe, 4 lingue, dal 2026-12-07, attivazione Dolphin PL-300).
+| Certificazione | Badge | Dal | Lingue |
+|---|---|---|---|
+| Network+ | guide e mappe (prima: 500 domande, dall'8/12) | 17/12 | tutte |
+| PL-300 | guide e mappe | 7/12 | tutte |
+| EIPASS 7 Moduli User, EIPASS Standard | guide e mappe | 4/12 | IT |
+| AWS Cloud Practitioner | mappe | 28/11 | tutte |
+| ICDL | guide aggiornate | 26/11 | EN, FR, ES |
 
-## Network+ (da fare dopo il GO e l'importazione)
+AZ-802 è registrato ma spento: manca la data di attivazione.
 
-Solo dopo il postcheck su Production (500 domande attive), nella voce `network-plus`:
+## Pubblicazioni automatiche
 
-```ts
-enabled: true,
-publishedAt: "AAAA-MM-GG", // data reale dell'importazione
-```
-
-Merge e deploy del frontend dopo l'importazione.
+Le procedure di rilascio di DP-900 e AI-103 scrivono in `content_publications` nella stessa
+transazione che pubblica il contenuto. Il frontend legge `GET /content-updates`
+(`src/lib/server/content-updates.ts`, revalidate 1 ora): nessun deploy il giorno del rilascio.
+Se il backend non risponde resta il registro statico.
 
 ## Dove compare
 
-- home quiz: striscia "Aggiornati di recente" (massimo 3) e puntino sul chip della certificazione;
-- catalogo certificazioni, pagina categoria e pagina della singola certificazione.
+- homepage e home quiz: striscia "Aggiornati di recente" (massimo 3); in home quiz anche il puntino sul chip;
+- catalogo certificazioni, pagina categoria, pagina certificazione;
+- cataloghi guide e mappe (solo aggiornamenti che riguardano quella risorsa);
+- elenco dei pacchetti a pagamento unico nella pagina prezzi.
+
+## Risorse
+
+`resources` (`quiz`, `guides`, `maps`) è implicito nel tipo; va indicato per `updated_content`.

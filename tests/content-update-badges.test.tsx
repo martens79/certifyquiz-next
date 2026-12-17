@@ -5,6 +5,8 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   CONTENT_UPDATES,
+  contentBadgeLabels,
+  parseRemoteUpdates,
   getActiveContentBadge,
   getActiveContentBadges,
   type ContentUpdate,
@@ -53,12 +55,35 @@ test("language scope, slug aliases and one badge per certification", () => {
   assert.equal(all[0].type, "new_guides_maps");
 });
 
-test("Network+ stays off until the Production import is done", () => {
-  const entry = CONTENT_UPDATES.find((u) => u.slug === "network-plus")!;
-  // Attivando il badge dopo la pubblicazione, aggiornare questo test insieme alla configurazione.
-  assert.equal(entry.enabled, false);
-  assert.equal(entry.publishedAt, null);
-  assert.equal(getActiveContentBadge("network-plus", "it", at("2026-12-20T00:00:00Z")), null);
+test("Network+: bank and guides/maps are published, one badge per certification", () => {
+  const badge = getActiveContentBadge("network-plus", "it", at("2026-12-17T12:00:00Z"))!;
+  assert.equal(badge.type, "new_guides_maps");
+  assert.equal(getActiveContentBadge("network-plus", "it", at("2026-12-10T00:00:00Z"))!.label, "Ora con 500 domande!");
+  assert.equal(getActiveContentBadge("network-plus", "it", at("2027-01-16T00:00:00Z")), null);
+});
+
+test("unconfirmed publication date keeps AZ-802 off", () => {
+  assert.equal(getActiveContentBadge("az-802", "it", at("2026-12-17T12:00:00Z")), null);
+});
+
+test("resource filter: catalogs only show updates that touched them", () => {
+  const now = at("2026-12-17T12:00:00Z");
+  const guides = contentBadgeLabels("en", "guides", CONTENT_UPDATES, now);
+  const maps = contentBadgeLabels("en", "maps", CONTENT_UPDATES, now);
+  assert.ok(guides["icdl"] && !maps["icdl"]);
+  assert.ok(maps["aws-cloud-practitioner"] && !guides["aws-cloud-practitioner"]);
+  assert.equal(maps["aws-cloud-practitioner"], "New mind maps");
+  assert.ok(guides["network-plus"] && maps["network-plus"]);
+});
+
+test("remote publications: valid rows light up, invalid rows are ignored", () => {
+  const row = { slug: "dp-900-azure-data-fundamentals", name: "DP-900", type: "new_guides_maps", resources: "guides,maps", languages: "it,en,fr,es", published_at: "2026-12-20" };
+  const updates = parseRemoteUpdates({ items: [row, { ...row, type: "nope" }, { ...row, published_at: "soon" }, { ...row, languages: "" }, null] });
+  assert.equal(updates.length, 1);
+  assert.equal(getActiveContentBadge(row.slug, "fr", at("2026-12-19T00:00:00Z"), updates), null);
+  assert.ok(getActiveContentBadge(row.slug, "fr", at("2026-12-20T00:00:00Z"), updates));
+  assert.equal(getActiveContentBadge(row.slug, "fr", at("2027-01-19T00:00:00Z"), updates), null);
+  assert.deepEqual(parseRemoteUpdates({ error: "x" }), []);
 });
 
 test("every enabled entry has a publication date and evidence", () => {
@@ -71,12 +96,14 @@ test("every enabled entry has a publication date and evidence", () => {
 test("active badges per language on 2026-12-06 and their expiry", () => {
   const summary = (lang: "it" | "en" | "fr" | "es", now: string) =>
     getActiveContentBadges(lang, at(now)).map((b) => `${b.slug}:${b.type}`).sort();
-  assert.deepEqual(summary("it", "2026-12-06T12:00:00Z"), ["eipass-standard:new_guides_maps", "eipass:new_guides_maps"]);
-  for (const lang of ["en", "fr", "es"] as const) assert.deepEqual(summary(lang, "2026-12-06T12:00:00Z"), ["icdl:updated_content"]);
-  // PL-300 (2026-12-07) è l'ultimo a scadere: 2027-01-06.
-  assert.deepEqual(summary("en", "2026-12-26T00:00:00Z"), ["pl-300-power-bi-data-analyst:new_guides_maps"]);
-  assert.deepEqual(summary("it", "2027-01-03T00:00:00Z"), ["pl-300-power-bi-data-analyst:new_guides_maps"]);
-  assert.deepEqual(summary("it", "2027-01-06T00:00:00Z"), []);
+  const aws = "aws-cloud-practitioner:new_maps";
+  const net = "network-plus:new_guides_maps";
+  const pl = "pl-300-power-bi-data-analyst:new_guides_maps";
+  assert.deepEqual(summary("it", "2026-12-06T12:00:00Z"), [aws, "eipass-standard:new_guides_maps", "eipass:new_guides_maps"]);
+  for (const lang of ["en", "fr", "es"] as const) assert.deepEqual(summary(lang, "2026-12-06T12:00:00Z"), [aws, "icdl:updated_content"]);
+  assert.deepEqual(summary("en", "2026-12-26T00:00:00Z"), [aws, net, pl]);
+  assert.deepEqual(summary("it", "2027-01-06T00:00:00Z"), [net]);
+  assert.deepEqual(summary("it", "2027-01-16T00:00:00Z"), []);
   assert.equal(getActiveContentBadge("ecdl", "fr", at("2026-12-06T12:00:00Z"))?.slug, "icdl");
   for (const slug of ["ccna", "az-802", "network-plus"]) {
     for (const lang of ["it", "en", "fr", "es"] as const) assert.equal(getActiveContentBadge(slug, lang, at("2026-12-06T12:00:00Z")), null, slug);
@@ -91,11 +118,6 @@ test("PL-300 guides and maps badge: from 2026-12-07 in all four languages, 30 da
     assert.equal(b?.type, "new_guides_maps", lang);
     assert.equal(getActiveContentBadge(slug, lang, at("2027-01-06T00:00:00Z")), null, lang);
   }
-  assert.deepEqual(
-    getActiveContentBadges("it", at("2026-12-08T10:00:00Z")).map((b) => b.slug).sort(),
-    ["eipass-standard", "eipass", slug].sort(),
-  );
-  assert.equal(getActiveContentBadge("network-plus", "it", at("2026-12-08T10:00:00Z")), null);
 });
 
 test("badge markup: decorative dot, dark variants only when adaptive", () => {
