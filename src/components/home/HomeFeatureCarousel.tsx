@@ -158,7 +158,6 @@ const getSlides = (lang: Lang): FeatureCard[][] => {
       },
       {
         eyebrow: "📊 NEW AREA",
-        badge: "NEW",
         title: "Data & Analytics",
         description: T(
           {
