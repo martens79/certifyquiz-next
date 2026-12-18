@@ -11,9 +11,12 @@ import { certPath, pricingPath, type Locale } from "@/lib/paths";
 export type PromoOffer = { code: string; certificationSlug: string; certificationName: string; amountMinor: number; currency: string; durationDays: number };
 
 /** Selettore certificazione + acquisto. `fixedSlug` (card di certificazione) nasconde il selettore. */
-export default function ChristmasCheckout({ lang, fixedSlug, source }: { lang: Locale; fixedSlug?: string; source: string }) {
+export default function ChristmasCheckout({ lang, fixedSlug, source, preview = false }: { lang: Locale; fixedSlug?: string; source: string; preview?: boolean }) {
   const t = COPY[lang];
   const [offers, setOffers] = useState<PromoOffer[] | null>(null);
+  const [offersState, setOffersState] = useState<string | null>(null);
+  // Acquisto possibile SOLO se il server dichiara "active" e la landing non e' in anteprima (upcoming).
+  const canBuy = !preview && offersState === "active";
   const [slug, setSlug] = useState(fixedSlug || "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,25 +30,25 @@ export default function ChristmasCheckout({ lang, fixedSlug, source }: { lang: L
       try {
         const r = await apiFetch("/promo/christmas-2026/offers", { cache: "no-store" });
         const j = r.ok ? await r.json() : null;
-        if (alive) setOffers(j?.state === "active" ? (j.offers as PromoOffer[]) : []);
+        if (alive) { setOffersState(j?.state ?? null); setOffers(j?.state === "active" || (preview && j?.state === "upcoming") ? (j.offers as PromoOffer[]) : []); }
       } catch { if (alive) setOffers([]); }
     })();
     return () => { alive = false; };
-  }, []);
+  }, [preview]);
 
   const offer = useMemo(() => offers?.find((o) => o.certificationSlug === slug) || null, [offers, slug]);
 
   // Idoneita' (solo utenti autenticati): messaggio chiaro invece di un errore dopo il click.
   useEffect(() => {
     setBlockedReason(null);
-    if (!offer || !getToken()) return;
+    if (!offer || !canBuy || !getToken()) return;
     let alive = true;
     apiFetch(`/promo/christmas-2026/eligibility?certificationSlug=${encodeURIComponent(offer.certificationSlug)}`, { cache: "no-store" }, { redirectOnUnauthorized: false })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (alive && j && j.eligible === false) setBlockedReason(String(j.reason || "")); })
       .catch(() => {});
     return () => { alive = false; };
-  }, [offer]);
+  }, [offer, canBuy]);
 
   useEffect(() => { if (fixedSlug) setSlug(fixedSlug); }, [fixedSlug]);
   useEffect(() => { if (offer) trackEventOnce(`promo_offer_view:${offer.code}`, "promo_offer_view", { campaign: CHRISTMAS_CAMPAIGN, source, certification: offer.certificationSlug }); }, [offer, source]);
@@ -54,7 +57,7 @@ export default function ChristmasCheckout({ lang, fixedSlug, source }: { lang: L
   if (!offers.length) return null;
 
   async function buy() {
-    if (!offer || pending.current) return;
+    if (!offer || !canBuy || pending.current) return;
     if (!isCheckoutAllowedHost(window.location.hostname)) { setError(CHECKOUT_BLOCKED_NOTICE); return; }
     if (!getToken()) {
       const back = window.location.pathname + `?cert=${encodeURIComponent(offer.certificationSlug)}`;
@@ -98,9 +101,9 @@ export default function ChristmasCheckout({ lang, fixedSlug, source }: { lang: L
       )}
       {offer && (
         <>
-          <button type="button" disabled={busy || blocked} onClick={() => void buy()}
+          <button type="button" disabled={busy || blocked || !canBuy} data-testid="christmas-buy" onClick={() => void buy()}
             className="w-full rounded-xl bg-red-700 px-5 py-4 text-base font-bold text-white shadow hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-            {getToken() || busy ? t.buy(offer.certificationName) : t.loginFirst} · {price}
+            {!canBuy ? t.notYet : getToken() || busy ? t.buy(offer.certificationName) : t.loginFirst} · {price}
           </button>
           {blocked && <p role="status" className="text-sm font-medium text-amber-800 dark:text-amber-300">{t.reasons[blockedReason as string] || t.errors.NOT_ELIGIBLE}</p>}
           <p className="text-xs opacity-80">{t.noRenew}</p>
