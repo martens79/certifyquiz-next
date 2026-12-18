@@ -36,6 +36,42 @@ export function formatMoney(amountMinor: number, currency: string, lang: Locale)
   return new Intl.NumberFormat(lang, { style: "currency", currency }).format(amountMinor / 100);
 }
 
+export type LandingPhase = "loading" | "upcoming" | "active" | "ended" | "disabled" | "error";
+export type ChristmasStatus = { state: "upcoming" | "active" | "ended" | "disabled"; startsAt: number; endsAt: number; remainingMs: number };
+
+/**
+ * Valida la risposta di GET /promo/christmas-2026/status. Qualsiasi risposta non valida (null, id errato, stato sconosciuto,
+ * tempi non numerici) restituisce null: il chiamante la tratta come ERRORE, mai come "campagna terminata".
+ */
+export function parseChristmasStatus(j: unknown): ChristmasStatus | null {
+  const o = j as Record<string, unknown> | null;
+  if (!o || typeof o !== "object" || o.id !== CHRISTMAS_CAMPAIGN) return null;
+  const st = o.state;
+  if (st !== "upcoming" && st !== "active" && st !== "ended" && st !== "disabled") return null;
+  const num = (v: unknown) => (typeof v === "number" ? v : NaN); // niente coercizione: null/stringhe non sono tempi validi
+  const startsAt = num(o.startsAt), endsAt = num(o.endsAt), remainingMs = num(o.remainingMs);
+  if (st === "upcoming" || st === "active") {
+    if (![startsAt, endsAt, remainingMs].every(Number.isFinite) || remainingMs < 0) return null;
+  }
+  return { state: st, startsAt: Number.isFinite(startsAt) ? startsAt : 0, endsAt: Number.isFinite(endsAt) ? endsAt : 0, remainingMs: Number.isFinite(remainingMs) ? Math.max(0, remainingMs) : 0 };
+}
+
+export type ChristmasPriceInfo = { amountMinor: number; currency: string; durationDays: number };
+/** Prezzo/durata dalla risposta di /offers (stessa offerta per tutte le certificazioni). Null se mancano dati validi: mai 0 EUR. */
+export function parseOfferPrice(j: unknown): ChristmasPriceInfo | null {
+  const offers = (j as { offers?: unknown } | null)?.offers;
+  if (!Array.isArray(offers) || !offers.length) return null;
+  const o = offers[0] as Record<string, unknown>;
+  const amountMinor = typeof o?.amountMinor === "number" ? o.amountMinor : NaN, durationDays = typeof o?.durationDays === "number" ? o.durationDays : NaN;
+  if (!(amountMinor > 0) || !(durationDays > 0) || typeof o.currency !== "string" || !o.currency) return null;
+  return { amountMinor, currency: o.currency, durationDays };
+}
+
+/** Data/ora di apertura dal timestamp del server, nel fuso della campagna (Europe/Rome). */
+export function formatOpening(ms: number, lang: Locale): string {
+  return new Intl.DateTimeFormat(lang, { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(ms));
+}
+
 /** Scomposizione del tempo residuo (millisecondi del SERVER, mai l'orologio del dispositivo). */
 export function splitRemaining(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -55,6 +91,7 @@ type Copy = {
   ended: string; loginFirst: string; terms: string; cardTitle: (cert: string) => string; cardText: string;
   permanent: string; permanentCta: string; profileTitle: string; profileLeft: (n: number) => string; profileUntil: string;
   successTitle: string; successText: (date: string) => string;
+  opensOn: (when: string) => string; notYet: string; unavailable: string;
   errors: Record<string, string>; reasons: Record<string, string>; pricingTitle: string; pricingText: string; soldWindow: string;
 };
 
@@ -72,6 +109,7 @@ export const COPY: Record<Locale, Copy> = {
     cardTitle: (c) => `Christmas Pack per ${c}`, cardText: "30 giorni di Premium e guide e mappe di questa certificazione.", permanent: "Preferisci l'accesso permanente a questa certificazione?", permanentCta: "Vedi il pacchetto permanente",
     profileTitle: "Christmas Pack", profileLeft: (n) => (n === 1 ? "1 giorno rimasto" : `${n} giorni rimasti`), profileUntil: "Attivo fino al",
     successTitle: "Christmas Pack attivato", successText: (d) => `Hai accesso Premium fino al ${d}. Nessun rinnovo automatico.`,
+    opensOn: (d) => `Disponibile dal ${d}`, notYet: "Acquisto non ancora disponibile", unavailable: "Le informazioni sull'offerta non sono al momento disponibili. Riprova tra qualche istante: questa pagina si aggiorna da sola.",
     errors: { PROMO_NOT_ACTIVE: "L'offerta non è attualmente disponibile.", NOT_ELIGIBLE: "Non puoi acquistare questa offerta con il tuo account.", CHECKOUT_ALREADY_IN_PROGRESS: "Hai già un pagamento in corso: riprova tra qualche istante.", CHECKOUT_STATE_UNCERTAIN: "Stato del pagamento incerto: riprova tra poco, non verrai addebitato due volte.", GENERIC: "Non è stato possibile aprire il pagamento. Nessun addebito è stato effettuato." },
     reasons: { already_premium: "Hai già Premium attivo.", subscription_in_progress: "Hai un abbonamento in corso.", organization_access: "Il tuo accesso è gestito da un'organizzazione.", already_purchased: "Hai già utilizzato il Christmas Pack con questo account.", certification_already_owned: "Possiedi già un accesso a questa certificazione." },
     pricingTitle: "Offerta di Natale", pricingText: "Christmas Pack: 30 giorni di Premium per una certificazione, pagamento unico.", soldWindow: "Disponibile dal 19 al 31 dicembre 2026.",
@@ -89,6 +127,7 @@ export const COPY: Record<Locale, Copy> = {
     cardTitle: (c) => `Christmas Pack for ${c}`, cardText: "30 days of Premium plus this certification's guides and maps.", permanent: "Prefer permanent access to this certification?", permanentCta: "See the permanent package",
     profileTitle: "Christmas Pack", profileLeft: (n) => (n === 1 ? "1 day left" : `${n} days left`), profileUntil: "Active until",
     successTitle: "Christmas Pack activated", successText: (d) => `You have Premium access until ${d}. No automatic renewal.`,
+    opensOn: (d) => `Available from ${d}`, notYet: "Not yet available to buy", unavailable: "Offer information is temporarily unavailable. Please try again shortly: this page refreshes by itself.",
     errors: { PROMO_NOT_ACTIVE: "The offer is not currently available.", NOT_ELIGIBLE: "You can't buy this offer with your account.", CHECKOUT_ALREADY_IN_PROGRESS: "A payment is already in progress: try again in a moment.", CHECKOUT_STATE_UNCERTAIN: "Payment state uncertain: try again shortly, you won't be charged twice.", GENERIC: "We couldn't open the payment. You have not been charged." },
     reasons: { already_premium: "You already have active Premium.", subscription_in_progress: "You have an ongoing subscription.", organization_access: "Your access is managed by an organization.", already_purchased: "You have already used the Christmas Pack on this account.", certification_already_owned: "You already have access to this certification." },
     pricingTitle: "Christmas offer", pricingText: "Christmas Pack: 30 days of Premium for one certification, one-off payment.", soldWindow: "Available 19–31 December 2026.",
@@ -106,6 +145,7 @@ export const COPY: Record<Locale, Copy> = {
     cardTitle: (c) => `Christmas Pack pour ${c}`, cardText: "30 jours de Premium et les guides et cartes de cette certification.", permanent: "Vous préférez l'accès permanent à cette certification ?", permanentCta: "Voir le pack permanent",
     profileTitle: "Christmas Pack", profileLeft: (n) => (n === 1 ? "1 jour restant" : `${n} jours restants`), profileUntil: "Actif jusqu'au",
     successTitle: "Christmas Pack activé", successText: (d) => `Vous avez l'accès Premium jusqu'au ${d}. Aucun renouvellement automatique.`,
+    opensOn: (d) => `Disponible à partir du ${d}`, notYet: "Achat pas encore disponible", unavailable: "Les informations sur l'offre sont momentanément indisponibles. Réessayez dans un instant : cette page se met à jour toute seule.",
     errors: { PROMO_NOT_ACTIVE: "L'offre n'est pas disponible actuellement.", NOT_ELIGIBLE: "Vous ne pouvez pas acheter cette offre avec votre compte.", CHECKOUT_ALREADY_IN_PROGRESS: "Un paiement est déjà en cours : réessayez dans un instant.", CHECKOUT_STATE_UNCERTAIN: "État du paiement incertain : réessayez bientôt, vous ne serez pas débité deux fois.", GENERIC: "Impossible d'ouvrir le paiement. Aucun débit n'a été effectué." },
     reasons: { already_premium: "Vous avez déjà un Premium actif.", subscription_in_progress: "Vous avez un abonnement en cours.", organization_access: "Votre accès est géré par une organisation.", already_purchased: "Vous avez déjà utilisé le Christmas Pack avec ce compte.", certification_already_owned: "Vous avez déjà accès à cette certification." },
     pricingTitle: "Offre de Noël", pricingText: "Christmas Pack : 30 jours de Premium pour une certification, paiement unique.", soldWindow: "Disponible du 19 au 31 décembre 2026.",
@@ -123,6 +163,7 @@ export const COPY: Record<Locale, Copy> = {
     cardTitle: (c) => `Christmas Pack para ${c}`, cardText: "30 días de Premium y las guías y mapas de esta certificación.", permanent: "¿Prefieres el acceso permanente a esta certificación?", permanentCta: "Ver el paquete permanente",
     profileTitle: "Christmas Pack", profileLeft: (n) => (n === 1 ? "queda 1 día" : `quedan ${n} días`), profileUntil: "Activo hasta el",
     successTitle: "Christmas Pack activado", successText: (d) => `Tienes acceso Premium hasta el ${d}. Sin renovación automática.`,
+    opensOn: (d) => `Disponible desde el ${d}`, notYet: "Compra aún no disponible", unavailable: "La información de la oferta no está disponible por ahora. Inténtalo de nuevo en un momento: esta página se actualiza sola.",
     errors: { PROMO_NOT_ACTIVE: "La oferta no está disponible ahora.", NOT_ELIGIBLE: "No puedes comprar esta oferta con tu cuenta.", CHECKOUT_ALREADY_IN_PROGRESS: "Ya hay un pago en curso: inténtalo de nuevo en un momento.", CHECKOUT_STATE_UNCERTAIN: "Estado del pago incierto: inténtalo en breve, no se te cobrará dos veces.", GENERIC: "No se pudo abrir el pago. No se ha cobrado nada." },
     reasons: { already_premium: "Ya tienes Premium activo.", subscription_in_progress: "Tienes una suscripción en curso.", organization_access: "Tu acceso lo gestiona una organización.", already_purchased: "Ya has usado el Christmas Pack con esta cuenta.", certification_already_owned: "Ya tienes acceso a esta certificación." },
     pricingTitle: "Oferta de Navidad", pricingText: "Christmas Pack: 30 días de Premium para una certificación, pago único.", soldWindow: "Disponible del 19 al 31 de diciembre de 2026.",
