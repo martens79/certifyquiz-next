@@ -8,6 +8,7 @@ import {
   isPostGateLimitError,
   isWrongExplanationLocked,
   shouldReportPostGateAnswer,
+  shouldSendLegacyPostGateReport,
   shouldShowPremiumUpsell,
 } from '../src/lib/quiz-explanation-access.ts';
 import { readFileSync } from 'node:fs';
@@ -185,4 +186,15 @@ test('QuizEngine: la risposta a /me/explanation-status senza certificazione non 
   assert.match(before, /let alive = true/);
   assert.match(after, /if \(!alive\) return;/);
   assert.match(after, /alive = false;/);
+});
+
+test("segnalazione legacy: solo con backend precedente, anche senza coorte, mai per la domanda del gate", () => {
+  const old = { explanation_access: { reason: "correct_answer" } };
+  assert.equal(shouldSendLegacyPostGateReport({ checked: old, questionId: 5, gateQuestionId: null }), true);
+  assert.equal(shouldSendLegacyPostGateReport({ checked: old, questionId: 5, gateQuestionId: "5" }), false);
+  assert.equal(shouldSendLegacyPostGateReport({ checked: old, questionId: 6, gateQuestionId: "5" }), true);
+  assert.equal(shouldSendLegacyPostGateReport({ checked: { explanation_access: { reason: "free_limit_reached" } }, questionId: 7, gateQuestionId: null }), false);
+  assert.equal(shouldSendLegacyPostGateReport({ checked: { ...old, post_gate: { applicable: true } }, questionId: 5, gateQuestionId: null }), false);
+  assert.equal(shouldSendLegacyPostGateReport({ checked: { explanation_access: { reason: "free_quota", consumed: true } }, questionId: 8, gateQuestionId: null }), false);
+  assert.equal(shouldSendLegacyPostGateReport({ checked: null, questionId: 5, gateQuestionId: null }), false);
 });

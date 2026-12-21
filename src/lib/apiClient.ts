@@ -641,6 +641,8 @@ export type AnswerCheckResult = {
     consumed?: boolean;
   };
   first_attempt?: { correct: boolean; recorded_now: boolean };
+  /** Stato del limite post-gate, deciso dal server dentro /answers/check. */
+  post_gate?: { applicable: boolean; used?: number; limit?: number; remaining?: number; hardLocked?: boolean };
   /** Fonti verificabili (solo se il backend ha SOURCES_ENABLED): gia' filtrate lato server. */
   sources?: Array<{
     id: number;

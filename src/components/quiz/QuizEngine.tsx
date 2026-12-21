@@ -41,6 +41,7 @@ import { withLang, getDict } from '@/lib/i18n';
 import {
   claimPostGateQuestionConsumption,
   isPostGateHardLocked,
+  shouldSendLegacyPostGateReport,
   shouldReportPostGateAnswer,
   isPostGateLimitError,
   shouldShowPremiumUpsell,
@@ -2062,6 +2063,7 @@ clearProgress(`${storageScope}:assessment`);
         settled = true;
         recheckAttemptedRef.current.delete(key); // riprova alla prossima visita
         setCheck(key, 'failed');
+        if (isPostGateLimitError(err)) applyPostGate({ hardLocked: true });
         console.error("Errore answers/check (ripristino):", err);
       }
     })();
@@ -2194,7 +2196,14 @@ clearProgress(`${storageScope}:assessment`);
   /* ----------------------------- HANDLER ------------------------------ */
   // Aggiorna quota e limite spiegazioni dalla risposta del server. Usata sia
   // da choose() sia dal re-check dopo un ripristino: la regola e' una sola.
+  const applyPostGate = (state: { used?: number; limit?: number; hardLocked?: boolean }) => {
+    if (typeof state.used === "number") setPostGateUsed(state.used);
+    if (typeof state.limit === "number") setPostGateLimit(state.limit);
+    setPostGateHardLocked(!!state.hardLocked);
+  };
+
   const applyCheckedAccess = (checked: AnswerCheckResult) => {
+    if (checked.post_gate?.applicable) applyPostGate(checked.post_gate);
     const remaining = checked.explanation_access?.remaining;
     if (checked.explanation_access?.unlimited) {
       setExplanationsUnlimited(true);
@@ -2257,6 +2266,19 @@ clearProgress(`${storageScope}:assessment`);
       applyCheckedAccess(checked);
     } catch (err) {
       if (answerSession !== answerSessionRef.current) return;
+      if (isPostGateLimitError(err)) {
+        // Rifiutata dal server: la risposta non esiste. Si toglie la scelta,
+        // cosi' la domanda resta non risposta e compare il paywall.
+        const detail = (err as { detail?: { used?: number; limit?: number } }).detail;
+        applyPostGate({ used: detail?.used, limit: detail?.limit, hardLocked: true });
+        setCheck(key, null);
+        setMarked((current) => {
+          const next = { ...current };
+          delete next[q.id];
+          return next;
+        });
+        return;
+      }
       console.error("Errore answers/check:", err);
       revealAnswerErrorRef.current = true;
       setCheck(key, 'failed');
@@ -2291,12 +2313,10 @@ clearProgress(`${storageScope}:assessment`);
       gate_instance_id: cohort.gateInstanceId,
       metadata: { question_id: Number(q.id), correct: isCorrect, quiz_mode: effectiveMode },
     });
+  }
 
-    // Hard paywall post-gate: registra il consumo server-side (idempotente,
-    // vedi claimPostGateQuestionConsumption + UNIQUE lato DB). Stessa
-    // definizione di "domanda post-gate" del tracking sopra: qualunque
-    // domanda diversa da quella che ha originato il gate, corretta o
-    // sbagliata che sia.
+  // Solo backend precedente: il nuovo conta dentro /answers/check.
+  if (shouldSendLegacyPostGateReport({ checked, questionId: q.id, gateQuestionId: cohort?.gateQuestionId })) {
     void recordPostGateQuestion(q.id);
   }
 };
