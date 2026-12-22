@@ -3,7 +3,6 @@
 import { useMemo, useState,useCallback } from "react";
 import Link from "next/link";
 import QuizEngine from "@/components/quiz/QuizEngine";
-import { useAuth } from "@/components/auth/AuthProvider";
 import VersionedMistakes from "@/components/quiz/VersionedMistakes";
 import type {ArchivedMistake} from "@/components/quiz/VersionedMistakes";
 import { pricingPath } from "@/lib/paths";
@@ -94,7 +93,6 @@ export default function ReviewErrorsClient({
   // (401 anonimo, 403 senza Premium). La pagina riflette la risposta del
   // server invece di mostrare un errore generico; non e' lei la protezione.
   const [denied, setDenied] = useState<401 | 403 | null>(null);
-  const { isPremiumUser } = useAuth();
   const [versionedMistakes,setVersionedMistakes]=useState<ArchivedMistake[]>([]);
   const [legacyCount,setLegacyCount]=useState<number|null>(null);
 
@@ -269,11 +267,13 @@ export default function ReviewErrorsClient({
         certificationName: title,
         backHref: `/${lang}/profile`,
         backLabel,
-        // Le domande arrivano solo se il server ha riconosciuto l'utente (401
-        // altrimenti): senza questo il quiz lo tratta da ospite e dopo 5
-        // risposte chiede di registrarsi.
+        // Le domande arrivano solo se il server ha riconosciuto il diritto al
+        // ripasso (Premium, o pacchetto con mistake_review, limitato alle sue
+        // certificazioni). Qui quindi non valgono ne' il muro di registrazione
+        // ne' il limite Free: la pagina non ha una certificazione sola, e senza
+        // questo un pacchetto con le domande gratuite esaurite restava bloccato.
         isAuthenticated: true,
-        isPremiumUser,
+        isPremiumUser: true,
       } as any}
     />}</>
   );
