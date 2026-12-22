@@ -4276,7 +4276,7 @@ return (
   )}
       </div>
 {/* ===================== BOTTOM (fixed) + PROGRESS (attached) ===================== */}
-<div ref={setBarElement} className="fixed inset-x-0 bottom-0 z-30">
+<div ref={setBarElement} data-quiz-action-bar className="fixed inset-x-0 bottom-0 z-30">
   <div className="mx-auto max-w-5xl px-3 sm:px-4 pb-[env(safe-area-inset-bottom)] relative">
 
     {/* PROGRESS BAR (WOW) — sempre sopra la barra, mai sopra i bottoni */}

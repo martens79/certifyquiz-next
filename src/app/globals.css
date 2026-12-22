@@ -133,3 +133,10 @@ html[data-twa="1"] a[data-twa-hide="1"] {
 @media (prefers-reduced-motion: reduce) {
   .cq-update-dot::after { animation: none; }
 }
+
+/* La barra azioni del quiz sta in fondo allo schermo: dove il quiz e' dentro una
+   pagina con la navigazione mobile (ripasso errori, valutazione del Review
+   Module) la navigazione la coprirebbe, quindi si ritira finche' la barra c'e'. */
+body:has([data-quiz-action-bar]) [data-bottom-nav] {
+  display: none;
+}
