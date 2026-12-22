@@ -267,6 +267,13 @@ export default function ReviewErrorsClient({
         certificationName: title,
         backHref: `/${lang}/profile`,
         backLabel,
+        // Le domande arrivano solo se il server ha riconosciuto il diritto al
+        // ripasso (Premium, o pacchetto con mistake_review, limitato alle sue
+        // certificazioni). Qui quindi non valgono ne' il muro di registrazione
+        // ne' il limite Free: la pagina non ha una certificazione sola, e senza
+        // questo un pacchetto con le domande gratuite esaurite restava bloccato.
+        isAuthenticated: true,
+        isPremiumUser: true,
       } as any}
     />}</>
   );
