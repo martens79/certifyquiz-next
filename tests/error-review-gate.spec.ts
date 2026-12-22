@@ -71,6 +71,15 @@ for (const premium of [true, false]) {
     await page.route("**/api/backend/auth/me", (route) =>
       route.fulfill({ json: { user: { id: 42, role: "user", premium, username: "fixture", email: "fixture@example.test" } } })
     );
+    // Come il server risponde senza certificazione a chi ha esaurito la quota
+    // Free: la pagina di ripasso non deve bloccare chi ha diritto al ripasso.
+    let statusAsked = 0;
+    await page.route("**/api/backend/me/explanation-status**", (route) => {
+      statusAsked++;
+      return route.fulfill({
+        json: { unlimited: premium, remaining: 0, used: 10, limit: 10, postGate: { applicable: !premium, used: 5, limit: 5, remaining: 0, hardLocked: !premium } },
+      });
+    });
     await page.route("**/api/backend/answers/check", (route) => {
       const { question_id, answer_id } = route.request().postDataJSON();
       return route.fulfill({
