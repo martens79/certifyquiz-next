@@ -23,6 +23,29 @@ function write(value: Boundary) {
   catch { try { sessionStorage.setItem(AUTH_SESSION_KEY, fallback); } catch {} }
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('cq:auth-session'));
 }
+// Sessione finita da sola (refresh rifiutato), non per un logout scelto. Senza
+// questo segno l'utente diventerebbe ospite in silenzio a meta' quiz. Resta
+// fino al prossimo accesso o logout esplicito, anche dopo un refresh pagina.
+export const SESSION_EXPIRED_KEY = 'cq:session-expired';
+const SESSION_EXPIRED_EVENT = 'cq:session-expired';
+export function isSessionExpired(): boolean {
+  try { return localStorage.getItem(SESSION_EXPIRED_KEY) === '1'; } catch { return false; }
+}
+function setSessionExpired(expired: boolean) {
+  try {
+    if (expired) localStorage.setItem(SESSION_EXPIRED_KEY, '1');
+    else localStorage.removeItem(SESSION_EXPIRED_KEY);
+  } catch {}
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+}
+export function markSessionExpired() { setSessionExpired(true); }
+export function onSessionExpiredChange(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  const onStorage = (event: StorageEvent) => { if (event.key === SESSION_EXPIRED_KEY || event.key === null) callback(); };
+  window.addEventListener('storage', onStorage);
+  window.addEventListener(SESSION_EXPIRED_EVENT, callback);
+  return () => { window.removeEventListener('storage', onStorage); window.removeEventListener(SESSION_EXPIRED_EVENT, callback); };
+}
 export function authGeneration(): string { return read()?.generation || 'initial'; }
 export function isExplicitlyLoggedOut(): boolean { return read()?.loggedOut === true; }
 export function isLogoutPending(): boolean { return read()?.pending === true; }
@@ -40,6 +63,7 @@ function nextGeneration() {
 export function beginExplicitLogout(): string {
   const next = nextGeneration();
   write({ ...next, loggedOut: true, pending: true });
+  setSessionExpired(false);
   return next.generation;
 }
 export function confirmServerLogout(generation: string) {
@@ -50,6 +74,7 @@ export function confirmServerLogout(generation: string) {
 export function acceptExplicitLogin(generation: string) {
   assertAuthGeneration(generation, true);
   write({ ...nextGeneration(), loggedOut: false, pending: false });
+  setSessionExpired(false);
 }
 export function onAuthBoundaryChange(callback: () => void) {
   if (typeof window === 'undefined') return () => {};

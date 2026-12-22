@@ -12,7 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { authMe } from "@/lib/apiClient";
 import { isPremiumLocked } from "@/lib/flags";
 import { isPasswordRecoveryPath } from '@/lib/password-recovery';
-import { authGeneration, assertAuthGeneration, isExplicitlyLoggedOut, onAuthBoundaryChange } from '@/lib/auth-session';
+import { markSessionExpired, authGeneration, assertAuthGeneration, isExplicitlyLoggedOut, onAuthBoundaryChange } from '@/lib/auth-session';
 import {
   getToken,
   getUser as getCachedUser,
@@ -130,6 +130,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } else if (status === 401 || status === 403) {
           // Per un visitatore senza token e senza refresh cookie e' normale
           // ricevere 401: resta guest e non forzare il redirect al login.
+          if (hadToken) markSessionExpired();
           clearToken();
           setCachedUser(null, true);
           setTokenState(null);

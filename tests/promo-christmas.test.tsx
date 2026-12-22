@@ -73,3 +73,55 @@ test("metadata landing: noindex, canonical su se stessa, hreflang reciproci e x-
     assert.ok(m.alternates.languages["x-default"].endsWith("/christmas"));
   }
 });
+
+import { parseChristmasStatus, parseOfferPrice, formatOpening } from "../src/lib/promo-christmas";
+
+const okStatus = (o: Record<string, unknown> = {}) => ({ success: true, id: "christmas-2026", state: "upcoming", enabled: true, startsAt: 1797634800000, endsAt: 1798758000000, serverNow: 1797585487837, remainingMs: 49312163, ...o });
+
+test("status: i quattro stati validi sono riconosciuti, upcoming non e' active ne' ended", () => {
+  assert.equal(parseChristmasStatus(okStatus())?.state, "upcoming");
+  assert.equal(parseChristmasStatus(okStatus({ state: "active", remainingMs: 1000 }))?.state, "active");
+  assert.equal(parseChristmasStatus(okStatus({ state: "ended", remainingMs: 0 }))?.state, "ended");
+  assert.equal(parseChristmasStatus(okStatus({ state: "disabled", enabled: false }))?.state, "disabled");
+  assert.equal(parseChristmasStatus(okStatus())?.remainingMs, 49312163);
+});
+
+test("status: risposte invalide => null (ERRORE, mai 'terminata')", () => {
+  for (const bad of [null, undefined, "x", 5, {}, okStatus({ id: "altra" }), okStatus({ state: "boh" }), okStatus({ state: undefined }),
+    okStatus({ remainingMs: "abc" }), okStatus({ remainingMs: -1 }), okStatus({ remainingMs: null }), okStatus({ startsAt: undefined }), okStatus({ state: "active", endsAt: NaN })]) {
+    assert.equal(parseChristmasStatus(bad), null, JSON.stringify(bad));
+  }
+});
+
+test("offerte: prezzo/valuta/durata dal server; dati mancanti => null (mai 0 EUR)", () => {
+  assert.deepEqual(parseOfferPrice({ offers: [{ amountMinor: 790, currency: "EUR", durationDays: 30 }] }), { amountMinor: 790, currency: "EUR", durationDays: 30 });
+  for (const bad of [null, {}, { offers: [] }, { offers: [{ amountMinor: 0, currency: "EUR", durationDays: 30 }] }, { offers: [{ amountMinor: 790, durationDays: 30 }] }, { offers: [{ amountMinor: 790, currency: "EUR" }] }, { offers: "x" }]) {
+    assert.equal(parseOfferPrice(bad), null, JSON.stringify(bad));
+  }
+});
+
+test("data di apertura nel fuso Europe/Rome: 19 dicembre 2026 alle 00:00 in tutte le lingue", () => {
+  for (const l of LANGS) {
+    const s = formatOpening(1797634800000, l);
+    assert.match(s, /19/); assert.match(s, /2026/); assert.match(s, /00[:.]00/);
+  }
+});
+
+test("testi di stato: opensOn/notYet/unavailable presenti e non vuoti nelle 4 lingue", () => {
+  for (const l of LANGS) {
+    assert.ok(COPY[l].opensOn("X").includes("X"));
+    assert.ok(COPY[l].notYet.length > 5 && COPY[l].unavailable.length > 20);
+    assert.ok(COPY[l].unavailable !== COPY[l].ended);
+  }
+});
+
+test("guardia checkout: nessun acquisto senza stato 'active' dal server, landing non conflata errore con terminata", () => {
+  const co = readFileSync("src/components/promo/ChristmasCheckout.tsx", "utf8");
+  assert.match(co, /const canBuy = !preview && offersState === "active"/);
+  assert.match(co, /if \(!offer \|\| !canBuy \|\| pending\.current\) return;/);
+  const land = readFileSync("src/components/promo/ChristmasLanding.tsx", "utf8");
+  assert.match(land, /phase === "error"[\s\S]{0,200}christmas-unavailable/);
+  assert.ok(!/if \(!campaign\)/.test(land));
+  const hook = readFileSync("src/lib/promo-client.ts", "utf8");
+  assert.match(hook, /state === "active" \? \(j\.campaign as PromoCampaign\)/); // usePromoCampaign invariato: solo active
+});

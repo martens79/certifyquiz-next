@@ -3,9 +3,11 @@
 // ⚠️ Usare SOLO lato client. Per SEO (RSC/ISR) usare i fetcher server in src/lib/server/*
 
 export const API_PREFIX = "/api/backend";
+import { findScoreToken, rememberScoreToken, type ScorePurpose } from "./score-tokens";
 import { decodeApiJson, unavailableApiResponse, validateQuestionPayload } from '@/lib/api-response';
 
 /*─────────────────────────────── AUTH (SINGLE SOURCE OF TRUTH) ───────────────────────────────*/
+import { markSessionExpired } from "@/lib/auth-session";
 import { getToken, setToken, clearToken, setUser, logout, acceptLoginToken } from "@/lib/auth";
 import { authGeneration, assertAuthGeneration, isExplicitlyLoggedOut, beginExplicitLogout, confirmServerLogout } from './auth-session';
 
@@ -384,7 +386,10 @@ if (res.status === 401 && (auth || !!token) && retry) {
   // ✅ logout SOLO se refresh è davvero “non autorizzato” (rt scaduto/revocato) e nel frattempo
   // non e' arrivato un token nuovo (non si cancella una sessione appena creata).
   if (refreshStatus === 401 || refreshStatus === 403) {
-    if (getAccessToken() === token) clearAuth();
+    if (getAccessToken() === token) {
+      if (token) markSessionExpired();
+      clearAuth();
+    }
     else throw await toApiError(res);
   } else {
     // A failed transport/5xx refresh does not establish that rights expired.
@@ -560,7 +565,7 @@ export const getQuestionsByTopic = (
   if (opts?.mode) params.set("mode", opts.mode);
   if (opts?.pool) params.set("pool", opts.pool);
 
-  return apiGet<QuestionsResponse>(`/questions/${topicId}?${params.toString()}`, false, opts?.signal).then(validateQuestionPayload);
+  return apiGet<QuestionsResponse>(`/questions/${topicId}?${params.toString()}`, false, opts?.signal).then(validateQuestionPayload).then(keepPracticeToken);
 };
 
 export const getMixedQuestions = (
@@ -577,8 +582,15 @@ export const getMixedQuestions = (
   return apiGet<{ poolTotal?: number; questions: Question[] }>(
     `/questions-mixed/${id}?${params.toString()}`,
     false
-  ).then(validateQuestionPayload);
+  ).then(validateQuestionPayload).then(keepPracticeToken);
 };
+
+/** La serie di allenamento serve anche alla modalita' Esame, che la corregge a tempo. */
+function keepPracticeToken<T>(res: T): T {
+  const body = res as { scoreToken?: unknown; questions?: Array<{ id: number | string }> };
+  if (!Array.isArray(res)) rememberScoreToken("practice", body.scoreToken, body.questions ?? []);
+  return res;
+}
 
 export type PurposeQuestionsResponse = {
   poolTotal?: number;
@@ -586,21 +598,28 @@ export type PurposeQuestionsResponse = {
   purpose?: "assessment" | "mock_exam";
   /** Solo mock exam: spec decisa dal server (durationSec in secondi). */
   spec?: { questions: number; served: number; durationSec: number };
+  /** Serie firmata dal server: serve a correggerla (vedi lib/score-tokens). */
+  scoreToken?: string;
+};
+
+const keepScoreToken = (purpose: ScorePurpose) => <T extends PurposeQuestionsResponse>(res: T): T => {
+  rememberScoreToken(purpose, res.scoreToken, res.questions ?? []);
+  return res;
 };
 
 // ASSESSMENT ("free test"): sempre FREE, il server decide conteggio (10),
 // shuffle e strict-per-lingua. Nessun limit/shuffle/strict/mode dal client.
 export const getAssessmentQuestions = (certificationId: number | string, lang: Locale = "it") =>
-  apiGet<PurposeQuestionsResponse>(`/assessment/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload);
+  apiGet<PurposeQuestionsResponse>(`/assessment/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("assessment"));
 
 // ASSESSMENT di topic: topic page in modalita' assessment, Review Module
 // Assessment e micro-quiz delle Review.
 export const getTopicAssessmentQuestions = (topicId: number | string, lang: Locale = "it") =>
-  apiGet<PurposeQuestionsResponse>(`/assessment/topics/${topicId}/questions?lang=${lang}`, false).then(validateQuestionPayload);
+  apiGet<PurposeQuestionsResponse>(`/assessment/topics/${topicId}/questions?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("assessment"));
 
 // MOCK EXAM: spec, conteggio, blueprint e selezione li decide il server.
 export const getMockExamQuestions = (certificationId: number | string, lang: Locale = "it") =>
-  apiGet<PurposeQuestionsResponse>(`/mock-exam/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload);
+  apiGet<PurposeQuestionsResponse>(`/mock-exam/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("mock_exam"));
 
 // Solo conteggio (nessun contenuto): sostituisce le "sonde" limit=1 sulle
 // route del question bank.
@@ -641,6 +660,8 @@ export type AnswerCheckResult = {
     consumed?: boolean;
   };
   first_attempt?: { correct: boolean; recorded_now: boolean };
+  /** Stato del limite post-gate, deciso dal server dentro /answers/check. */
+  post_gate?: { applicable: boolean; used?: number; limit?: number; remaining?: number; hardLocked?: boolean };
   /** Fonti verificabili (solo se il backend ha SOURCES_ENABLED): gia' filtrate lato server. */
   sources?: Array<{
     id: number;
@@ -677,11 +698,24 @@ export const checkAnswer = (
 /** Fine assessment: correttezza in blocco, senza spiegazioni. */
 export const evaluateAnswers = (
   answers: Array<{ question_id: number; answer_id: number }>,
-  lang: Locale = "it"
+  lang: Locale = "it",
+  /** Solo a fine assessment: il training non va mai corretto come serie. */
+  opts?: { assessment?: boolean }
 ) =>
-  apiPost<{ results: AnswerCheckResult[]; summary: { total: number; correct: number } }>(
+  apiPost<{
+    results: AnswerCheckResult[];
+    summary: { total: number; correct: number };
+    /** Utente Free: solo il punteggio della serie, nessun esito per domanda. */
+    scoreOnly?: boolean;
+  }>(
     "/answers/evaluate",
-    { answers, lang }
+    {
+      answers,
+      lang,
+      scoreToken: opts?.assessment
+        ? findScoreToken("assessment", answers.map((a) => a.question_id))
+        : undefined,
+    }
   );
 
 export type MockExamEvaluationResult = {
@@ -711,7 +745,13 @@ export const evaluateMockExam = (
 ) =>
   apiPost<MockExamEvaluationResult>(
     `/mock-exam/evaluate/${Number(certificationId)}`,
-    { answers, lang }
+    {
+      answers,
+      lang,
+      scoreToken:
+        findScoreToken("mock_exam", answers.map((a) => a.question_id)) ??
+        findScoreToken("practice", answers.map((a) => a.question_id)),
+    }
   );
 
 /*─────────────────────────────── RESULTS / STATS ───────────────────────────────*/

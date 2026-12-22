@@ -10,6 +10,8 @@ import {
 } from "@/lib/apiClient";
 import type { Locale, Question as UiQuestion } from "@/lib/quiz-types";
 import QuestionExhibit from "@/components/quiz/QuestionExhibit";
+import { isPostGateLimitError } from "@/lib/quiz-explanation-access";
+import SessionExpiredNotice, { useSessionExpired } from "@/components/auth/SessionExpiredNotice";
 
 type MicroQuestion = {
   id: number | string;
@@ -30,10 +32,10 @@ export function normalize(q: ApiQuestion): MicroQuestion {
 }
 
 const copy = {
-  it: { cta: "Verifica subito", loading: "Carico una domanda…", correct: "Corretto!", wrong: "Non proprio.", empty: "Nessuna domanda disponibile per questo topic al momento." },
-  en: { cta: "Check yourself", loading: "Loading a question…", correct: "Correct!", wrong: "Not quite.", empty: "No question available for this topic right now." },
-  fr: { cta: "Vérifiez tout de suite", loading: "Chargement d'une question…", correct: "Correct !", wrong: "Pas tout à fait.", empty: "Aucune question disponible pour ce sujet pour le moment." },
-  es: { cta: "Compruébalo ahora", loading: "Cargando una pregunta…", correct: "¡Correcto!", wrong: "No exactamente.", empty: "No hay preguntas disponibles para este tema por ahora." },
+  it: { cta: "Verifica subito", loading: "Carico una domanda…", correct: "Corretto!", wrong: "Non proprio.", empty: "Nessuna domanda disponibile per questo topic al momento.", limit: "Hai raggiunto il limite di domande gratuite." },
+  en: { cta: "Check yourself", loading: "Loading a question…", correct: "Correct!", wrong: "Not quite.", empty: "No question available for this topic right now.", limit: "You have reached the free question limit." },
+  fr: { cta: "Vérifiez tout de suite", loading: "Chargement d'une question…", correct: "Correct !", wrong: "Pas tout à fait.", empty: "Aucune question disponible pour ce sujet pour le moment.", limit: "Vous avez atteint la limite de questions gratuites." },
+  es: { cta: "Compruébalo ahora", loading: "Cargando una pregunta…", correct: "¡Correcto!", wrong: "No exactamente.", empty: "No hay preguntas disponibles para este tema por ahora.", limit: "Has alcanzado el límite de preguntas gratuitas." },
 } as const;
 
 /**
@@ -43,6 +45,7 @@ const copy = {
  * una singola domanda presentazionale che riusa Question/Answer del sito.
  */
 export default function ReviewMicroQuiz({ topicId, lang }: { topicId: number; lang: Locale }) {
+  const sessionExpired = useSessionExpired();
   const t = copy[lang];
   const [started, setStarted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -50,6 +53,7 @@ export default function ReviewMicroQuiz({ topicId, lang }: { topicId: number; la
   const [selectedId, setSelectedId] = useState<number | string | null>(null);
   const [result, setResult] = useState<AnswerCheckResult | null>(null);
   const [failedToLoad, setFailedToLoad] = useState(false);
+  const [limitReached, setLimitReached] = useState(false);
 
   async function start() {
     setStarted(true);
@@ -68,6 +72,10 @@ export default function ReviewMicroQuiz({ topicId, lang }: { topicId: number; la
     } finally {
       setLoading(false);
     }
+  }
+
+  if (sessionExpired) {
+    return <SessionExpiredNotice lang={lang} />;
   }
 
   if (!started) {
@@ -94,13 +102,19 @@ export default function ReviewMicroQuiz({ topicId, lang }: { topicId: number; la
     setSelectedId(answerId);
     try {
       setResult(await checkAnswer(question.id, answerId, lang));
-    } catch {
+    } catch (error) {
       setResult(null);
+      if (isPostGateLimitError(error)) setLimitReached(true);
     }
   };
 
   return (
-    <MicroQuizCard question={question} selectedId={selectedId} result={result} onSelect={select} t={t} />
+    <>
+      <MicroQuizCard question={question} selectedId={selectedId} result={result} onSelect={select} t={t} />
+      {limitReached && (
+        <p role="status" className="mt-3 rounded-xl bg-amber-100 p-3 text-sm text-amber-900">{t.limit}</p>
+      )}
+    </>
   );
 }
 
