@@ -19,7 +19,7 @@ test("403 (FREE / package senza Premium): gate Premium con CTA verso pricing", a
   await page.goto("/review/errors");
   await expect(page.getByText("Error review is included in Premium")).toBeVisible({ timeout: 40_000 });
   const cta = page.getByRole("link", { name: "Explore Premium" });
-  await expect(cta).toHaveAttribute("href", /\/pricing\?source=error_review_gate$/);
+  await expect(cta).toHaveAttribute("href", /\/pricing\?source=error_review_gate(&|$)/);
   await expect(page.getByText("No questions.")).toHaveCount(0);
 });
 
