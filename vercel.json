@@ -42,7 +42,10 @@
       "codex/networkplus-release-20261210": false,
       "local/networkplus-frontend-integration-20261211": false,
       "work/badges": false,
-      "fix/content-updates-opt-in": false
+      "content/dp900-dolphin-study-20261213": false,
+      "fix/content-updates-opt-in": false,
+      "release/dp900": false,
+      "release/ai103": false
     }
   }
 }

@@ -9,7 +9,7 @@ const DP900AzureDataFundamentals = {
   officialUrl:
     "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/",
 
-  // Verificato il 2026-08-04 su learn.microsoft.com (Study Guide ufficiale Microsoft).
+  // Verificato il 2026-12-13 su learn.microsoft.com (Study Guide ufficiale Microsoft).
   examBlueprint: {
     provider: "Microsoft",
     examCode: "DP-900",
@@ -19,7 +19,7 @@ const DP900AzureDataFundamentals = {
       "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-900",
     officialExamPageUrl:
       "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/",
-    lastVerifiedAt: "2026-08-04",
+    lastVerifiedAt: "2026-12-13",
     domains: [
       { name: "Describe core data concepts", percentageMin: 25, percentageMax: 30 },
       { name: "Identify considerations for relational data on Azure", percentageMin: 20, percentageMax: 25 },
