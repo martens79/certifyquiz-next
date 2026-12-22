@@ -11,6 +11,7 @@ import {
 import type { Locale, Question as UiQuestion } from "@/lib/quiz-types";
 import QuestionExhibit from "@/components/quiz/QuestionExhibit";
 import { isPostGateLimitError } from "@/lib/quiz-explanation-access";
+import SessionExpiredNotice, { useSessionExpired } from "@/components/auth/SessionExpiredNotice";
 
 type MicroQuestion = {
   id: number | string;
@@ -44,6 +45,7 @@ const copy = {
  * una singola domanda presentazionale che riusa Question/Answer del sito.
  */
 export default function ReviewMicroQuiz({ topicId, lang }: { topicId: number; lang: Locale }) {
+  const sessionExpired = useSessionExpired();
   const t = copy[lang];
   const [started, setStarted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -70,6 +72,10 @@ export default function ReviewMicroQuiz({ topicId, lang }: { topicId: number; la
     } finally {
       setLoading(false);
     }
+  }
+
+  if (sessionExpired) {
+    return <SessionExpiredNotice lang={lang} />;
   }
 
   if (!started) {

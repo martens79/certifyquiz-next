@@ -38,6 +38,7 @@ import {
   shouldPauseAtBlockBoundary,
 } from '@/lib/quiz-blocks';
 import { withLang, getDict } from '@/lib/i18n';
+import SessionExpiredNotice, { useSessionExpired } from '@/components/auth/SessionExpiredNotice';
 import {
   claimPostGateQuestionConsumption,
   isPostGateHardLocked,
@@ -540,6 +541,7 @@ export default function QuizEngine({
   const isLoggedIn = !!context?.isAuthenticated || !!context?.isPremiumUser;
 
   const { registerLimitReached, increment } = useGuestQuizCount(isLoggedIn);
+  const sessionExpired = useSessionExpired();
 
   // ── NUOVO: contatore spiegazioni errori free ──────────────
   // null = illimitato (premium/admin o non ancora caricato)
@@ -3684,6 +3686,19 @@ const canGoNext =
 const serverResult = resultOf(q.id);
 const serverExplanation = serverResult?.explanation ?? null;
 const explainText = serverExplanation ? stripExplainPrefix(serverExplanation) : '';
+
+// ------------------------------------------------------------------
+// GATE 0 — Sessione scaduta: non si prosegue da ospite senza rifare l'accesso
+// ------------------------------------------------------------------
+if (!isLoggedIn && sessionExpired && !isAssessment) {
+  return (
+    <div className={`min-h-[100dvh] ${gradient}`}>
+      <div className="mobile-safe-top max-w-5xl mx-auto px-4 pt-20 pb-28">
+        <SessionExpiredNotice lang={lang} />
+      </div>
+    </div>
+  );
+}
 
 // ------------------------------------------------------------------
 // GATE 1 — Registrazione (guest, non assessment)

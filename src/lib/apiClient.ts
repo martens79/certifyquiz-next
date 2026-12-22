@@ -6,6 +6,7 @@ export const API_PREFIX = "/api/backend";
 import { decodeApiJson, unavailableApiResponse, validateQuestionPayload } from '@/lib/api-response';
 
 /*─────────────────────────────── AUTH (SINGLE SOURCE OF TRUTH) ───────────────────────────────*/
+import { markSessionExpired } from "@/lib/auth-session";
 import { getToken, setToken, clearToken, setUser, logout, acceptLoginToken } from "@/lib/auth";
 import { authGeneration, assertAuthGeneration, isExplicitlyLoggedOut, beginExplicitLogout, confirmServerLogout } from './auth-session';
 
@@ -384,7 +385,10 @@ if (res.status === 401 && (auth || !!token) && retry) {
   // ✅ logout SOLO se refresh è davvero “non autorizzato” (rt scaduto/revocato) e nel frattempo
   // non e' arrivato un token nuovo (non si cancella una sessione appena creata).
   if (refreshStatus === 401 || refreshStatus === 403) {
-    if (getAccessToken() === token) clearAuth();
+    if (getAccessToken() === token) {
+      if (token) markSessionExpired();
+      clearAuth();
+    }
     else throw await toApiError(res);
   } else {
     // A failed transport/5xx refresh does not establish that rights expired.

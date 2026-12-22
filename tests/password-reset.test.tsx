@@ -237,7 +237,7 @@ test("storage non disponibile: la pagina funziona e l'URL resta invariato", asyn
 
 // Sessione scaduta: le due protezioni, provate senza dipendere dall'ordine delle richieste di una pagina vera.
 const GUARDED: [string, boolean][] = [["/it/quiz-home", false], ["/profile", false], ["/it/reset-password", true], ["/reset-password", true], ["/fr/forgot-password", true], ["/forgot-password", true]];
-const noSessionBoundary = { authGeneration: () => "g", assertAuthGeneration() {}, isExplicitlyLoggedOut: () => false, acceptExplicitLogin() {}, onAuthBoundaryChange: () => () => {} };
+const noSessionBoundary = { authGeneration: () => "g", assertAuthGeneration() {}, isExplicitlyLoggedOut: () => false, acceptExplicitLogin() {}, markSessionExpired() {}, onAuthBoundaryChange: () => () => {} };
 
 test("AuthProvider: con sessione scaduta porta al login, tranne dalle pagine di recupero", async () => {
   for (const [path, stays] of GUARDED) {

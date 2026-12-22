@@ -3,7 +3,7 @@
 import { clearAllProgressForUser } from "./quiz-storage";
 import { clearAwaitingIdentity } from "./save-exam-outbox";
 import { isPasswordRecoveryPath } from './password-recovery';
-import { authGeneration, assertAuthGeneration, isExplicitlyLoggedOut, acceptExplicitLogin } from './auth-session';
+import { authGeneration, assertAuthGeneration, isExplicitlyLoggedOut, acceptExplicitLogin, markSessionExpired } from './auth-session';
 
 /** Chiave token principale (stessa usata da apiClient) */
 export const AUTH_KEY = "cq:access";
@@ -237,6 +237,7 @@ export async function apiFetch(
         clearOutgoingUserProgressCache();
         clearToken();
         setUser(null);
+        if (hadToken) markSessionExpired();
         // Un visitatore guest puo' legittimamente ricevere 401 dagli endpoint
         // opzionali: il redirect serve solo quando una sessione esisteva.
         if (redirectOnUnauthorized && hadToken && isBrowser() && !isPasswordRecoveryPath(location.pathname)) {
