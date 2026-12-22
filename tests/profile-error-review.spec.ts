@@ -29,7 +29,7 @@ const locked = (page: Page) => page.getByRole("button", { name: "Ripassa ora" })
 const badge = (page: Page) => page.getByText("Solo Premium", { exact: true });
 
 async function expectOpen(page: Page) {
-  await expect(link(page)).toHaveAttribute("href", "/review/errors?limit=20");
+  await expect(link(page)).toHaveAttribute("href", "/it/review/errors?limit=20");
   await expect(locked(page)).toHaveCount(0);
   await expect(badge(page)).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Sblocca Premium" })).toHaveCount(0);
