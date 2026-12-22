@@ -121,6 +121,32 @@ export function claimPostGateQuestionConsumption(
  * divergere su quale forma di errore riconoscono.
  */
 export function isPostGateLimitError(err: unknown): boolean {
-  const e = err as { status?: unknown; detail?: { error?: unknown } } | null | undefined;
-  return e?.status === 403 && e?.detail?.error === "POST_GATE_QUIZ_LIMIT_REACHED";
+  const e = err as { status?: unknown; message?: unknown; detail?: { error?: unknown } } | null | undefined;
+  // Il training versionato espone il codice in `message`, apiFetch in `detail`.
+  const code = "POST_GATE_QUIZ_LIMIT_REACHED";
+  return e?.status === 403 && (e?.detail?.error === code || e?.message === code);
+}
+
+/**
+ * La segnalazione a /me/post-gate-question-seen serve solo con un backend che
+ * non conta dentro /answers/check (nessun `post_gate` nella risposta). Non
+ * dipende piu' dalla coorte in localStorage (browser nuovo = nessun conteggio);
+ * la coorte serve solo a riconoscere la domanda del gate. Senza coorte, la
+ * domanda la cui spiegazione e' appena stata negata e' quella del gate.
+ */
+export function shouldSendLegacyPostGateReport({
+  checked,
+  questionId,
+  gateQuestionId,
+}: {
+  checked: { post_gate?: unknown; explanation_access?: { reason?: string; consumed?: boolean } } | null | undefined;
+  questionId: number | string;
+  gateQuestionId: string | null | undefined;
+}) {
+  if (!checked || checked.post_gate) return false;
+  // La spiegazione appena scalata dalle gratuite (es. la decima errata) non e'
+  // una domanda post-gate.
+  if (checked.explanation_access?.consumed) return false;
+  if (gateQuestionId != null) return String(questionId) !== gateQuestionId;
+  return checked.explanation_access?.reason !== "free_limit_reached";
 }

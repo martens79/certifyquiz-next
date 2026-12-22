@@ -6,6 +6,7 @@ export const API_PREFIX = "/api/backend";
 import { decodeApiJson, unavailableApiResponse, validateQuestionPayload } from '@/lib/api-response';
 
 /*─────────────────────────────── AUTH (SINGLE SOURCE OF TRUTH) ───────────────────────────────*/
+import { markSessionExpired } from "@/lib/auth-session";
 import { getToken, setToken, clearToken, setUser, logout, acceptLoginToken } from "@/lib/auth";
 import { authGeneration, assertAuthGeneration, isExplicitlyLoggedOut, beginExplicitLogout, confirmServerLogout } from './auth-session';
 
@@ -384,7 +385,10 @@ if (res.status === 401 && (auth || !!token) && retry) {
   // ✅ logout SOLO se refresh è davvero “non autorizzato” (rt scaduto/revocato) e nel frattempo
   // non e' arrivato un token nuovo (non si cancella una sessione appena creata).
   if (refreshStatus === 401 || refreshStatus === 403) {
-    if (getAccessToken() === token) clearAuth();
+    if (getAccessToken() === token) {
+      if (token) markSessionExpired();
+      clearAuth();
+    }
     else throw await toApiError(res);
   } else {
     // A failed transport/5xx refresh does not establish that rights expired.
@@ -641,6 +645,8 @@ export type AnswerCheckResult = {
     consumed?: boolean;
   };
   first_attempt?: { correct: boolean; recorded_now: boolean };
+  /** Stato del limite post-gate, deciso dal server dentro /answers/check. */
+  post_gate?: { applicable: boolean; used?: number; limit?: number; remaining?: number; hardLocked?: boolean };
   /** Fonti verificabili (solo se il backend ha SOURCES_ENABLED): gia' filtrate lato server. */
   sources?: Array<{
     id: number;

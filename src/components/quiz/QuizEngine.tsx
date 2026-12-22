@@ -38,9 +38,11 @@ import {
   shouldPauseAtBlockBoundary,
 } from '@/lib/quiz-blocks';
 import { withLang, getDict } from '@/lib/i18n';
+import SessionExpiredNotice, { useSessionExpired } from '@/components/auth/SessionExpiredNotice';
 import {
   claimPostGateQuestionConsumption,
   isPostGateHardLocked,
+  shouldSendLegacyPostGateReport,
   shouldReportPostGateAnswer,
   isPostGateLimitError,
   shouldShowPremiumUpsell,
@@ -539,6 +541,7 @@ export default function QuizEngine({
   const isLoggedIn = !!context?.isAuthenticated || !!context?.isPremiumUser;
 
   const { registerLimitReached, increment } = useGuestQuizCount(isLoggedIn);
+  const sessionExpired = useSessionExpired();
 
   // ── NUOVO: contatore spiegazioni errori free ──────────────
   // null = illimitato (premium/admin o non ancora caricato)
@@ -2062,6 +2065,7 @@ clearProgress(`${storageScope}:assessment`);
         settled = true;
         recheckAttemptedRef.current.delete(key); // riprova alla prossima visita
         setCheck(key, 'failed');
+        if (isPostGateLimitError(err)) applyPostGate({ hardLocked: true });
         console.error("Errore answers/check (ripristino):", err);
       }
     })();
@@ -2194,7 +2198,14 @@ clearProgress(`${storageScope}:assessment`);
   /* ----------------------------- HANDLER ------------------------------ */
   // Aggiorna quota e limite spiegazioni dalla risposta del server. Usata sia
   // da choose() sia dal re-check dopo un ripristino: la regola e' una sola.
+  const applyPostGate = (state: { used?: number; limit?: number; hardLocked?: boolean }) => {
+    if (typeof state.used === "number") setPostGateUsed(state.used);
+    if (typeof state.limit === "number") setPostGateLimit(state.limit);
+    setPostGateHardLocked(!!state.hardLocked);
+  };
+
   const applyCheckedAccess = (checked: AnswerCheckResult) => {
+    if (checked.post_gate?.applicable) applyPostGate(checked.post_gate);
     const remaining = checked.explanation_access?.remaining;
     if (checked.explanation_access?.unlimited) {
       setExplanationsUnlimited(true);
@@ -2257,6 +2268,19 @@ clearProgress(`${storageScope}:assessment`);
       applyCheckedAccess(checked);
     } catch (err) {
       if (answerSession !== answerSessionRef.current) return;
+      if (isPostGateLimitError(err)) {
+        // Rifiutata dal server: la risposta non esiste. Si toglie la scelta,
+        // cosi' la domanda resta non risposta e compare il paywall.
+        const detail = (err as { detail?: { used?: number; limit?: number } }).detail;
+        applyPostGate({ used: detail?.used, limit: detail?.limit, hardLocked: true });
+        setCheck(key, null);
+        setMarked((current) => {
+          const next = { ...current };
+          delete next[q.id];
+          return next;
+        });
+        return;
+      }
       console.error("Errore answers/check:", err);
       revealAnswerErrorRef.current = true;
       setCheck(key, 'failed');
@@ -2291,12 +2315,10 @@ clearProgress(`${storageScope}:assessment`);
       gate_instance_id: cohort.gateInstanceId,
       metadata: { question_id: Number(q.id), correct: isCorrect, quiz_mode: effectiveMode },
     });
+  }
 
-    // Hard paywall post-gate: registra il consumo server-side (idempotente,
-    // vedi claimPostGateQuestionConsumption + UNIQUE lato DB). Stessa
-    // definizione di "domanda post-gate" del tracking sopra: qualunque
-    // domanda diversa da quella che ha originato il gate, corretta o
-    // sbagliata che sia.
+  // Solo backend precedente: il nuovo conta dentro /answers/check.
+  if (shouldSendLegacyPostGateReport({ checked, questionId: q.id, gateQuestionId: cohort?.gateQuestionId })) {
     void recordPostGateQuestion(q.id);
   }
 };
@@ -3664,6 +3686,19 @@ const canGoNext =
 const serverResult = resultOf(q.id);
 const serverExplanation = serverResult?.explanation ?? null;
 const explainText = serverExplanation ? stripExplainPrefix(serverExplanation) : '';
+
+// ------------------------------------------------------------------
+// GATE 0 — Sessione scaduta: non si prosegue da ospite senza rifare l'accesso
+// ------------------------------------------------------------------
+if (!isLoggedIn && sessionExpired && !isAssessment) {
+  return (
+    <div className={`min-h-[100dvh] ${gradient}`}>
+      <div className="mobile-safe-top max-w-5xl mx-auto px-4 pt-20 pb-28">
+        <SessionExpiredNotice lang={lang} />
+      </div>
+    </div>
+  );
+}
 
 // ------------------------------------------------------------------
 // GATE 1 — Registrazione (guest, non assessment)
