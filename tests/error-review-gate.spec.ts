@@ -4,6 +4,9 @@ import { expect, test, type Page } from "@playwright/test";
 // La pagina deve riflettere 401/403 con un gate (nessun errore generico e
 // nessun contenuto) e continuare a funzionare con 200. API intercettata.
 
+// Il service worker dell'app aggirerebbe le route finte di questi test.
+test.use({ serviceWorkers: "block" });
+
 async function serve(page: Page, status: number, body: unknown) {
   await page.route("**/api/backend/user/error-review**", (route) =>
     route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) })
