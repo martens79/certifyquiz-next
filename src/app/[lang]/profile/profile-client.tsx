@@ -12,6 +12,7 @@ import PushNotificationCard from "@/components/push/PushNotificationCard";
 import MyPackages from "@/components/profile/MyPackages";
 import { useTwa } from "@/hooks/useTwa";
 import { reviewErrorsPath } from "@/lib/paths";
+import { fetchMistakeReviewAccess, type MistakeReviewAccess } from "@/lib/mistake-review-access";
 import { needsPaymentRecovery, recoveryCopy, requestPortalUrl } from "@/lib/billing-recovery";
 import PaymentRecoveryNotice from "@/components/billing/PaymentRecoveryNotice";
 import { WITHDRAW_COPY, WITHDRAW_LABEL, WITHDRAW_PATH } from "@/lib/withdrawal";
@@ -1045,6 +1046,27 @@ const allBadges = badges;
 
 
 
+// Error review: Premium is enough; everyone else (package owners, admins) asks
+// the server.
+const [reviewAccess, setReviewAccess] = useState<MistakeReviewAccess>("checking");
+const reviewUserId = user?.id;
+const reviewUserPremium = !!user?.premium;
+useEffect(() => {
+  if (!FEATURE_ERROR_REVIEW || !reviewUserId) return;
+  if (reviewUserPremium) {
+    setReviewAccess("allowed");
+    return;
+  }
+  let alive = true;
+  setReviewAccess("checking");
+  fetchMistakeReviewAccess(apiFetch).then((access) => {
+    if (alive) setReviewAccess(access);
+  });
+  return () => {
+    alive = false;
+  };
+}, [reviewUserId, reviewUserPremium]);
+
 // 4. stato Mostra di più / meno
 const BADGES_COLLAPSED = 4;
 const [showAllBadges, setShowAllBadges] = useState(false);
@@ -1203,7 +1225,7 @@ const avatarBorderClass =
               🧠 {getLabel(LBL.errorReviewTitle, lang)}
             </div>
 
-            {!user?.premium && (
+            {reviewAccess === "denied" && (
               <span className="text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 ring-1 ring-amber-200">
                 {getLabel(LBL.errorReviewPremiumOnly, lang)}
               </span>
@@ -1215,7 +1237,7 @@ const avatarBorderClass =
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            {user?.premium ? (
+            {reviewAccess === "allowed" ? (
               <Link
   href={reviewErrorsPath({ limit: 20 })}
   className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-white text-sm font-semibold shadow"
@@ -1228,17 +1250,19 @@ const avatarBorderClass =
                   type="button"
                   disabled
                   className="inline-flex items-center gap-2 rounded-lg bg-slate-200 px-3 py-2 text-slate-500 text-sm font-semibold cursor-not-allowed"
-                  title={getLabel(LBL.errorReviewPremiumOnly, lang)}
+                  title={reviewAccess === "denied" ? getLabel(LBL.errorReviewPremiumOnly, lang) : undefined}
                 >
                   {getLabel(LBL.errorReviewCta, lang)}
                 </button>
 
-                <Link
-                  href={`/${lang}/premium`}
-                  className="text-sm font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-4"
-                >
-                  {getLabel(LBL.unlockPremium, lang)}
-                </Link>
+                {reviewAccess === "denied" && (
+                  <Link
+                    href={`/${lang}/premium`}
+                    className="text-sm font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-4"
+                  >
+                    {getLabel(LBL.unlockPremium, lang)}
+                  </Link>
+                )}
               </>
             )}
           </div>
