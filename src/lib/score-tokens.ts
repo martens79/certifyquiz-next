@@ -4,11 +4,12 @@
  * qui, legato agli id delle domande, cosi' vale anche per una sessione ripresa
  * dallo snapshot. Non e' un segreto e non e' un'autorita': decide il server.
  */
-export type ScorePurpose = 'assessment' | 'mock_exam';
+// 'practice': domande di allenamento, usate anche dalla modalita' Esame a tempo.
+export type ScorePurpose = 'assessment' | 'mock_exam' | 'practice';
 type Entry = { token: string; purpose: ScorePurpose; ids: number[] };
 
 const KEY = 'cq:score-tokens:v1';
-const MAX_ENTRIES = 12;
+const MAX_PER_PURPOSE = 6; // le serie di allenamento non devono sfrattare quelle d'esame
 let memory: Entry[] = [];
 
 function read(): Entry[] {
@@ -27,7 +28,9 @@ export function rememberScoreToken(
 ) {
   if (typeof token !== 'string' || !token || !questions.length) return;
   const entry = { token, purpose, ids: questions.map((q) => Number(q.id)) };
-  memory = [entry, ...read().filter((e) => e.token !== token)].slice(0, MAX_ENTRIES);
+  const others = read().filter((e) => e.token !== token);
+  const same = others.filter((e) => e.purpose === purpose).slice(0, MAX_PER_PURPOSE - 1);
+  memory = [entry, ...same, ...others.filter((e) => e.purpose !== purpose)];
   try {
     localStorage.setItem(KEY, JSON.stringify(memory));
   } catch {

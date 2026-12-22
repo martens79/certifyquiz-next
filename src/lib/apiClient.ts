@@ -565,7 +565,7 @@ export const getQuestionsByTopic = (
   if (opts?.mode) params.set("mode", opts.mode);
   if (opts?.pool) params.set("pool", opts.pool);
 
-  return apiGet<QuestionsResponse>(`/questions/${topicId}?${params.toString()}`, false, opts?.signal).then(validateQuestionPayload);
+  return apiGet<QuestionsResponse>(`/questions/${topicId}?${params.toString()}`, false, opts?.signal).then(validateQuestionPayload).then(keepPracticeToken);
 };
 
 export const getMixedQuestions = (
@@ -582,8 +582,15 @@ export const getMixedQuestions = (
   return apiGet<{ poolTotal?: number; questions: Question[] }>(
     `/questions-mixed/${id}?${params.toString()}`,
     false
-  ).then(validateQuestionPayload);
+  ).then(validateQuestionPayload).then(keepPracticeToken);
 };
+
+/** La serie di allenamento serve anche alla modalita' Esame, che la corregge a tempo. */
+function keepPracticeToken<T>(res: T): T {
+  const body = res as { scoreToken?: unknown; questions?: Array<{ id: number | string }> };
+  if (!Array.isArray(res)) rememberScoreToken("practice", body.scoreToken, body.questions ?? []);
+  return res;
+}
 
 export type PurposeQuestionsResponse = {
   poolTotal?: number;
@@ -738,7 +745,13 @@ export const evaluateMockExam = (
 ) =>
   apiPost<MockExamEvaluationResult>(
     `/mock-exam/evaluate/${Number(certificationId)}`,
-    { answers, lang, scoreToken: findScoreToken("mock_exam", answers.map((a) => a.question_id)) }
+    {
+      answers,
+      lang,
+      scoreToken:
+        findScoreToken("mock_exam", answers.map((a) => a.question_id)) ??
+        findScoreToken("practice", answers.map((a) => a.question_id)),
+    }
   );
 
 /*─────────────────────────────── RESULTS / STATS ───────────────────────────────*/
