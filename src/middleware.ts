@@ -840,6 +840,12 @@ if (pathname === "/es/certificaciones/microsoft-ai/ia-generativa/repaso") {
     return withLangCookie(NextResponse.next(), detectLocaleFromPath(pathname));
   }
 
+  // Il ripasso errori ha una pagina localizzata per it/fr/es: non va riportata
+  // alla versione inglese.
+  if (/^\/(it|fr|es)\/review\/errors\/?$/.test(pathname)) {
+    return withLangCookie(NextResponse.next(), detectLocaleFromPath(pathname));
+  }
+
   const reviewPrefixed = pathname.match(/^\/(it|en|fr|es)\/review(\/|$)/);
 
   if (reviewPrefixed) {

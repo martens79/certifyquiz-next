@@ -1239,7 +1239,7 @@ const avatarBorderClass =
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {reviewAccess === "allowed" ? (
               <Link
-  href={reviewErrorsPath({ limit: 20 })}
+  href={reviewErrorsPath({ limit: 20, lang })}
   className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-white text-sm font-semibold shadow"
 >
   {getLabel(LBL.errorReviewCta, lang)}

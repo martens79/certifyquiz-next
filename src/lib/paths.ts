@@ -580,6 +580,7 @@ export const mixedQuizPath = (
   certificationId?: string;
   topicId?: string;
   limit?: number | string;
+  lang?: string;
 }) => {
   const qs = new URLSearchParams();
   if (params?.certificationId) qs.set("certificationId", String(params.certificationId));
@@ -587,7 +588,8 @@ export const mixedQuizPath = (
   if (params?.limit != null) qs.set("limit", String(params.limit));
 
   const q = qs.toString();
-  return `/review/errors${q ? `?${q}` : ""}`;
+  const prefix = params?.lang && params.lang !== "en" ? `/${params.lang}` : "";
+  return `${prefix}/review/errors${q ? `?${q}` : ""}`;
 };
 
 
