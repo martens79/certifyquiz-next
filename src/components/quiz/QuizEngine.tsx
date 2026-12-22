@@ -104,24 +104,36 @@ import { useQuizTutor } from '@/components/quiz/QuizTutorContext';
 // ------------------------------------------------------------------
 // Local labels (indipendenti da QuizDict)
 // ------------------------------------------------------------------
+const POST_GATE_LIMIT = 'POST_GATE_QUIZ_LIMIT_REACHED';
+// Il server non corregge questa serie: ritentare con le stesse risposte e' inutile.
+const SCORE_REJECTED = new Set(['SCORE_ALREADY_SUBMITTED', 'SCORE_TOKEN_INVALID', 'QUESTION_SCOPE_MISMATCH', POST_GATE_LIMIT]);
+const scoreRejection = (err: unknown): boolean => {
+  const code = (err as { detail?: { error?: string } } | null)?.detail?.error;
+  return !!code && SCORE_REJECTED.has(code);
+};
+
 // Batch grading supplies verdicts without drawing on the explanation quota.
 async function gradeTrainingAnswers(
   pending: { question_id: number; answer_id: number }[],
   lang: Locale,
 ) {
   const grades: Record<string, AnswerCheckResult> = {};
+  // Domande rifiutate dal limite Free: come in choose(), la risposta non esiste.
+  const limited: number[] = [];
   for (const batch of chunk(pending, 200)) {
     const response = await evaluateAnswers(batch, lang);
     for (const grade of response.results ?? []) {
-      if (grade.correct_answer_id != null && !(grade as { error?: string }).error) {
+      const error = (grade as { error?: string }).error;
+      if (error === POST_GATE_LIMIT) limited.push(Number(grade.question_id));
+      else if (grade.correct_answer_id != null && !error) {
         grades[String(grade.question_id)] = grade;
       }
     }
-    if (batch.some(({ question_id }) => !grades[String(question_id)])) {
+    if (batch.some(({ question_id }) => !grades[String(question_id)] && !limited.includes(question_id))) {
       throw new Error('Incomplete training evaluation');
     }
   }
-  return grades;
+  return { grades, limited };
 }
 
 // Errore temporaneo di caricamento (429/5xx/timeout/rete): i progressi sono al sicuro.
@@ -891,7 +903,7 @@ const openFeedback = () => {
   // errore di rete o un 5xx non devono produrre uno 0% artificiale ne' cancellare
   // le risposte. `expired` = l'errore e' avvenuto a tempo scaduto (input bloccato).
   const [finishing, setFinishing] = useState(false);
-  const [finishError, setFinishError] = useState<{ expired: boolean } | null>(null);
+  const [finishError, setFinishError] = useState<{ expired: boolean; rejected?: boolean } | null>(null);
   const finishingRef = useRef(false);
   // true dal momento in cui il quiz e' concluso: nessuna PUT di progresso deve
   // piu' partire (debounce gia' armato, pagehide, visibilitychange). Il server
@@ -2159,8 +2171,9 @@ clearProgress(`${storageScope}:assessment`);
     if (!pendingBlockGrades.length) return;
     let active = true;
     setBlockGradeError(false);
-    void gradeTrainingAnswers(pendingBlockGrades, lang).then((grades) => {
+    void gradeTrainingAnswers(pendingBlockGrades, lang).then(({ grades, limited }) => {
       if (!active) return;
+      if (limited.length) dropLimitedAnswers(limited);
       setBlockGrades((previous) => ({
         questions,
         results: { ...(previous?.questions === questions ? previous.results : {}), ...grades },
@@ -2202,6 +2215,15 @@ clearProgress(`${storageScope}:assessment`);
     if (typeof state.used === "number") setPostGateUsed(state.used);
     if (typeof state.limit === "number") setPostGateLimit(state.limit);
     setPostGateHardLocked(!!state.hardLocked);
+  };
+
+  const dropLimitedAnswers = (questionIds: number[]) => {
+    applyPostGate({ hardLocked: true });
+    setMarked((current) => {
+      const next = { ...current };
+      for (const id of questionIds) delete next[id as keyof typeof next];
+      return next;
+    });
   };
 
   const applyCheckedAccess = (checked: AnswerCheckResult) => {
@@ -2514,7 +2536,13 @@ const goToFirstUnanswered = () => {
           }));
 
         if (pending.length > 0) {
-          const res = await evaluateAnswers(pending, lang);
+          const res = await evaluateAnswers(pending, lang, { assessment: true });
+          // Senza esiti per domanda il punteggio e' quello del server.
+          if (res.scoreOnly) serverCorrect = Number(res.summary?.correct ?? 0);
+          else if ((res.results || []).some((r) => (r as { error?: string }).error === POST_GATE_LIMIT)) {
+            setFinishError({ expired: timeExpired, rejected: true });
+            return;
+          }
           mergeResults(res.results || []);
           evaluated = { ...results };
           for (const r of res.results || []) evaluated[String(r.question_id)] = r;
@@ -2524,11 +2552,17 @@ const goToFirstUnanswered = () => {
       const pending = questions
         .filter((q) => marked[q.id] != null && !blockResults[String(q.id)])
         .map((q) => ({ question_id: Number(q.id), answer_id: Number(marked[q.id]) }));
-      evaluated = { ...blockResults, ...await gradeTrainingAnswers(pending, lang) };
+      const graded = await gradeTrainingAnswers(pending, lang);
+      if (graded.limited.length) {
+        // Il quiz non si chiude: restano senza risposta e compare il paywall.
+        dropLimitedAnswers(graded.limited);
+        return;
+      }
+      evaluated = { ...blockResults, ...graded.grades };
     }
     } catch (err) {
       console.error("Errore valutazione risposte:", err);
-      setFinishError({ expired: timeExpired });
+      setFinishError({ expired: timeExpired, rejected: scoreRejection(err) });
       return;
     }
 
@@ -2808,6 +2842,13 @@ const submitAssessmentReport = async () => {
   completedTrackedRef.current = false;
   setReportSubmitted(false);
   setReportMessage(null);
+
+  // Assessment: ogni prova e' una serie nuova firmata dal server (una sola correzione per serie).
+  if (effectiveMode === 'assessment') {
+    poolTokenRef.current = null;
+    setLoadGeneration(n => n + 1);
+    return;
+  }
 
   if (pinTopicPool && finished && effectiveMode === 'training') {
     // Quiz concluso: la sessione e' chiusa (tombstone). Ricominciare = NUOVA sessione, quindi nuovo pool dall'intero pool eleggibile.
@@ -4265,7 +4306,15 @@ return (
         className="mb-3 rounded-xl border border-amber-300/60 bg-amber-500/20 p-3 text-sm flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
       >
         <span>
-          {lang === 'it'
+          {finishError.rejected
+            ? lang === 'it'
+              ? 'Questa prova non può più essere corretta. Avviane una nuova.'
+              : lang === 'fr'
+              ? 'Cet essai ne peut plus être corrigé. Lancez-en un nouveau.'
+              : lang === 'es'
+              ? 'Este intento ya no se puede corregir. Empieza uno nuevo.'
+              : 'This attempt can no longer be scored. Please start a new one.'
+            : lang === 'it'
             ? 'Non siamo riusciti a calcolare il risultato. Le tue risposte sono state conservate: riprova.'
             : lang === 'fr'
             ? "Impossible de calculer le résultat. Vos réponses sont conservées : réessayez."
@@ -4277,9 +4326,11 @@ return (
           type="button"
           className="px-3 py-2 rounded-lg bg-white text-gray-900 text-sm font-semibold disabled:opacity-60"
           disabled={finishing}
-          onClick={() => doFinish(finishError.expired)}
+          onClick={() => (finishError.rejected ? restart() : doFinish(finishError.expired))}
         >
-          {lang === 'it' ? 'Riprova' : lang === 'fr' ? 'Réessayer' : lang === 'es' ? 'Reintentar' : 'Try again'}
+          {finishError.rejected
+            ? lang === 'it' ? 'Nuova prova' : lang === 'fr' ? 'Nouvel essai' : lang === 'es' ? 'Nuevo intento' : 'New attempt'
+            : lang === 'it' ? 'Riprova' : lang === 'fr' ? 'Réessayer' : lang === 'es' ? 'Reintentar' : 'Try again'}
         </button>
       </div>
     )}
