@@ -3,6 +3,7 @@
 // ⚠️ Usare SOLO lato client. Per SEO (RSC/ISR) usare i fetcher server in src/lib/server/*
 
 export const API_PREFIX = "/api/backend";
+import { findScoreToken, rememberScoreToken, type ScorePurpose } from "./score-tokens";
 import { decodeApiJson, unavailableApiResponse, validateQuestionPayload } from '@/lib/api-response';
 
 /*─────────────────────────────── AUTH (SINGLE SOURCE OF TRUTH) ───────────────────────────────*/
@@ -590,21 +591,28 @@ export type PurposeQuestionsResponse = {
   purpose?: "assessment" | "mock_exam";
   /** Solo mock exam: spec decisa dal server (durationSec in secondi). */
   spec?: { questions: number; served: number; durationSec: number };
+  /** Serie firmata dal server: serve a correggerla (vedi lib/score-tokens). */
+  scoreToken?: string;
+};
+
+const keepScoreToken = (purpose: ScorePurpose) => <T extends PurposeQuestionsResponse>(res: T): T => {
+  rememberScoreToken(purpose, res.scoreToken, res.questions ?? []);
+  return res;
 };
 
 // ASSESSMENT ("free test"): sempre FREE, il server decide conteggio (10),
 // shuffle e strict-per-lingua. Nessun limit/shuffle/strict/mode dal client.
 export const getAssessmentQuestions = (certificationId: number | string, lang: Locale = "it") =>
-  apiGet<PurposeQuestionsResponse>(`/assessment/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload);
+  apiGet<PurposeQuestionsResponse>(`/assessment/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("assessment"));
 
 // ASSESSMENT di topic: topic page in modalita' assessment, Review Module
 // Assessment e micro-quiz delle Review.
 export const getTopicAssessmentQuestions = (topicId: number | string, lang: Locale = "it") =>
-  apiGet<PurposeQuestionsResponse>(`/assessment/topics/${topicId}/questions?lang=${lang}`, false).then(validateQuestionPayload);
+  apiGet<PurposeQuestionsResponse>(`/assessment/topics/${topicId}/questions?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("assessment"));
 
 // MOCK EXAM: spec, conteggio, blueprint e selezione li decide il server.
 export const getMockExamQuestions = (certificationId: number | string, lang: Locale = "it") =>
-  apiGet<PurposeQuestionsResponse>(`/mock-exam/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload);
+  apiGet<PurposeQuestionsResponse>(`/mock-exam/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("mock_exam"));
 
 // Solo conteggio (nessun contenuto): sostituisce le "sonde" limit=1 sulle
 // route del question bank.
@@ -683,11 +691,24 @@ export const checkAnswer = (
 /** Fine assessment: correttezza in blocco, senza spiegazioni. */
 export const evaluateAnswers = (
   answers: Array<{ question_id: number; answer_id: number }>,
-  lang: Locale = "it"
+  lang: Locale = "it",
+  /** Solo a fine assessment: il training non va mai corretto come serie. */
+  opts?: { assessment?: boolean }
 ) =>
-  apiPost<{ results: AnswerCheckResult[]; summary: { total: number; correct: number } }>(
+  apiPost<{
+    results: AnswerCheckResult[];
+    summary: { total: number; correct: number };
+    /** Utente Free: solo il punteggio della serie, nessun esito per domanda. */
+    scoreOnly?: boolean;
+  }>(
     "/answers/evaluate",
-    { answers, lang }
+    {
+      answers,
+      lang,
+      scoreToken: opts?.assessment
+        ? findScoreToken("assessment", answers.map((a) => a.question_id))
+        : undefined,
+    }
   );
 
 export type MockExamEvaluationResult = {
@@ -717,7 +738,7 @@ export const evaluateMockExam = (
 ) =>
   apiPost<MockExamEvaluationResult>(
     `/mock-exam/evaluate/${Number(certificationId)}`,
-    { answers, lang }
+    { answers, lang, scoreToken: findScoreToken("mock_exam", answers.map((a) => a.question_id)) }
   );
 
 /*─────────────────────────────── RESULTS / STATS ───────────────────────────────*/
