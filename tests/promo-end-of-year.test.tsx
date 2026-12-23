@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { EOY_COPY, END_OF_YEAR_PATH, endOfYearMetadata, formatMoney, formatSaleEnd, parseSale, scoped } from "../src/lib/promo-end-of-year";
+import { EOY_COPY, END_OF_YEAR_PATH, endOfYearMetadata, formatMoney, formatDayAfter, formatSaleEnd, parseSale, scoped } from "../src/lib/promo-end-of-year";
 import { END_OF_YEAR_SLUG_BY_LANG, CHRISTMAS_SLUG_BY_LANG } from "../src/lib/paths";
 import { checkoutOutcome } from "../src/lib/map-purchase";
 import SalePriceTag from "../src/components/promo/SalePriceTag";
@@ -11,7 +11,7 @@ import { MapCard, type MapCardItem } from "../src/components/maps/MapOverviewGri
 
 const LANGS = ["it", "en", "fr", "es"] as const;
 const START = Date.parse("2026-12-26T00:00:00+01:00"), END = Date.parse("2027-01-01T00:00:00+01:00");
-const offer = (o: Record<string, unknown> = {}) => ({ type: "guide", slug: "ccna", title: "Guida CCNA", certificationSlug: "ccna", certificationName: "CCNA", listAmountMinor: 499, amountMinor: 249, currency: "EUR", ...o });
+const offer = (o: Record<string, unknown> = {}) => ({ type: "guide", slug: "ccna", title: "Guida CCNA", certificationSlug: "ccna", certificationName: "CCNA", kind: "discount", listAmountMinor: 499, amountMinor: 249, currency: "EUR", ...o });
 const body = (o: Record<string, unknown> = {}) => ({ success: true, id: "end-of-year-2026", state: "active", startsAt: START, endsAt: END, remainingMs: 1000, percentOff: 50, mapsIncluded: false, offers: [offer()], ...o });
 const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/\u00a0/g, " ");
 
@@ -44,7 +44,7 @@ test("risposta del server: stati validi, dati incoerenti = null (mai 'terminata'
 });
 
 test("offerte con importi non validi scartate: si torna al listino", () => {
-  for (const o of [{ amountMinor: 0 }, { amountMinor: 2.49 }, { amountMinor: "249" }, { amountMinor: 499 }, { amountMinor: 600 }, { listAmountMinor: null }, { currency: "" }, { currency: "euro" }, { slug: "" }, { type: "package" }])
+  for (const o of [{ amountMinor: 0 }, { amountMinor: 2.49 }, { amountMinor: "249" }, { amountMinor: 499 }, { amountMinor: 600 }, { listAmountMinor: null }, { currency: "" }, { currency: "euro" }, { slug: "" }, { type: "package" }, { kind: undefined }, { kind: "launch" }, { kind: "launch", laterAmountMinor: 249 }])
     assert.equal(parseSale(body({ offers: [offer(o)] }))?.offers.length, 0, JSON.stringify(o));
 });
 
@@ -58,7 +58,7 @@ test("scadenza mostrata: 31 dicembre 23:59 ora di Roma, in ogni lingua", () => {
 });
 
 test("prezzo di listino barrato e prezzo scontato, distinguibili anche da un lettore di schermo", () => {
-  const sale = { listAmountMinor: 499, amountMinor: 249, currency: "EUR", percentOff: 50 };
+  const sale = { kind: "discount" as const, listAmountMinor: 499, amountMinor: 249, currency: "EUR", percentOff: 50 };
   for (const l of LANGS) {
     const html = renderToStaticMarkup(createElement(SalePriceTag, { lang: l, sale }));
     assert.match(html, /<s [^>]*>[^<]*4[.,]99[^<]*<\/s>/);
@@ -67,12 +67,24 @@ test("prezzo di listino barrato e prezzo scontato, distinguibili anche da un let
   }
 });
 
-test("scheda mappa: scontata con offerta, identica a prima senza; nessun prezzo se la vendita e' spenta o c'e' gia' accesso", () => {
+test("mappe: 'Prezzo speciale di lancio' nelle 4 lingue, mai un barrato, una percentuale o un prezzo precedente", () => {
+  assert.deepEqual(LANGS.map((l) => EOY_COPY[l].launch), ["Prezzo speciale di lancio", "Special launch price", "Prix spécial de lancement", "Precio especial de lanzamiento"]);
+  for (const l of LANGS) for (const compact of [true, false]) {
+    const html = renderToStaticMarkup(createElement(SalePriceTag, { lang: l, compact, sale: { kind: "launch", laterAmountMinor: 299, amountMinor: 149, currency: "EUR" } }));
+    assert.match(plain(html), /1[.,]49/);
+    assert.ok(plain(html).includes(EOY_COPY[l].launch));
+    assert.ok(!/<s[ >]|%|2[.,]99/.test(html) && !plain(html).includes(EOY_COPY[l].was), html);
+  }
+  // il prezzo successivo e' sempre legato alla data da cui vale
+  assert.deepEqual(LANGS.map((l) => EOY_COPY[l].later(formatDayAfter(END, l), "X")), ["Dal 1° gennaio: X", "From January 1: X", "À partir du 1er janvier : X", "Desde el 1 de enero: X"]);
+});
+
+test("scheda mappa: prezzo di lancio con offerta, identica a prima senza; nessun prezzo se la vendita e' spenta o c'e' gia' accesso", () => {
   const item: MapCardItem = { id: 1, slug: "ccna-maps", title: "Mappe", description: null, lang_available: true, price: 2.99, page_count: 8, map_count: 7, certification_slug: "ccna", certification_name: "CCNA", access: "locked", purchase_available: true, imageUrl: null };
-  const sale = { listAmountMinor: 299, amountMinor: 149, currency: "EUR", percentOff: 50 };
+  const sale = { kind: "launch" as const, laterAmountMinor: 299, amountMinor: 149, currency: "EUR" };
   const render = (patch: Partial<MapCardItem>, s: typeof sale | null | undefined) => plain(renderToStaticMarkup(createElement(MapCard, { lang: "it", item: { ...item, ...patch }, access: patch.access ?? "locked", userStatus: "free" as never, purchase: { signedIn: true, onAccessChanged: () => {} }, ...(s === undefined ? {} : { sale: s }) })));
   assert.match(render({}, sale), /Acquista queste mappe \(1,49 €\)/);
-  assert.match(render({}, sale), /2,99/);
+  assert.ok(!/<s[ >]|2,99/.test(render({}, sale)), 'senza data di fine il prezzo successivo non compare');
   assert.equal(render({}, null), render({}, undefined));
   assert.match(render({}, null), /Acquista queste mappe \(2,99 €\)/);
   for (const patch of [{ purchase_available: false }, { access: "premium" as const }, { access: "package" as const }, { access: "purchased" as const }]) assert.ok(!/1,49/.test(render(patch, sale)), JSON.stringify(patch));

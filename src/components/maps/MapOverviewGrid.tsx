@@ -17,7 +17,7 @@ import { apiFetch } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
 import WithdrawalConsentCheckbox from "@/components/legal/WithdrawalConsentCheckbox";
 import { WITHDRAWAL_CONSENT_UI, withdrawalConsentPayload } from "@/lib/withdrawal-consent";
-import { EOY_COPY, type SalePrice } from "@/lib/promo-end-of-year";
+import { EOY_COPY, formatDayAfter, formatMoney, type SalePrice } from "@/lib/promo-end-of-year";
 import { useEndOfYearSale } from "@/lib/promo-end-of-year-client";
 import { EndOfYearStrip } from "@/components/promo/EndOfYearBanner";
 import SalePriceTag from "@/components/promo/SalePriceTag";
@@ -226,6 +226,7 @@ export function MapCard({
   updateLabel,
   purchase,
   sale = null,
+  saleEndsAt = 0,
 }: {
   lang: Locale;
   item: MapCardItem;
@@ -238,6 +239,8 @@ export function MapCard({
   purchase?: { signedIn: boolean; onAccessChanged: () => void; onPriceChanged?: () => void };
   /** Prezzo Speciale Fine Anno calcolato dal server; assente fuori campagna. */
   sale?: SalePrice | null;
+  /** Fine della campagna (server), per indicare da quando vale il prezzo successivo. */
+  saleEndsAt?: number;
   updateLabel?: string;
 }) {
   const t = LABELS[lang];
@@ -480,7 +483,14 @@ export function MapCard({
           👁️ {t.preview}
         </a>
 
-        {showBuy && sale ? <SalePriceTag lang={lang} sale={sale} className="justify-center" /> : null}
+        {showBuy && sale ? (
+          <p className="text-center">
+            <SalePriceTag lang={lang} sale={sale} className="justify-center" />
+            {sale.kind === "launch" && saleEndsAt ? (
+              <span className="block text-xs text-slate-600">{EOY_COPY[lang].later(formatDayAfter(saleEndsAt, lang), formatMoney(sale.laterAmountMinor, sale.currency, lang))}</span>
+            ) : null}
+          </p>
+        ) : null}
 
         {showBuy && !confirming ? (
           <button type="button" onClick={handleBuy} data-twa-hide="1"
@@ -767,6 +777,7 @@ export default function MapOverviewGrid({ lang, items, updateLabels = {} }: Prop
                     // Nell'app Android (TWA) nessun checkout, per le norme di pagamento di Google Play.
                     purchase={authLoading || isTwa ? undefined : { signedIn: userId !== null, onAccessChanged: refreshAccess, onPriceChanged: sale.refresh }}
                     sale={sale.priceOf("map", item.slug)}
+                    saleEndsAt={sale.endsAt}
                   />
                 );
               })}

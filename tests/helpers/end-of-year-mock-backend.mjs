@@ -27,7 +27,7 @@ http.createServer((req, res) => {
     if (p === "/promo/end-of-year-2026/offers") {
       if (cfg.fail === "500") return send(res, 500, {});
       if (cfg.fail === "404") return send(res, 404, {});
-      const row = (type, slug, title, name, list, amount) => ({ type, slug, title, certificationSlug: slug.replace("-maps", ""), certificationName: name, listAmountMinor: list, amountMinor: amount, currency: "EUR" });
+      const row = (type, slug, title, name, list, amount) => ({ type, slug, title, certificationSlug: slug.replace("-maps", ""), certificationName: name, amountMinor: amount, currency: "EUR", ...(type === "map" ? { kind: "launch", laterAmountMinor: list } : { kind: "discount", listAmountMinor: list }) });
       return send(res, 200, { ...base, offers: st !== "active" ? [] : [...CERTS.map(([s, n]) => row("guide", s, `${n} PDF`, n, 499, 249)), ...(cfg.maps ? CERTS.map(([s, n]) => row("map", `${s}-maps`, `${n} maps`, n, 299, 149)) : [])] });
     }
     if (p === "/promo/active") return send(res, 200, { success: true, campaign: cfg.christmas ? { id: "christmas-2026", state: "active", startsAt: 1, endsAt: END, remainingMs: 5 * 86400000, amountMinor: 790, currency: "EUR", durationDays: 30 } : null });

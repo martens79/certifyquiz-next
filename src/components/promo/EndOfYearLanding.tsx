@@ -2,18 +2,19 @@
 import Link from "next/link";
 import { GUIDES_SLUG_BY_LANG, guidePath, mapsPath, seoPrefix, type Locale } from "@/lib/paths";
 import { formatOpening } from "@/lib/promo-christmas";
-import { EOY_COPY, formatSaleEnd, scoped, type SaleOffer } from "@/lib/promo-end-of-year";
+import { EOY_COPY, formatDayAfter, formatMoney, formatSaleEnd, scoped, type SaleOffer } from "@/lib/promo-end-of-year";
 import { useEndOfYearSale } from "@/lib/promo-end-of-year-client";
 import { useTwa } from "@/hooks/useTwa";
 import TwaNotice from "@/components/twa/TwaNotice";
 import ChristmasCountdown from "./ChristmasCountdown";
 import SalePriceTag from "./SalePriceTag";
 
-function OfferList({ lang, title, offers, href, action }: { lang: Locale; title: string; offers: SaleOffer[]; href: (o: SaleOffer) => string; action: string }) {
+function OfferList({ lang, title, note, offers, href, action }: { lang: Locale; title: string; note?: string; offers: SaleOffer[]; href: (o: SaleOffer) => string; action: string }) {
   if (!offers.length) return null;
   return (
     <section className="mt-8">
       <h2 className="text-xl font-black text-slate-950 dark:text-white">{title}</h2>
+      {note ? <p className="mt-1 text-sm text-slate-700 dark:text-slate-300" data-testid="eoy-later">{note}</p> : null}
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {offers.map((o) => (
           <li key={o.slug}>
@@ -55,6 +56,11 @@ export default function EndOfYearLanding({ lang }: { lang: Locale }) {
   if (sale.phase === "error" || (!upcoming && !sale.offers.length)) {
     return <p role="status" className="mx-auto max-w-2xl p-10 text-center text-lg" data-testid="eoy-unavailable">{t.unavailable}</p>;
   }
+  const maps = sale.offers.filter((o) => o.type === "map");
+  // Prezzo successivo, dichiarato come futuro e solo se uguale per tutte le raccolte.
+  const later = new Set(maps.map((o) => (o.kind === "launch" ? formatMoney(o.laterAmountMinor, o.currency, lang) : "")));
+  const only = later.size === 1 ? [...later][0] : "";
+  const mapsNote = only ? `${t.launch}. ${t.later(formatDayAfter(sale.endsAt, lang), only)}.` : undefined;
   return (
     <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
       <section className="rounded-3xl bg-indigo-950 p-6 text-white sm:p-10">
@@ -68,7 +74,7 @@ export default function EndOfYearLanding({ lang }: { lang: Locale }) {
         </div>
       </section>
       <OfferList lang={lang} title={t.guides} offers={sale.offers.filter((o) => o.type === "guide")} href={(o) => guidePath(lang, o.slug)} action={t.openGuide} />
-      <OfferList lang={lang} title={t.maps} offers={sale.offers.filter((o) => o.type === "map")} href={() => mapsPath(lang)} action={t.openMaps} />
+      <OfferList lang={lang} title={t.maps} note={mapsNote} offers={maps} href={() => mapsPath(lang)} action={t.openMaps} />
       <section className="mt-8 text-sm text-slate-700 dark:text-slate-300">
         <h2 className="text-base font-bold text-slate-900 dark:text-white">{t.termsTitle}</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">{t.terms.map((x) => <li key={x}>{x}</li>)}</ul>

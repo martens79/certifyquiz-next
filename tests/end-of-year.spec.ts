@@ -6,6 +6,7 @@ const GUIDES = { it: "/it/guide", en: "/guide", fr: "/fr/guides", es: "/es/guias
 const MAPS = { it: "/it/mappe", en: "/maps", fr: "/fr/cartes", es: "/es/mapas" } as const;
 const HOME = { it: "/it", en: "/", fr: "/fr", es: "/es" } as const;
 const NAME = { it: "Speciale Fine Anno", en: "End of Year Sale", fr: "Offre de fin d'année", es: "Oferta de fin de año" } as const;
+const LAUNCH = { it: "Prezzo speciale di lancio", en: "Special launch price", fr: "Prix spécial de lancement", es: "Precio especial de lanzamiento" } as const;
 const LANGS = ["it", "en", "fr", "es"] as const;
 const ctl = async (b: Record<string, unknown>) => { expect((await fetch(`${MOCK}/api/__ctl`, { method: "POST", body: JSON.stringify(b) })).ok).toBeTruthy(); };
 const posts = async () => (await (await fetch(`${MOCK}/api/__posts`)).json()) as { kind: string; slug: string; expected: number | null }[];
@@ -34,7 +35,7 @@ test("banner in home nelle 4 lingue, sotto il Christmas Pack, senza scorrimento 
   }
 });
 
-test("landing nelle 4 lingue: prezzi barrati e scontati, countdown, condizioni", async ({ page }, info) => {
+test("landing nelle 4 lingue: guide barrate e scontate, mappe a prezzo di lancio, countdown, condizioni", async ({ page }, info) => {
   for (const l of LANGS) {
     await page.goto(PATHS[l]);
     await expect(page.getByTestId("eoy-offer-guide")).toHaveCount(4);
@@ -42,7 +43,12 @@ test("landing nelle 4 lingue: prezzi barrati e scontati, countdown, condizioni",
     const g = page.getByTestId("eoy-offer-guide").first();
     await expect(g.locator("s")).toContainText(/4[.,]99/);
     await expect(g.locator("strong")).toContainText(/2[.,]49/);
-    await expect(page.getByTestId("eoy-offer-map").first().locator("strong")).toContainText(/1[.,]49/);
+    const m = page.getByTestId("eoy-offer-map").first();
+    await expect(m.locator("strong")).toContainText(/1[.,]49/);
+    await expect(m).toContainText(LAUNCH[l]);
+    await expect(m.locator("s")).toHaveCount(0);
+    await expect(m).not.toContainText(/%|2[.,]99/);
+    await expect(page.getByTestId("eoy-later")).toContainText(/1.*2[.,]99/);
     await expect(page.getByTestId("eoy-landing-countdown")).toBeVisible();
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
     await noOverflow(page);
@@ -50,7 +56,7 @@ test("landing nelle 4 lingue: prezzi barrati e scontati, countdown, condizioni",
   }
 });
 
-test("guide e mappe: prezzo pieno barrato e scontato in elenco, nelle 4 lingue", async ({ page }, info) => {
+test("elenchi nelle 4 lingue: guide con prezzo barrato, mappe a prezzo di lancio senza barrato", async ({ page }, info) => {
   await signIn(page);
   for (const l of LANGS) {
     await page.goto(GUIDES[l]);
@@ -60,6 +66,8 @@ test("guide e mappe: prezzo pieno barrato e scontato in elenco, nelle 4 lingue",
     await page.goto(MAPS[l]);
     await expect(page.getByTestId("eoy-price")).toHaveCount(4);
     await expect(page.getByRole("button", { name: /1[.,]49/ })).toHaveCount(4);
+    await expect(page.locator("main s")).toHaveCount(0);
+    await expect(page.getByText(LAUNCH[l], { exact: true })).toHaveCount(4);
     await noOverflow(page);
     await shot(page, `mappe-${l}`, info.project.name);
   }
