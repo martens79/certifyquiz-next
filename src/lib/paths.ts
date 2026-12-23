@@ -504,6 +504,17 @@ export const CHRISTMAS_SLUG_BY_LANG: Record<Locale, string> = {
 export const christmasPath = (lang: Locale): string =>
   `${seoPrefix(lang)}/${CHRISTMAS_SLUG_BY_LANG[lang]}`;
 
+/** Landing Speciale Fine Anno (noindex): sconto su guide e mappe PDF. */
+export const END_OF_YEAR_SLUG_BY_LANG: Record<Locale, string> = {
+  it: "speciale-fine-anno",
+  en: "end-of-year-sale",
+  fr: "offre-fin-annee",
+  es: "oferta-fin-de-ano",
+};
+
+export const endOfYearPath = (lang: Locale): string =>
+  `${seoPrefix(lang)}/${END_OF_YEAR_SLUG_BY_LANG[lang]}`;
+
 export const GAMES_SLUG_BY_LANG: Record<Locale, string> = {
   it: "giochi",
   en: "games",

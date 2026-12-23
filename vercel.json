@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "feat/gcdl-frontend-20261223": false,
       "feat/business-s1b5-admin-20261203": false,
       "fix/google-callback-session-20261130": false,
       "fix/reset-password-en-20261129": false,
@@ -44,6 +45,7 @@
       "work/badges": false,
       "content/dp900-dolphin-study-20261213": false,
       "fix/content-updates-opt-in": false,
+      "feat/end-of-year-sale-2026": false,
       "release/dp900": false,
       "release/ai103": false
     }

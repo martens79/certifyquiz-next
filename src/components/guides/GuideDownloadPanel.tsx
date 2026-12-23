@@ -65,6 +65,7 @@ export default function GuideDownloadPanel({ lang, slug, price }: Props) {
   const { loading: authLoading, user } = useAuth();
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
   const [accessReason, setAccessReason] = useState<string | null>(null);
+  const [accessCheck, setAccessCheck] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,7 +106,7 @@ export default function GuideDownloadPanel({ lang, slug, price }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, slug, lang]);
+  }, [authLoading, user, slug, lang, accessCheck]);
 
   async function handleDownload() {
   setError(null);
@@ -163,7 +164,7 @@ export default function GuideDownloadPanel({ lang, slug, price }: Props) {
   }
 
   if (!hasAccess) {
-    return <GuideAccessGate lang={lang} slug={slug} price={price} trialRestricted={accessReason === "trial_pdf_restricted"} />;
+    return <GuideAccessGate lang={lang} slug={slug} price={price} trialRestricted={accessReason === "trial_pdf_restricted"} onOwned={() => setAccessCheck((n) => n + 1)} />;
   }
 
   const badgeCopy =
