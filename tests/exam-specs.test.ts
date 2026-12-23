@@ -13,6 +13,10 @@ test("CCST Cybersecurity (id 34) has its own spec: 50 questions in 50 minutes", 
   assert.deepEqual(getExamSpecForCert(34, 300), { questions: 50, durationSec: 3000 });
 });
 
+test("Google Cloud Digital Leader (id 35) uses 50 questions in 90 minutes", () => {
+  assert.deepEqual(getExamSpecForCert(35, 300), { questions: 50, durationSec: 5400 });
+});
+
 test("the spec is no longer registered under the non-existent id 12", () => {
   assert.equal(EXAM_SPECS_BY_CERT_ID[12], undefined);
 });

@@ -55,6 +55,10 @@ export const EXAM_SPECS_BY_CERT_ID: Record<number, ExamSpec> = {
   // domande: 50 e' una scelta di prodotto, non una specifica ufficiale.
   34: { questions: 50, durationSec: 50 * 60 },
 
+  // 35 — Google Cloud Digital Leader: 90 minuti (Google); 50 e' il minimo dell'intervallo ufficiale 50-60.
+  // Deve coincidere con il blueprint del backend (GCDL_BLUEPRINT_ENABLED=1).
+  35: { questions: 50, durationSec: 90 * 60 },
+
   /* ===================== SECURITY ADVANCED ===================== */
 
   // 7 — CISSP

@@ -43,7 +43,8 @@
       "local/networkplus-frontend-integration-20261211": false,
       "work/badges": false,
       "fix/content-updates-opt-in": false,
-      "feat/gcdl-frontend-20261223": false
+      "feat/gcdl-frontend-20261223": false,
+      "feat/gcdl-exam-specs-20261223": false
     }
   }
 }
