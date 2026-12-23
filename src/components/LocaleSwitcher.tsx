@@ -15,6 +15,8 @@ import {
   WITHDRAW_SLUG_BY_LANG,
   CHRISTMAS_SLUG_BY_LANG,
   christmasPath,
+  END_OF_YEAR_SLUG_BY_LANG,
+  endOfYearPath,
   recommendedResourcesPath,
 } from "@/lib/paths";
 
@@ -66,6 +68,9 @@ const WITHDRAW_RE = sectionListRe(WITHDRAW_SLUG_BY_LANG);
 
 /** ✅ Landing Christmas Pack: slug tradotto per lingua (noindex) */
 const CHRISTMAS_RE = sectionListRe(CHRISTMAS_SLUG_BY_LANG);
+
+/** ✅ Landing Speciale Fine Anno: slug tradotto per lingua (noindex) */
+const END_OF_YEAR_RE = sectionListRe(END_OF_YEAR_SLUG_BY_LANG);
 
 /** ✅ Ripassi — lista e dettaglio per certificazione (slug cert invariante) */
 const REVIEWS_LIST_RE = sectionListRe(REVIEWS_SLUG_BY_LANG);
@@ -389,6 +394,12 @@ export default function LocaleSwitcher({ current }: { current: Locale }) {
     /* ------------------ CHRISTMAS PACK ------------------- */
     if (CHRISTMAS_RE.test(pathname)) {
       router.push(qs(christmasPath(next), query));
+      return;
+    }
+
+    /* ---------------- SPECIALE FINE ANNO ----------------- */
+    if (END_OF_YEAR_RE.test(pathname)) {
+      router.push(qs(endOfYearPath(next), query));
       return;
     }
 

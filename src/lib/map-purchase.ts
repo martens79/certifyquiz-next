@@ -32,6 +32,7 @@ export type CheckoutOutcome =
   | { type: "pending" }
   | { type: "login" }
   | { type: "consent" }
+  | { type: "price_changed" }
   | { type: "error" };
 
 /** Traduce la risposta di POST /maps/:slug/checkout. Si accetta solo la pagina di pagamento ospitata da Stripe. */
@@ -40,6 +41,7 @@ export function checkoutOutcome(status: number, body: unknown): CheckoutOutcome 
   if (status === 401) return { type: "login" };
   if (data.error === "already_has_access") return { type: "owned" };
   if (isWithdrawalConsentError(data.error)) return { type: "consent" };
+  if (data.error === "price_changed") return { type: "price_changed" };
   if (data.error === "checkout_in_progress" || data.error === "payment_pending") return { type: "pending" };
   if (status !== 200 || typeof data.url !== "string") return { type: "error" };
   try {

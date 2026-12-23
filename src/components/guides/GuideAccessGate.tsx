@@ -13,6 +13,9 @@ import { apiFetch } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useTwa } from "@/hooks/useTwa";
 import TwaNotice from "@/components/twa/TwaNotice";
+import { EOY_COPY, formatMoney, formatSaleEnd } from "@/lib/promo-end-of-year";
+import { useEndOfYearSale } from "@/lib/promo-end-of-year-client";
+import SalePriceTag from "@/components/promo/SalePriceTag";
 import WithdrawalConsentCheckbox from "@/components/legal/WithdrawalConsentCheckbox";
 import { WITHDRAWAL_CONSENT_UI, isWithdrawalConsentError, withdrawalConsentPayload } from "@/lib/withdrawal-consent";
 import {
@@ -152,7 +155,10 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
   }, [authLoading, lang, slug, user]);
 
   const loggedIn = !!user;
-  const priceLabel = formatPrice(lang, price);
+  // Prezzo promozionale solo se il server lo conferma adesso: `price` (listino) arriva da una pagina in cache.
+  const campaign = useEndOfYearSale(lang);
+  const sale = campaign.priceOf("guide", slug);
+  const priceLabel = sale ? formatMoney(sale.amountMinor, sale.currency, lang) : formatPrice(lang, price);
   const gateDescription = loggedIn
     ? lang === "it"
       ? "Sblocca tutte le guide con Premium oppure acquista solo questa guida."
@@ -226,6 +232,8 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
           visitor_id: getAnonymousVisitorId() ?? null,
           paywall_type: "guide",
           withdrawal_consent: withdrawalConsentPayload(lang),
+          // Prezzo mostrato: se non vale piu' il server rifiuta invece di addebitare un importo diverso.
+          ...(sale ? { expected_amount_minor: sale.amountMinor } : {}),
         }),
       });
 
@@ -233,6 +241,13 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
 
       if (isWithdrawalConsentError(data?.error)) {
         setError(WITHDRAWAL_CONSENT_UI[lang].outdated);
+        setLoading(false);
+        return;
+      }
+
+      if (data?.error === "price_changed") {
+        setError(EOY_COPY[lang].priceChanged);
+        campaign.refresh();
         setLoading(false);
         return;
       }
@@ -269,6 +284,14 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
       )}
 
       {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}
+
+      {sale ? (
+        <div data-testid="eoy-guide-price" className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-950">
+          <p className="mb-1 text-xs font-bold uppercase tracking-wide">{EOY_COPY[lang].name}</p>
+          <SalePriceTag lang={lang} sale={sale} />
+          <p className="mt-1 text-xs">{EOY_COPY[lang].until(formatSaleEnd(campaign.endsAt, lang))} {loggedIn ? "" : EOY_COPY[lang].signInToBuy}</p>
+        </div>
+      ) : null}
 
       {!loggedIn ? (
         <>
