@@ -5,7 +5,7 @@ import http from "node:http";
 const PORT = Number(process.argv[2] || 4011);
 const START = Date.parse("2026-12-26T00:00:00+01:00"), END = Date.parse("2027-01-01T00:00:00+01:00");
 const CERTS = [["ccna", "CCNA"], ["aws-cloud-practitioner", "AWS Cloud Practitioner"], ["security-plus", "CompTIA Security+"], ["itil-4-foundation", "ITIL 4 Foundation"]];
-const DEFAULTS = { state: "active", remainingMs: 5 * 86400000, maps: true, christmas: true, fail: null, user: "free", clear: true };
+const DEFAULTS = { state: "active", remainingMs: 5 * 86400000, maps: true, christmas: true, fail: null, user: "free", guideCheckout: null, clear: true };
 let cfg = { ...DEFAULTS }, setAt = Date.now();
 const posts = [];
 const left = () => Math.max(0, cfg.remainingMs - (Date.now() - setAt));
@@ -38,6 +38,8 @@ http.createServer((req, res) => {
       const body = JSON.parse(raw || "{}"), list = co[1] === "guides" ? 499 : 299, now = st === "active" ? (list === 499 ? 249 : 149) : list;
       posts.push({ kind: co[1], slug: co[2], expected: body.expected_amount_minor ?? null });
       if (body.expected_amount_minor !== undefined && body.expected_amount_minor !== now) return send(res, 409, { error: "price_changed", amountMinor: now });
+      if (co[1] === "guides" && cfg.guideCheckout === "owned") { cfg = { ...cfg, user: "dolphin" }; return send(res, 400, { error: "already_has_access" }); }
+      if (co[1] === "guides" && cfg.guideCheckout) return send(res, 409, { error: cfg.guideCheckout });
       return send(res, 200, { url: "https://checkout.stripe.com/c/pay/cs_test_stub", sessionId: "cs_test_stub", orderId: "x" });
     }
     const guide = ([slug, name], i) => ({ id: i + 1, slug, title: `${name} PDF`, lang_available: true, price: 4.99, page_count: 30, certification_slug: slug, certification_name: name, access: signed ? access(slug) : "locked" });

@@ -85,6 +85,34 @@ test("checkout guida: importo mostrato = importo dichiarato al server; Stripe si
   expect(await posts()).toEqual([{ kind: "guides", slug: "ccna", expected: 249 }]);
 });
 
+test("checkout guida: doppio clic nello stesso istante = una sola richiesta", async ({ page }) => {
+  await signIn(page);
+  await page.route("https://checkout.stripe.com/**", (r) => r.fulfill({ status: 200, body: "stripe-stub" }));
+  await page.goto("/it/guide/ccna");
+  await page.locator("#guide-withdrawal-consent").check();
+  await page.getByRole("button", { name: /Acquista questa guida \(2,49/ }).evaluate((b: HTMLButtonElement) => { b.click(); b.click(); b.click(); });
+  await page.waitForURL("https://checkout.stripe.com/**");
+  expect((await posts()).length).toBe(1);
+});
+
+test("checkout guida: gia' pagata in un'altra scheda mostra il download; pagamento in corso avvisa e lascia riprovare", async ({ page }) => {
+  await signIn(page);
+  const PENDING = { it: "già un pagamento in corso", en: "already in progress", fr: "déjà en cours", es: "Ya hay un pago en curso" } as const;
+  await ctl({ guideCheckout: "checkout_in_progress" });
+  for (const l of LANGS) {
+    await page.goto(`${GUIDES[l]}/ccna`);
+    await page.locator("#guide-withdrawal-consent").check();
+    const buy = page.getByRole("button", { name: /2[.,]49/ });
+    await buy.click();
+    await expect(page.getByRole("alert").filter({ hasText: PENDING[l] })).toBeVisible();
+    await expect(buy).toBeEnabled();
+  }
+  await ctl({ guideCheckout: "owned" });
+  await page.getByRole("button", { name: /2[.,]49/ }).click();
+  await expect(page.locator("#guide-withdrawal-consent")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /descarg/i })).toBeVisible();
+});
+
 test("checkout mappe: consenso, importo scontato, Stripe", async ({ page }) => {
   await signIn(page);
   await page.route("https://checkout.stripe.com/**", (r) => r.fulfill({ status: 200, body: "stripe-stub" }));
