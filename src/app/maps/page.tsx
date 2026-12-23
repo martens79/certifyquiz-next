@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { contentBadgeLabels } from "@/lib/content-update-badges";
 import { getContentUpdates } from "@/lib/server/content-updates";
 import { getMapCards } from "@/lib/server/maps";
+import { MAPS_DESCRIPTION, mapsOnSale, pickMapsCopy } from "@/lib/map-overview-copy";
 import MapOverviewGrid from "@/components/maps/MapOverviewGrid";
 
 const ALTERNATES = {
@@ -11,10 +12,8 @@ const ALTERNATES = {
   es: "https://www.certifyquiz.com/es/mapas",
 };
 
-export const metadata: Metadata = {
+const METADATA: Metadata = {
   title: "Concept Maps (PDF) | CertifyQuiz",
-  description:
-    "Downloadable PDF concept maps for IT certifications. Free preview, full version included in Premium.",
   alternates: {
     canonical: ALTERNATES.en,
     languages: ALTERNATES,
@@ -29,6 +28,11 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+// Stessi dati (e stessa cache) della pagina: la description nomina l'acquisto singolo solo a vendita aperta.
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...METADATA, description: pickMapsCopy(MAPS_DESCRIPTION.en, mapsOnSale(await getMapCards("en"))) };
+}
 
 export default async function MapsPage() {
   const maps = await getMapCards("en");

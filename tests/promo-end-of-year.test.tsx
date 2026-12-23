@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { EOY_COPY, END_OF_YEAR_PATH, endOfYearMetadata, formatMoney, formatDayAfter, formatSaleEnd, parseSale, scoped } from "../src/lib/promo-end-of-year";
 import { END_OF_YEAR_SLUG_BY_LANG, CHRISTMAS_SLUG_BY_LANG } from "../src/lib/paths";
 import { checkoutOutcome } from "../src/lib/map-purchase";
+import { MAPS_DESCRIPTION, MAPS_SUBTITLE, mapsOnSale, pickMapsCopy } from "../src/lib/map-overview-copy";
 import SalePriceTag from "../src/components/promo/SalePriceTag";
 import { MapCard, type MapCardItem } from "../src/components/maps/MapOverviewGrid";
 
@@ -115,4 +116,14 @@ test("il frontend non calcola lo sconto: nessuna aritmetica sui prezzi nei file 
     assert.ok(!/(price|amount|Minor)\w*\s*[*\/]\s*(0?\.5|2|100|\()/i.test(src), f);
     assert.ok(!/2026-12-(26|31)|2027-01-01/.test(src), `data scritta a mano in ${f}`);
   }
+});
+
+test("pagina Mappe: l'acquisto singolo si nomina solo a vendita aperta, in quattro lingue e senza importi", () => {
+  const SINGLE = { it: /acquistabile singolarmente/, en: /single purchase/, fr: /à l'unité/, es: /por separado/ };
+  for (const l of LANGS) for (const t of [MAPS_SUBTITLE[l], MAPS_DESCRIPTION[l]]) {
+    assert.match(pickMapsCopy(t, true), SINGLE[l]);
+    assert.doesNotMatch(pickMapsCopy(t, false), SINGLE[l]);
+    for (const x of [t.single, t.premiumOnly]) { assert.match(x, /Premium/); assert.doesNotMatch(x, /[%€]|\d/); }
+  }
+  assert.deepEqual([mapsOnSale([]), mapsOnSale([{}]), mapsOnSale([{ purchase_available: false }]), mapsOnSale([{ purchase_available: false }, { purchase_available: true }])], [false, false, false, true]);
 });

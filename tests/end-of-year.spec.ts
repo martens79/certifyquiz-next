@@ -7,6 +7,7 @@ const MAPS = { it: "/it/mappe", en: "/maps", fr: "/fr/cartes", es: "/es/mapas" }
 const HOME = { it: "/it", en: "/", fr: "/fr", es: "/es" } as const;
 const NAME = { it: "Speciale Fine Anno", en: "End of Year Sale", fr: "Offre de fin d'année", es: "Oferta de fin de año" } as const;
 const LAUNCH = { it: "Prezzo speciale di lancio", en: "Special launch price", fr: "Prix spécial de lancement", es: "Precio especial de lanzamiento" } as const;
+const SINGLE = { it: "acquistabile singolarmente", en: "available as a single purchase", fr: "disponible à l'unité", es: "disponible por separado" } as const;
 const LANGS = ["it", "en", "fr", "es"] as const;
 const ctl = async (b: Record<string, unknown>) => { expect((await fetch(`${MOCK}/api/__ctl`, { method: "POST", body: JSON.stringify(b) })).ok).toBeTruthy(); };
 const posts = async () => (await (await fetch(`${MOCK}/api/__posts`)).json()) as { kind: string; slug: string; expected: number | null }[];
@@ -67,6 +68,8 @@ test("elenchi nelle 4 lingue: guide con prezzo barrato, mappe a prezzo di lancio
     await expect(page.getByTestId("eoy-price")).toHaveCount(4);
     await expect(page.getByRole("button", { name: /1[.,]49/ })).toHaveCount(4);
     await expect(page.locator("main s")).toHaveCount(0);
+    await expect(page.locator("main").last()).not.toContainText(/2[.,]49|4[.,]99/);
+    await expect(page.locator("h1 + p")).toContainText(SINGLE[l]);
     await expect(page.getByText(LAUNCH[l], { exact: true })).toHaveCount(4);
     await noOverflow(page);
     await shot(page, `mappe-${l}`, info.project.name);
@@ -183,6 +186,28 @@ test("vendita mappe spenta: banner e landing parlano solo di guide, nessun banne
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByTestId("eoy-banner")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /1,49/ })).toHaveCount(0);
+  // Significativo con la build fatta a vendita chiusa ({"maps":false}): la pagina non promette un acquisto impossibile.
+  for (const l of LANGS) {
+    await page.goto(MAPS[l]);
+    await expect(page.locator("h1 + p")).toContainText("Premium");
+    await expect(page.locator("h1 + p")).not.toContainText(SINGLE[l]);
+    await expect(page.locator('meta[name="description"]')).not.toHaveAttribute("content", new RegExp(SINGLE[l]));
+  }
+});
+
+test("dal 1° gennaio: mappe in vendita a 2,99 senza prezzo di lancio, guide a 4,99", async ({ page }) => {
+  await signIn(page);
+  await ctl({ state: "ended", remainingMs: 0 });
+  for (const l of LANGS) {
+    await page.goto(MAPS[l]);
+    await expect(page.getByRole("button", { name: /2[.,]99/ })).toHaveCount(4);
+    await expect(page.getByText(LAUNCH[l], { exact: true })).toHaveCount(0);
+    await expect(page.locator("main").last()).not.toContainText(/1[.,]49/);
+    await expect(page.locator("main s")).toHaveCount(0);
+    await page.goto(GUIDES[l]);
+    await expect(page.getByText(/4[.,]99/)).toHaveCount(4);
+    await expect(page.locator("main s")).toHaveCount(0);
+  }
 });
 
 test("mappe riaccese dal server: il pulsante di acquisto compare subito anche per gli anonimi, nonostante l'elenco in cache", async ({ page }) => {
@@ -224,4 +249,17 @@ test("Christmas Pack: landing e prezzo invariati con Fine Anno attivo", async ({
   await page.goto("/it/natale");
   await expect(page.getByTestId("christmas-price")).toContainText("7,90");
   await expect(page.getByTestId("eoy-banner")).toHaveCount(0);
+});
+
+test("app Android: nessun prezzo ne' invito all'acquisto singolo in pagina mappe", async ({ page }) => {
+  await signIn(page);
+  await page.addInitScript(() => { try { sessionStorage.setItem("cq_twa", "1"); } catch {} });
+  for (const l of LANGS) {
+    await page.goto(MAPS[l]);
+    await expect(page.locator('html[data-twa="1"]')).toHaveCount(1);
+    await expect(page.locator("h1 + p")).toContainText("Premium");
+    await expect(page.locator("h1 + p")).not.toContainText(SINGLE[l]);
+    await expect(page.getByTestId("eoy-price")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /1[.,]49|2[.,]99/ })).toHaveCount(0);
+  }
 });

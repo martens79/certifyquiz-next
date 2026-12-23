@@ -21,6 +21,7 @@ import { EOY_COPY, formatDayAfter, formatMoney, type SalePrice } from "@/lib/pro
 import { useEndOfYearSale } from "@/lib/promo-end-of-year-client";
 import { EndOfYearStrip } from "@/components/promo/EndOfYearBanner";
 import SalePriceTag from "@/components/promo/SalePriceTag";
+import { MAPS_SUBTITLE, mapsOnSale, pickMapsCopy } from "@/lib/map-overview-copy";
 import { trackEvent, trackFunnelEvent, userStatusFrom, type UserStatus } from "@/lib/analytics";
 
 /** Item arricchito lato server col logo preso dal registry certificazioni */
@@ -37,8 +38,6 @@ const LABELS = {
   it: {
     badge: "CertifyQuiz Mappe",
     title: "Mappe concettuali PDF",
-    subtitle:
-      "Mappe concettuali scaricabili in PDF per fissare i concetti chiave delle certificazioni: anteprima gratuita, versione completa inclusa in Premium.",
     search: "Cerca certificazione o mappa...",
     empty:
       "Non ci sono ancora mappe pubblicate. Stiamo lavorando alle prime: torna a trovarci a breve.",
@@ -71,8 +70,6 @@ const LABELS = {
   en: {
     badge: "CertifyQuiz Maps",
     title: "PDF concept maps",
-    subtitle:
-      "Downloadable PDF concept maps to lock in the key ideas of each certification: free preview, full version included in Premium.",
     search: "Search certification or map...",
     empty:
       "No maps published yet. The first ones are on their way — check back soon.",
@@ -105,8 +102,6 @@ const LABELS = {
   fr: {
     badge: "CertifyQuiz Cartes",
     title: "Cartes conceptuelles PDF",
-    subtitle:
-      "Cartes conceptuelles PDF téléchargeables pour ancrer les notions clés de chaque certification : aperçu gratuit, version complète incluse dans Premium.",
     search: "Rechercher une certification ou une carte...",
     empty:
       "Aucune carte publiée pour le moment. Les premières arrivent bientôt.",
@@ -139,8 +134,6 @@ const LABELS = {
   es: {
     badge: "CertifyQuiz Mapas",
     title: "Mapas conceptuales PDF",
-    subtitle:
-      "Mapas conceptuales en PDF descargables para fijar las ideas clave de cada certificación: vista previa gratuita, versión completa incluida en Premium.",
     search: "Buscar certificación o mapa...",
     empty:
       "Todavía no hay mapas publicados. Los primeros están en camino: vuelve pronto.",
@@ -644,6 +637,8 @@ export default function MapOverviewGrid({ lang, items, updateLabels = {} }: Prop
   const refreshAccess = useCallback(() => setAccessVersion((v) => v + 1), []);
   const purchaseReturn = usePurchaseReturn(authLoading, userId, refreshAccess);
   const sale = useEndOfYearSale(lang);
+  // `items` e' in cache per un'ora: a vendita appena aperta lo dice gia' l'offerta letta adesso dal server.
+  const sellsSingly = !isTwa && (mapsOnSale(items) || sale.mapsIncluded);
 
   // items arriva da un fetch server-side non autenticato (cache 1h): per un
   // utente Premium mostrerebbe sempre "locked". Qui rifacciamo la stessa
@@ -718,7 +713,7 @@ export default function MapOverviewGrid({ lang, items, updateLabels = {} }: Prop
             </h1>
 
             <p className="mt-3 text-sm leading-6 text-slate-200 md:text-base">
-              {t.subtitle}
+              {pickMapsCopy(MAPS_SUBTITLE[lang], sellsSingly)}
             </p>
           </div>
 
