@@ -42,7 +42,8 @@
       "codex/networkplus-release-20261210": false,
       "local/networkplus-frontend-integration-20261211": false,
       "work/badges": false,
-      "fix/content-updates-opt-in": false
+      "fix/content-updates-opt-in": false,
+      "feat/gcdl-frontend-20261223": false
     }
   }
 }

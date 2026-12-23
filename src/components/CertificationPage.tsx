@@ -19,6 +19,8 @@ import CertificationPackageOffers from "@/components/certification/Certification
 import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
 import { getActiveContentBadge, type ContentUpdate } from "@/lib/content-update-badges";
 import ExamBlueprintCard from "@/components/certification/ExamBlueprintCard";
+import UpcomingTopics from "@/components/certification/UpcomingTopics";
+import { getUpcomingTopics } from "@/certifications/upcoming-topics";
 import type { CertificationResources } from "@/lib/data";
 import { certPath, guidePath, interactiveLabsPath, mapsPath, offensiveSecurityPath } from "@/lib/paths";
 import ContextualLeadMagnetBox from "@/components/newsletter/ContextualLeadMagnetBox";
@@ -626,6 +628,12 @@ const pageTopics =
               </ul>
             </div>
           )}
+
+          {/* Argomenti ufficiali non ancora disponibili: solo presentazione, non entrano in pageTopics ne' nei conteggi */}
+          <UpcomingTopics
+            topics={getUpcomingTopics(data.slug, lang, dbTopics.map((t) => t.slug))}
+            lang={lang}
+          />
 
           {/* Exam references */}
           {examRefs.length > 0 && (
