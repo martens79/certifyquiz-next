@@ -9,6 +9,11 @@ import { guidePath } from "@/lib/paths";
 import type { GuideOverviewItem } from "@/lib/data";
 import { apiFetch } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
+import type { SalePrice } from "@/lib/promo-end-of-year";
+import { useEndOfYearSale } from "@/lib/promo-end-of-year-client";
+import { EndOfYearStrip } from "@/components/promo/EndOfYearBanner";
+import SalePriceTag from "@/components/promo/SalePriceTag";
+import { useTwa } from "@/hooks/useTwa";
 
 type Props = {
   lang: Locale;
@@ -102,12 +107,16 @@ function StatusBadge({
   lang,
   access,
   price,
+  sale,
 }: {
   lang: Locale;
   access: GuideOverviewItem["access"];
   price: number;
+  sale: SalePrice | null;
 }) {
   const t = LABELS[lang];
+
+  if (sale && access === "locked") return <SalePriceTag lang={lang} sale={sale} compact />;
 
   const style =
     access === "premium"
@@ -134,6 +143,8 @@ export default function GuideOverviewGrid({ lang, items, updateLabels = {} }: Pr
   const t = LABELS[lang];
   const [query, setQuery] = useState("");
   const { loading: authLoading, user } = useAuth();
+  const sale = useEndOfYearSale(lang);
+  const isTwa = useTwa();
   const [liveAccess, setLiveAccess] = useState<Record<
     number,
     GuideOverviewItem["access"]
@@ -209,6 +220,8 @@ export default function GuideOverviewGrid({ lang, items, updateLabels = {} }: Pr
         </div>
       </section>
 
+      <EndOfYearStrip lang={lang} sale={sale} placement="guides" className="mt-5" />
+
       <section className="mt-5">
         <input
           value={query}
@@ -238,6 +251,7 @@ export default function GuideOverviewGrid({ lang, items, updateLabels = {} }: Pr
                   lang={lang}
                   access={liveAccess?.[item.id] ?? item.access}
                   price={item.price}
+                  sale={isTwa ? null : sale.priceOf("guide", item.slug)}
                 />
               </div>
 
