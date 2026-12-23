@@ -26,6 +26,12 @@ test("unrelated load errors keep the existing mock-exam fallback", () => {
   assert.equal(getMockExamLoadError(new Error("network"), "en"), null);
 });
 
+test("Apple blueprint errors are explained, never shown as an empty exam", () => {
+  for (const code of ["ACSP_BLUEPRINT_POOL_TOO_SMALL", "ACSP_BLUEPRINT_INVALID_SELECTION"]) {
+    for (const lang of ["en", "it", "fr", "es"] as const) assert.ok(getMockExamLoadError({ detail: { code } }, lang));
+  }
+});
+
 test("Apple first package unavailability is explained in all four languages", () => {
   for (const lang of ["en", "it", "fr", "es"] as const) {
     const message = getMockExamLoadError({ detail: { code: "MOCK_EXAM_FIRST_PACKAGE_UNAVAILABLE" } }, lang);
