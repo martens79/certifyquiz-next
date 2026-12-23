@@ -629,12 +629,6 @@ const pageTopics =
             </div>
           )}
 
-          {/* Argomenti ufficiali non ancora disponibili: solo presentazione, non entrano in pageTopics ne' nei conteggi */}
-          <UpcomingTopics
-            topics={getUpcomingTopics(data.slug, lang, dbTopics.map((t) => t.slug))}
-            lang={lang}
-          />
-
           {/* Exam references */}
           {examRefs.length > 0 && (
           <div className="bg-blue-100 p-4 rounded-xl shadow">
@@ -669,6 +663,12 @@ const pageTopics =
               </ul>
             </div>
           )}
+
+          {/* Argomenti ufficiali non ancora disponibili: solo presentazione, non entrano in pageTopics ne' nei conteggi */}
+          <UpcomingTopics
+            topics={getUpcomingTopics(data.slug, lang, dbTopics.map((t) => t.slug))}
+            lang={lang}
+          />
 
           {/* Why choose */}
           {whyChoose.length > 0 && (
