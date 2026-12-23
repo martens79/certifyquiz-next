@@ -1,0 +1,29 @@
+name: Learning path map
+on:
+  pull_request:
+    paths:
+      - 'src/features/paths/**'
+      - 'src/components/roadmaps/**'
+      - 'src/app/**/roadmap-networking/**'
+      - 'src/lib/paths.ts'
+      - 'tests/path-map-networking.test.tsx'
+      - '.github/workflows/path-map-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  path-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --import tsx --test tests/path-map-networking.test.tsx tests/ccna-en-internal-links.test.tsx
+        env:
+          TSX_TSCONFIG_PATH: tsconfig.test.json
