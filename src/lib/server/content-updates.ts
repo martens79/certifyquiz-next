@@ -1,5 +1,6 @@
 // src/lib/server/content-updates.ts
 import "server-only";
+import { internalApiHeaders } from "@/lib/server/internal-api";
 
 import { CONTENT_UPDATES, parseRemoteUpdates, type ContentUpdate } from "@/lib/content-update-badges";
 
@@ -17,7 +18,7 @@ const API = process.env.API_BASE_URL || "https://api.certifyquiz.com/api";
 export async function getContentUpdates(): Promise<ReadonlyArray<ContentUpdate>> {
   if (process.env.CONTENT_UPDATES_REMOTE !== "1") return CONTENT_UPDATES;
   try {
-    const res = await fetch(`${API}/content-updates`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${API}/content-updates`, { headers: internalApiHeaders(), next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) });
     if (!res.ok) return CONTENT_UPDATES;
     return [...CONTENT_UPDATES, ...parseRemoteUpdates(await res.json())];
   } catch {
