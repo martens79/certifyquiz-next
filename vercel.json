@@ -11,6 +11,7 @@
       "fix/premium-guided-labs-noindex-20261122": false,
       "fix/cybersecurity-roadmap-en-seo-title-20261122": false,
       "fix/blog-localized-metadata-20261122": false,
+      "audit/exam-specs-20261224": false,
       "feat/ai103-transparency-notice-20261121": false,
       "fix/ai103-mock-labels-premium-title-20261121": false,
       "feat/ccna-en-internal-links-20261122": false,
@@ -47,8 +48,7 @@
       "fix/content-updates-opt-in": false,
       "feat/end-of-year-sale-2026": false,
       "release/dp900": false,
-      "release/ai103": false,
-      "audit/exam-specs-20261224": false
+      "release/ai103": false
     }
   }
 }
