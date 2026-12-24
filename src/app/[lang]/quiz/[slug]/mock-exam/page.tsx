@@ -26,6 +26,8 @@ import { getExamSpecForCert } from "@/lib/exam-specs";
 import { rethrowMockExamLoadError } from "@/lib/mock-exam-errors";
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from "@/lib/apple-device-support-release";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
+import CcnaVersionChooser from "@/components/quiz/CcnaVersionChooser";
+import { assertServedBlueprint, CCNA_VERSION_COPY, ccnaV2LoadError, isCcnaSelectorActive, mockStorageScope, parseCcnaBlueprint, type CcnaBlueprint } from "@/lib/ccna-blueprint-version";
 
 /* --------------------------- normalize API → UI -------------------------- */
 function normalizeMixedQuestion(q: ApiQuestion): UiQuestion {
@@ -55,6 +57,24 @@ export default function MockExamPage() {
   const staticCertId = getQuizCertId(currentSlug);
   const [certId, setCertId] = useState<number | null>(staticCertId ?? null);
   const [isResolvingCert, setIsResolvingCert] = useState(!staticCertId);
+
+  // CCNA v1.1 / v2.0: con il flag spento resta null e nulla cambia (vedi lib/ccna-blueprint-version).
+  const ccnaSelector = isCcnaSelectorActive(certId);
+  const [blueprint, setBlueprint] = useState<CcnaBlueprint | null>(null);
+  useEffect(() => {
+    if (!ccnaSelector) return;
+    const read = () => setBlueprint(parseCcnaBlueprint(new URLSearchParams(window.location.search).get("blueprint")));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, [ccnaSelector]);
+  const chooseBlueprint = useCallback((version: CcnaBlueprint | null) => {
+    const url = new URL(window.location.href);
+    if (version) url.searchParams.set("blueprint", version);
+    else url.searchParams.delete("blueprint");
+    window.history.pushState(null, "", url);
+    setBlueprint(version);
+  }, []);
 
   const [poolTotal, setPoolTotal] = useState<number | null>(null);
   // true quando la chiamata del conteggio e' conclusa (con esito o errore):
@@ -191,14 +211,15 @@ export default function MockExamPage() {
     // Route dedicata al mock exam: spec, conteggio, blueprint e selezione li
     // decide il server (Paywall Phase 1, Opzione A). Nessun limit/exam/mode
     // dal client: `examSpec` (tabella locale) resta solo per timer e UI.
-    const res = await getMockExamQuestions(certId, currentLang);
+    const res = await getMockExamQuestions(certId, currentLang, blueprint === "2.0" ? "2.0" : undefined);
+    assertServedBlueprint(blueprint, res, currentLang);
 
     const raw: ApiQuestion[] = Array.isArray(res)
       ? (res as any)
       : (res as any).questions ?? [];
 
     return raw.map(normalizeMixedQuestion);
-  }, [certId, currentLang]);
+  }, [certId, currentLang, blueprint]);
 
   // Identita' stabile (vedi mixed/page.tsx): il motore rifa' il fetch ogni
   // volta che cambia, e per il mock ogni fetch e' un esame casuale diverso.
@@ -210,9 +231,11 @@ export default function MockExamPage() {
     try {
       return await fetchExamQuestions();
     } catch (error) {
+      const ccnaError = ccnaV2LoadError(blueprint, error, currentLang);
+      if (ccnaError) throw ccnaError;
       rethrowMockExamLoadError(error, currentLang);
     }
-  }, [fetchExamQuestions, currentLang]);
+  }, [fetchExamQuestions, currentLang, blueprint]);
 
   if (isResolvingCert) {
     return <div role="status" className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">{QUIZ_LOADING_COPY[currentLang] ?? QUIZ_LOADING_COPY.en}</div>;
@@ -230,6 +253,9 @@ export default function MockExamPage() {
       </div>
     );
   }
+
+  const needsVersion = ccnaSelector && !blueprint;
+  const storageScope = mockStorageScope(currentSlug, currentLang, blueprint);
 
   return (
     <div className="min-h-screen">
@@ -267,10 +293,19 @@ export default function MockExamPage() {
               {Math.round(examSpec.durationSec / 60)} min
             </span>
           </div>
+          {blueprint && (
+            <p className="mt-3 text-sm text-slate-700">
+              <strong>{CCNA_VERSION_COPY[currentLang].versions[blueprint].label}</strong>{" · "}
+              {CCNA_VERSION_COPY[currentLang].versions[blueprint].when}{" · "}
+              <button type="button" className="underline" onClick={() => chooseBlueprint(null)}>{CCNA_VERSION_COPY[currentLang].change}</button>
+            </p>
+          )}
         </div>
       </div>
 
-      {!poolTotalSettled || authLoading ? (
+      {needsVersion ? (
+        <CcnaVersionChooser lang={currentLang} onChoose={chooseBlueprint} />
+      ) : !poolTotalSettled || authLoading ? (
         <div role="status" className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">{QUIZ_LOADING_COPY[currentLang] ?? QUIZ_LOADING_COPY.en}</div>
       ) : (
       <>
@@ -278,9 +313,9 @@ export default function MockExamPage() {
         <SaveResultBanner lang={currentLang} userId={user?.id} leftover />
       </div>
       <QuizEngine
-        key={`mock:${currentSlug}:${currentLang}`}
+        key={`mock:${currentSlug}:${currentLang}${blueprint === "2.0" ? ":2.0" : ""}`}
         lang={currentLang}
-        storageScope={`mock-exam:${currentSlug}:${currentLang}`}
+        storageScope={storageScope}
         categoryColor="from-orange-900 to-orange-700"
         initialMode="exam"
         hideModeSwitch
@@ -311,7 +346,7 @@ export default function MockExamPage() {
           // SaveResultBanner li mostra nella schermata finale.
           await recordQuizResult({
             userId: user?.id,
-            scope: `mock-exam:${currentSlug}:${currentLang}`,
+            scope: storageScope,
             summary: s,
             certificationId: certId,
             isExam: true,

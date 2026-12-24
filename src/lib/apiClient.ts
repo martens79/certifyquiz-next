@@ -596,6 +596,8 @@ export type PurposeQuestionsResponse = {
   poolTotal?: number;
   questions: Question[];
   purpose?: "assessment" | "mock_exam";
+  /** Presente solo quando il server ha davvero usato il programma CCNA v2.0. */
+  blueprint?: "2.0";
   /** Solo mock exam: spec decisa dal server (durationSec in secondi). */
   spec?: { questions: number; served: number; durationSec: number };
   /** Serie firmata dal server: serve a correggerla (vedi lib/score-tokens). */
@@ -618,8 +620,9 @@ export const getTopicAssessmentQuestions = (topicId: number | string, lang: Loca
   apiGet<PurposeQuestionsResponse>(`/assessment/topics/${topicId}/questions?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("assessment"));
 
 // MOCK EXAM: spec, conteggio, blueprint e selezione li decide il server.
-export const getMockExamQuestions = (certificationId: number | string, lang: Locale = "it") =>
-  apiGet<PurposeQuestionsResponse>(`/mock-exam/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("mock_exam"));
+// `blueprint` serve solo alla CCNA v2.0; assente, la richiesta e' identica a prima.
+export const getMockExamQuestions = (certificationId: number | string, lang: Locale = "it", blueprint?: "2.0") =>
+  apiGet<PurposeQuestionsResponse>(`/mock-exam/questions/${certificationId}?lang=${lang}${blueprint ? `&blueprint=${blueprint}` : ""}`, false).then(validateQuestionPayload).then(keepScoreToken("mock_exam"));
 
 // Solo conteggio (nessun contenuto): sostituisce le "sonde" limit=1 sulle
 // route del question bank.
