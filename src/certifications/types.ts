@@ -50,6 +50,9 @@ export type ExamBlueprint = Readonly<{
   officialSourceUrl: string;
   /** Pagina riepilogativa dell'esame, distinta dal documento dei topic. */
   officialExamPageUrl?: string | null;
+  /** Programma gia' pubblicato della versione successiva, durante il periodo di passaggio. */
+  nextVersionSourceName?: string;
+  nextVersionSourceUrl?: string;
   /** Data ISO (YYYY-MM-DD) dell'ultima verifica della fonte ufficiale. */
   lastVerifiedAt?: string | null;
   /** Nota informativa breve (es. requisito di un secondo esame a scelta,

@@ -277,6 +277,19 @@ export default function ExamBlueprintCard({
             <span className="sr-only"> ({t.external})</span>
           </a>
         </p>
+        {blueprint.nextVersionSourceUrl && (
+          <p className="mt-1">
+            <a
+              href={blueprint.nextVersionSourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900"
+            >
+              {blueprint.nextVersionSourceName ?? blueprint.nextVersionSourceUrl} <span aria-hidden="true">↗</span>
+              <span className="sr-only"> ({t.external})</span>
+            </a>
+          </p>
+        )}
         {blueprint.officialExamPageUrl && (
           <p className="mt-1">
             <a

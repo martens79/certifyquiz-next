@@ -20,7 +20,11 @@ const CCNA = {
       "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301-CCNA-v1.1.pdf",
     officialExamPageUrl:
       "https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html",
-    lastVerifiedAt: "2026-08-23",
+    // Avviso di passaggio (dal 3/2/2027 la scheda va aggiornata alla v2.0). Date: blogs.cisco.com, verificate il 2026-12-24.
+    nextVersionSourceName: "CCNA Exam v2.0 (200-301) — Exam Topics",
+    nextVersionSourceUrl:
+      "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf",
+    lastVerifiedAt: "2026-12-24",
     relatedArticleUrl:
       "https://www.certifyquiz.com/blog/ccna-practice-questions-200-301",
     relatedArticleTitle: "CCNA Practice Questions (200-301)",
@@ -34,10 +38,10 @@ const CCNA = {
       },
     },
     note: {
-      it: "L'esame v1.1 si può sostenere fino al 2 febbraio 2027. Dal 3 febbraio 2027 Cisco passa alla versione 2.0, con lo stesso codice 200-301.",
-      en: "You can take exam v1.1 until February 2, 2027. From February 3, 2027 Cisco moves to version 2.0, with the same 200-301 code.",
-      fr: "L'examen v1.1 peut être passé jusqu'au 2 février 2027. À partir du 3 février 2027, Cisco passe à la version 2.0, avec le même code 200-301.",
-      es: "El examen v1.1 se puede realizar hasta el 2 de febrero de 2027. A partir del 3 de febrero de 2027 Cisco pasa a la versión 2.0, con el mismo código 200-301.",
+      it: "L'esame v1.1 si può sostenere fino al 2 febbraio 2027. Dal 3 febbraio 2027 Cisco passa alla versione 2.0, con lo stesso codice 200-301. Oggi le domande di CertifyQuiz seguono la v1.1.",
+      en: "You can take exam v1.1 until February 2, 2027. From February 3, 2027 Cisco moves to version 2.0, with the same 200-301 code. CertifyQuiz questions currently follow v1.1.",
+      fr: "L'examen v1.1 peut être passé jusqu'au 2 février 2027. À partir du 3 février 2027, Cisco passe à la version 2.0, avec le même code 200-301. Aujourd'hui, les questions de CertifyQuiz suivent la v1.1.",
+      es: "El examen v1.1 se puede realizar hasta el 2 de febrero de 2027. A partir del 3 de febrero de 2027 Cisco pasa a la versión 2.0, con el mismo código 200-301. Hoy las preguntas de CertifyQuiz siguen la v1.1.",
     },
     domains: [
       { name: "Network Fundamentals", percentage: 20 },
