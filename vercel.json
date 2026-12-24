@@ -47,7 +47,8 @@
       "fix/content-updates-opt-in": false,
       "feat/end-of-year-sale-2026": false,
       "release/dp900": false,
-      "release/ai103": false
+      "release/ai103": false,
+      "content/dp900-programma-20270115": false
     }
   }
 }

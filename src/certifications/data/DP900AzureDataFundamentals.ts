@@ -10,16 +10,16 @@ const DP900AzureDataFundamentals = {
     "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/",
 
   // Verificato il 2026-12-13 su learn.microsoft.com (Study Guide ufficiale Microsoft).
-  examBlueprint: {
+  examBlueprint: { Programma in vigore dal 15/01/2027: domini e pesi invariati.
     provider: "Microsoft",
     examCode: "DP-900",
     officialSourceName:
-      "Microsoft Learn — Study Guide for Exam DP-900 (skills measured as of July 21, 2026)",
+      "Microsoft Learn — Study Guide for Exam DP-900 (skills measured as of January 15, 2027)",
     officialSourceUrl:
       "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-900",
     officialExamPageUrl:
       "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/",
-    lastVerifiedAt: "2026-12-13",
+    lastVerifiedAt: "2026-12-24",
     domains: [
       { name: "Describe core data concepts", percentageMin: 25, percentageMax: 30 },
       { name: "Identify considerations for relational data on Azure", percentageMin: 20, percentageMax: 25 },
@@ -185,25 +185,25 @@ const DP900AzureDataFundamentals = {
       it: [
         "Certificazione introduttiva Microsoft ideale per iniziare con dati e Azure.",
         "Perfetta per chi vuole capire database, SQL, NoSQL, analytics e cloud data services.",
-        "Ottimo punto di partenza prima di PL-300, Azure Data Engineer o percorsi Power BI.",
+        "Ottimo punto di partenza prima di PL-300, Azure Database Administrator o percorsi Power BI.",
         "Aiuta a costruire vocabolario tecnico e comprensione dei servizi dati moderni.",
       ],
       en: [
         "Introductory Microsoft certification ideal for starting with data and Azure.",
         "Perfect for understanding databases, SQL, NoSQL, analytics, and cloud data services.",
-        "Great starting point before PL-300, Azure Data Engineer, or Power BI paths.",
+        "Great starting point before PL-300, Azure Database Administrator, or Power BI paths.",
         "Helps build technical vocabulary and understanding of modern data services.",
       ],
       fr: [
         "Certification Microsoft introductive idéale pour débuter avec les données et Azure.",
         "Parfaite pour comprendre bases de données, SQL, NoSQL, analytics et services data cloud.",
-        "Très bon point de départ avant PL-300, Azure Data Engineer ou des parcours Power BI.",
+        "Très bon point de départ avant PL-300, Azure Database Administrator ou des parcours Power BI.",
         "Aide à construire le vocabulaire technique et la compréhension des services de données modernes.",
       ],
       es: [
         "Certificación Microsoft introductoria ideal para empezar con datos y Azure.",
         "Perfecta para entender bases de datos, SQL, NoSQL, analytics y servicios data cloud.",
-        "Buen punto de partida antes de PL-300, Azure Data Engineer o rutas Power BI.",
+        "Buen punto de partida antes de PL-300, Azure Database Administrator o rutas Power BI.",
         "Ayuda a construir vocabulario técnico y comprensión de servicios de datos modernos.",
       ],
     },
