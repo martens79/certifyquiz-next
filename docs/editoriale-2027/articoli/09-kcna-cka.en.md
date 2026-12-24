@@ -56,7 +56,7 @@ There's a bonus. If you've ever held KCNA, passing CKA or CKAD brings it up to d
 - The job you want names CKA.
 - You can spend several hours a week on a real cluster.
 
-People who prepare for CKA by reading alone tend to fail. It measures how quickly you solve problems, not how much you remember.
+CKA is a hands-on exam, so reading alone isn't enough preparation. It measures how quickly you solve problems, not how much you remember.
 
 ## A ten-minute readiness check
 
@@ -85,7 +85,7 @@ A pod gets a new IP address when it's recreated. A Service gives clients a stabl
 
 ## Practicing on CertifyQuiz
 
-The [KCNA page](/certifications/kcna-kubernetes-cloud-native) has 240 explained questions and a timed simulation. It suits KCNA's format well.
+The [KCNA page](/certifications/kcna-kubernetes-cloud-native) has more than 200 questions and a timed simulation, multiple choice like the KCNA exam.
 
 CertifyQuiz doesn't prepare you for CKA's hands-on tasks. For those you need a cluster and plenty of terminal time. If Linux itself is new to you, begin with [LFS101](/certifications/lfs101). The [cloud roadmap](/roadmap-cloud) shows how Kubernetes fits with the major cloud certifications.
 

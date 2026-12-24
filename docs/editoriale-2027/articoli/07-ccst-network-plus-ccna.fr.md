@@ -12,7 +12,7 @@ verificato_il: 2026-12-24
 
 # CCST Networking, Network+ ou CCNA : par laquelle commencer ?
 
-Vous n'avez pas besoin des trois. Une ou deux suffisent à la plupart des candidats, et l'ordre dépend de votre point de départ.
+Vous n'avez pas besoin des trois. Une ou deux peuvent suffire : tout dépend du poste visé et de votre point de départ.
 
 - **Vous n'avez jamais touché à un réseau :** CCST Networking.
 - **Vous visez le support informatique au sens large :** Network+.
@@ -38,7 +38,7 @@ Les tarifs varient selon le pays et changent avec le temps : consultez la page d
 
 **Network+** montre que vous savez assister un réseau, quel que soit le constructeur. Elle est plus large et aborde aussi le cloud, la sécurité et l'exploitation.
 
-**CCNA** montre que vous savez configurer et dépanner. Il faut mettre en place des VLAN, des routes, OSPF, puis expliquer pourquoi le trafic ne passe pas. Pour un poste réseau, c'est la plus demandée des trois.
+**CCNA** montre que vous savez configurer et dépanner. Il faut mettre en place des VLAN, des routes, OSPF, puis expliquer pourquoi le trafic ne passe pas. Pour un poste réseau sur équipements Cisco, c'est la plus adaptée des trois.
 
 ## Quel est votre cas ?
 
@@ -56,7 +56,7 @@ La question est réglée. Rien ne vous empêche de passer la CCNA ensuite.
 
 ## Network+ puis CCNA : utile ou superflu ?
 
-Les deux programmes se recoupent sur l'adressage, la commutation et les services : la seconde demande donc moins d'efforts. Mais si votre but est le réseau et que votre budget est limité, une CCNA vous apportera en général plus que deux certifications plus modestes.
+Les deux programmes se recoupent sur l'adressage, la commutation et les services : la seconde demande donc moins d'efforts. Mais si votre but est le réseau et que votre budget est limité, envisagez de passer directement la CCNA plutôt que de payer deux examens.
 
 Pensez aussi au calendrier. La CCNA passe en version 2.0 le 3 février 2027, avec davantage de dépannage. Si vous commencez maintenant, étudiez cette version.
 
@@ -76,11 +76,11 @@ Pensez aussi au calendrier. La CCNA passe en version 2.0 le 3 février 2027, ave
 
 ## S'entraîner sur CertifyQuiz
 
-Vous pouvez essayer les trois gratuitement, en français, et comparer le niveau avant de payer un examen :
+Vous pouvez essayer les trois gratuitement, en français, et comparer le niveau avant de payer un examen. Sans Premium, le nombre d'explications est limité.
 
-- [CCST Networking](/fr/certifications/cisco-ccst-networking) : 1 205 questions expliquées
-- [CompTIA Network+](/fr/certifications/comptia-network-plus) : 500 questions expliquées
-- [CCNA](/fr/certifications/ccna) : 1 489 questions expliquées, avec labs et scénarios
+- [CCST Networking](/fr/certifications/cisco-ccst-networking) : plus de 1 200 questions
+- [CompTIA Network+](/fr/certifications/comptia-network-plus) : 500 questions
+- [CCNA](/fr/certifications/ccna) : plus de 1 400 questions, avec des labs et des scénarios, en partie Premium
 
 Le [parcours réseau](/fr/roadmap-networking) les remet dans l'ordre et montre la suite.
 

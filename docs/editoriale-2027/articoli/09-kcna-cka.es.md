@@ -56,7 +56,7 @@ Hay una ventaja añadida: si alguna vez obtuviste KCNA, aprobar CKA o CKAD la po
 - La oferta que te interesa pide CKA por su nombre.
 - Puedes practicar en un clúster varias horas por semana.
 
-Quien estudia CKA solo leyendo suele suspender. El examen mide lo rápido que resuelves, no lo que recuerdas.
+CKA es un examen práctico: leer no basta para prepararlo. El examen mide lo rápido que resuelves, no lo que recuerdas.
 
 ## ¿Estás listo? Prueba esto
 
@@ -83,7 +83,7 @@ Porque la IP del pod cambia cuando se vuelve a crear. El Service ofrece una dire
 
 ## Cómo practicar en CertifyQuiz
 
-La [página de KCNA](/es/certificaciones/kcna-kubernetes-cloud-native) tiene 240 preguntas explicadas en español y una simulación con tiempo. También puedes calentar con estas [preguntas de práctica de KCNA](/es/blog/kcna-preguntas-de-practica-kubernetes-2026).
+La [página de KCNA](/es/certificaciones/kcna-kubernetes-cloud-native) tiene más de 200 preguntas en español y una simulación con tiempo, de opción múltiple como el examen KCNA. También puedes calentar con estas [preguntas de práctica de KCNA](/es/blog/kcna-preguntas-de-practica-kubernetes-2026).
 
 CertifyQuiz no prepara la parte práctica de CKA: para eso necesitas un clúster y muchas horas de terminal. La [ruta cloud](/es/roadmap-cloud) te ayuda a situar Kubernetes entre las demás certificaciones.
 

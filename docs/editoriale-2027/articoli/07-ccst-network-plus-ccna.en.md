@@ -12,7 +12,7 @@ verificato_il: 2026-12-24
 
 # CCST Networking, Network+ or CCNA: which one to take first
 
-You don't need all three. Most people need one or two, and the order depends on where you're starting from.
+You don't need all three. One or two may be enough: it depends on the job you want and where you're starting from.
 
 - **Never touched a network?** CCST Networking.
 - **Heading for general IT support or systems work?** Network+.
@@ -38,7 +38,7 @@ Prices vary by country and change over time, so check them on the vendor's page.
 
 **Network+** shows you can support a network whoever built it. It goes wider than CCST, into cloud, security and operations.
 
-**CCNA** shows you can configure and fix one. You'll need to build VLANs, routes and OSPF, and explain why traffic isn't passing. For a networking job, it's the one recruiters look for most.
+**CCNA** shows you can configure and fix one. You'll need to build VLANs, routes and OSPF, and explain why traffic isn't passing. For a networking job on Cisco equipment, it's the closest match of the three.
 
 ## Find your situation
 
@@ -56,7 +56,7 @@ Then the choice is made. You can still take CCNA afterwards.
 
 ## Is it worth doing Network+ and then CCNA?
 
-Sometimes. They overlap on addressing, switching and services, so the second costs less effort. But if networking is your goal and money is tight, one CCNA usually does more for you than two smaller certificates.
+Sometimes. They overlap on addressing, switching and services, so the second costs less effort. But if networking is your goal and money is tight, consider going straight to CCNA instead of paying for two exams.
 
 Think about timing too. CCNA moves to version 2.0 on February 3, 2027, with more troubleshooting. If you're starting now, study the new version.
 
@@ -76,11 +76,11 @@ Think about timing too. CCNA moves to version 2.0 on February 3, 2027, with more
 
 ## Practicing on CertifyQuiz
 
-You can try all three for free and compare the level before paying for an exam:
+You can try all three for free and compare the level before paying for an exam. Without Premium, the number of explanations is limited.
 
-- [CCST Networking](/certifications/cisco-ccst-networking): 1,205 explained questions
-- [CompTIA Network+](/certifications/comptia-network-plus): 500 explained questions
-- [CCNA](/certifications/ccna): 1,489 explained questions, with labs and scenarios
+- [CCST Networking](/certifications/cisco-ccst-networking): more than 1,200 questions
+- [CompTIA Network+](/certifications/comptia-network-plus): 500 questions
+- [CCNA](/certifications/ccna): more than 1,400 questions, plus labs and scenarios, some of them Premium
 
 The [networking roadmap](/roadmap-networking) puts them in order and shows what comes next.
 

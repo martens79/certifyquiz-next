@@ -83,7 +83,7 @@ Prévoyez deux semaines pour le tableur si vous n'utilisez jamais de formules.
 
 ## S'entraîner sur CertifyQuiz
 
-La [page ICDL](/fr/certifications/icdl) propose 1 068 questions expliquées en français, des révisions par module et une simulation. Vous pouvez commencer gratuitement.
+La [page ICDL](/fr/certifications/icdl) propose plus de 1 000 questions en français, des révisions par module et une simulation. Vous pouvez commencer gratuitement ; le nombre d'explications est limité sans Premium.
 
 Pour continuer, faites les [exercices pratiques corrigés](/fr/blog/certification-icdl-exercices-pratiques-corriges). Si vous envisagez ensuite un métier de l'informatique, le [parcours des fondamentaux](/fr/roadmap-fundamentals) montre par où commencer.
 

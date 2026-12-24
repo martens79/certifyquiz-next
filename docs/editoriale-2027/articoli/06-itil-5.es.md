@@ -68,7 +68,7 @@ No. Los cambios estándar están autorizados de antemano porque su riesgo es baj
 
 ## Cómo practicar en CertifyQuiz
 
-La [página de ITIL 4 Foundation](/es/certificaciones/itil-4-foundation) tiene 798 preguntas explicadas en español, repasos, guía PDF y mapas. Está centrada en **ITIL 4**: sirve para ese examen y para los conceptos comunes, no para las novedades de Version 5.
+La [página de ITIL 4 Foundation](/es/certificaciones/itil-4-foundation) tiene más de 750 preguntas en español y repasos por tema. La guía PDF y los mapas son de pago o están incluidos en Premium. Está centrada en **ITIL 4**: sirve para ese examen y para los conceptos comunes, no para las novedades de Version 5.
 
 Puedes empezar por las [preguntas de práctica](/es/blog/itil-4-foundation-preguntas-de-practica-2026) y seguir con la guía [cómo aprobar ITIL 4 Foundation](/es/blog/como-aprobar-itil-4-foundation-en-2026-guia-simple-preguntas-de-practica).
 

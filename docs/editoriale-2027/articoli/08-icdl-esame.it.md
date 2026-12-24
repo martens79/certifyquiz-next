@@ -43,7 +43,7 @@ C'è anche una seconda regola sui tempi: tra il primo e l'ultimo dei sette esami
 
 ## Come funziona la prova
 
-L'esame si fa al computer in una sede accreditata o, dove previsto, a distanza con sorveglianza. Le domande possono essere teoriche o chiedere di svolgere un'operazione, a seconda del modulo. Il risultato arriva di solito appena finisci.
+L'esame si fa al computer in una sede accreditata o, dove previsto, a distanza con sorveglianza. Le domande possono essere teoriche o chiedere di svolgere un'operazione, a seconda del modulo. Chiedi alla sede quando riceverai il risultato.
 
 Prima di iniziare ti serve la **Skills Card**, il codice personale su cui vengono registrati gli esami superati.
 
@@ -57,7 +57,7 @@ Non esiste un ordine obbligatorio. Questo funziona bene per chi parte da un live
 4. **Spreadsheets**: dedicagli il doppio del tempo.
 5. **Online Collaboration**: per ultimo, perché riprende ciò che già usi.
 
-Il foglio di calcolo è spesso il modulo più ostico. L'errore classico è copiare una formula senza bloccare la cella che non deve cambiare.
+Se non hai mai usato formule, dedica più tempo al foglio di calcolo. Un errore facile da fare è copiare una formula senza bloccare la cella che non deve cambiare.
 
 ## Un esempio che vale molti punti
 
@@ -80,7 +80,7 @@ Salvandolo con un altro nome o in un'altra cartella.
 
 ## Come allenarti su CertifyQuiz
 
-La [pagina ICDL](/it/certificazioni/icdl) raccoglie 1.068 domande spiegate, ripassi per modulo, una guida PDF e mappe concettuali. Comincia da un test per modulo e segna quelli sotto il 75%: sono i primi da ripassare.
+La [pagina ICDL](/it/certificazioni/icdl) raccoglie oltre 1.000 domande e ripassi per modulo. La guida PDF e le mappe concettuali sono a pagamento o incluse in Premium. Comincia da un test per modulo e segna quelli sotto il 75%: sono i primi da ripassare.
 
 Stai valutando altre certificazioni digitali? Confronta [EIPASS](/it/certificazioni/eipass) e leggi [EIPASS o PEKIT: quale scegliere](/it/blog/eipass-o-pekit-differenze-quiz-e-quale-scegliere-per-ata-e-docenti).
 

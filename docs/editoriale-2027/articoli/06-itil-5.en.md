@@ -68,7 +68,7 @@ No. Standard changes are pre-authorized because their risk is low and well under
 
 ## Practicing on CertifyQuiz
 
-The [ITIL 4 Foundation page](/certifications/itil-4-foundation) has 798 explained questions, reviews, a PDF guide and concept maps. It covers **ITIL 4**, so it suits that exam and the shared concepts, but not what's new in Version 5.
+The [ITIL 4 Foundation page](/certifications/itil-4-foundation) has more than 750 questions and topic reviews. The PDF guide and concept maps are paid or included with Premium. It covers **ITIL 4**, so it suits that exam and the shared concepts, but not what's new in Version 5.
 
 Two good starting points are the [Service Value System guide](/blog/itil-4-service-value-system-svs-complete-guide-and-real-explanation) and [ITIL 4 vs PMP](/blog/itil-4-vs-pmp-which-certification-should-you-choose-in-2026).
 

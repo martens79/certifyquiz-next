@@ -76,7 +76,7 @@ No. Le modifiche standard sono pre-autorizzate proprio perché il rischio è bas
 
 ## Come allenarti su CertifyQuiz
 
-La [pagina ITIL 4 Foundation](/it/certificazioni/itil-4-foundation) offre 798 domande spiegate, ripassi, guida PDF e mappe. Riguarda **ITIL 4**: va bene per quell'esame e per i concetti comuni, non per le novità della Version 5.
+La [pagina ITIL 4 Foundation](/it/certificazioni/itil-4-foundation) offre oltre 750 domande e ripassi per argomento. La guida PDF e le mappe sono a pagamento o incluse in Premium. Riguarda **ITIL 4**: va bene per quell'esame e per i concetti comuni, non per le novità della Version 5.
 
 Per cominciare, leggi la [guida al Service Value System](/it/blog/itil-4-service-value-system-svs-guida-completa-e-spiegazione-reale) e prova le [domande di pratica](/it/blog/itil-4-foundation-domande-di-pratica-2026).
 
