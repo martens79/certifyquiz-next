@@ -27,7 +27,7 @@ import {
 import { recordQuizResult } from '@/lib/quiz-result-save';
 import SaveResultBanner from '@/components/quiz/SaveResultBanner';
 
-import { getExamSpecForCert } from '@/lib/exam-specs';
+import { getMockExamSpecForCert } from '@/lib/exam-specs';
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from '@/lib/apple-device-support-release';
 
 /* --------------------------- normalize API → UI -------------------------- */
@@ -270,7 +270,7 @@ const isAuthenticated = !!getAccessToken(); // ✅ utente loggato (guest check)
   const comingSoonReason = globalPoolTotal === 0 ? 'content' : 'translation';
 
   const examSpec = useMemo(() => {
-    return getExamSpecForCert(certId ?? 0, poolSize);
+    return getMockExamSpecForCert(certId ?? 0, poolSize);
   }, [certId, poolSize]);
 
   /* ------------------------- fetch pool for engine ------------------------- */

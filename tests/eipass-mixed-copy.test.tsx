@@ -4,7 +4,7 @@ import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { clientComponent } from "./helpers/client-component";
 import { EIPASS_USER_COPY } from "../src/lib/eipass-user-release";
-import { getExamSpecForCert } from "../src/lib/exam-specs";
+import { getExamSpecForCert, getMockExamSpecForCert } from "../src/lib/exam-specs";
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from "../src/lib/apple-device-support-release";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -20,7 +20,7 @@ for (const lang of ["it", "en", "fr", "es"] as const) {
         "@/lib/eipass-user-release": {EIPASS_USER_COPY},
         "@/lib/certs": {CERT_ID_BY_SLUG:{eipass:3,ccna:7,[APPLE_DEVICE_SUPPORT_SLUG]:999}},
         "@/lib/i18n": {withLang:(l:string,p:string)=>`/${l}${p}`},
-        "@/lib/exam-specs": {getExamSpecForCert},
+        "@/lib/exam-specs": {getMockExamSpecForCert},
         "@/lib/apple-device-support-release": {APPLE_DEVICE_SUPPORT_SLUG,APPLE_DEVICE_SUPPORT_MOCK_NOTICE},
         "@/lib/apiClient": {getAccessToken:()=>null,getCertificationPoolTotal:async()=>1248,getCertificationBySlug:async()=>({id:3}),getMixedQuestions:async()=>[],getAssessmentQuestions:async()=>[],getMockExamQuestions:async()=>[],saveExam:async()=>({ok:true})},
       });

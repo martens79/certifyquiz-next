@@ -21,7 +21,7 @@ import { recordQuizResult } from "@/lib/quiz-result-save";
 import SaveResultBanner from "@/components/quiz/SaveResultBanner";
 
 import { useAuth } from "@/components/auth/AuthProvider";
-import { getExamSpecForCert } from "@/lib/exam-specs";
+import { getMockExamSpecForCert } from "@/lib/exam-specs";
 import { rethrowMockExamLoadError } from "@/lib/mock-exam-errors";
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from "@/lib/apple-device-support-release";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
@@ -182,7 +182,7 @@ export default function MockExamPage() {
   }, [poolTotal]);
 
   const examSpec = useMemo(() => {
-    return getExamSpecForCert(certId ?? 0, poolSize);
+    return getMockExamSpecForCert(certId ?? 0, poolSize);
   }, [certId, poolSize]);
 
   const fetchExamQuestions = useCallback(async (): Promise<UiQuestion[]> => {
