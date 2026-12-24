@@ -17,7 +17,9 @@ test("blog listing metadata has distinct English, Italian, French and Spanish te
 
 test("all paginated blog pages retain unique canonical and translated navigation", () => {
   assert.match(blogPage, /page > 1 \? `\$\{base\}\?page=\$\{page\}` : base/);
-  assert.match(blogPage, /alternates: \{ canonical \}/);
+  assert.match(blogPage, /alternates: \{ canonical, languages \}/);
+  // hreflang solo sulla prima pagina: le altre non hanno un equivalente per lingua
+  assert.match(blogPage, /page === 1\s*\?\s*\{/);
   assert.match(blogPage, /href=\{pageHref\(page \+ 1\)\}/);
   assert.match(blogPage, /href=\{pageHref\(page - 1\)\}/);
   assert.match(blogPage, /articlesPageByLang\(start, end\)/);
