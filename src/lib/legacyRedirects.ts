@@ -130,8 +130,16 @@ const LEGAL_REDIRECTS: Record<string, string> = {
   // La pagina termini EN è /terms (/terms-conditions non esiste).
   "/terms-conditions": "/terms",
   "/en/terms-conditions": "/terms",
-  "/fr/terms-conditions": "/fr/conditions",
-  "/es/terms-conditions": "/es/terminos",
+  // FR ed ES avevano due versioni di ogni pagina legale con testi diversi. Vale quella completa, che e' anche
+  // l'indirizzo scritto nel checkout, nelle email di conferma gia' inviate e nella sitemap.
+  "/fr/terms-conditions": "/fr/terms",
+  "/es/terms-conditions": "/es/terms",
+  "/fr/conditions": "/fr/terms",
+  "/es/terminos": "/es/terms",
+  "/fr/confidentialite": "/fr/privacy",
+  "/es/privacidad": "/es/privacy",
+  "/fr/cookies": "/fr/cookie",
+  "/es/cookies": "/es/cookie",
   // /it/terms-conditions è già gestito nel middleware.
 };
 

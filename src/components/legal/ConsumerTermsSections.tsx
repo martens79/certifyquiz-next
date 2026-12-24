@@ -7,7 +7,7 @@ import { WITHDRAW_LABEL, WITHDRAW_PATH } from "@/lib/withdrawal";
 
 /**
  * Sezioni dei termini rivolte ai consumatori. Il sito ha due versioni della pagina termini (la pagina TSX, usata in
- * inglese, e le pagine Markdown `/it/termini`, `/fr/conditions`, `/es/terminos`): entrambe mostrano queste sezioni,
+ * inglese, francese e spagnolo, e la pagina Markdown `/it/termini`): entrambe mostrano queste sezioni,
  * cosi' i collegamenti dai pulsanti, dal footer e dalle email trovano lo stesso testo.
  * Componente server: indirizzo e partita IVA arrivano dall'ambiente e non si inventano.
  */

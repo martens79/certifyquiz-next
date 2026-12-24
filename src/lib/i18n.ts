@@ -320,9 +320,9 @@ export const dict: Record<Locale, LocaleDict> = {
 
 // === Slug legal localizzati (link consistenti) ===
 export const LEGAL_PAGES = {
-  privacy: { it: 'privacy', en: 'privacy', fr: 'confidentialite', es: 'privacidad' },
-  terms: { it: 'termini', en: 'terms', fr: 'conditions', es: 'terminos' },
-  cookies: { it: 'cookie', en: 'cookies', fr: 'cookies', es: 'cookies' },
+  privacy: { it: 'privacy', en: 'privacy', fr: 'privacy', es: 'privacy' },
+  terms: { it: 'termini', en: 'terms', fr: 'terms', es: 'terms' },
+  cookies: { it: 'cookie', en: 'cookies', fr: 'cookie', es: 'cookie' },
   contact: { it: 'contatti', en: 'contact', fr: 'contact', es: 'contacto' },
 } as const;
 

@@ -15,12 +15,15 @@ type ConsentContextValue = {
   status: ConsentStatus;
   ready: boolean;
   setConsent: (accepted: boolean) => void;
+  /** Riapre il banner. Finche' l'utente non sceglie di nuovo vale il rifiuto. */
+  reopenConsent: () => void;
 };
 
 const ConsentContext = createContext<ConsentContextValue>({
   status: "unknown",
   ready: false,
   setConsent: () => {},
+  reopenConsent: () => {},
 });
 
 function updateGoogleConsent(status: Exclude<ConsentStatus, "unknown">) {
@@ -70,8 +73,14 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
     setStatus(nextStatus);
   }
 
+  function reopenConsent() {
+    // Prima il rifiuto (salvato e comunicato a Google), poi il banner: chi lo ignora resta senza Analytics.
+    setConsent(false);
+    setStatus("unknown");
+  }
+
   return (
-    <ConsentContext.Provider value={{ status, ready, setConsent }}>
+    <ConsentContext.Provider value={{ status, ready, setConsent, reopenConsent }}>
       {children}
     </ConsentContext.Provider>
   );

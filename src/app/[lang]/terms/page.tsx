@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import ConsumerTermsSections from "@/components/legal/ConsumerTermsSections";
 
 // Data dell'ultima modifica reale del testo: va aggiornata a mano insieme ai termini.
-const UPDATED = "2026-11-30";
+const UPDATED: Record<"it" | "en" | "fr" | "es", string> = { it: "2026-11-30", en: "2026-11-30", fr: "2026-12-24", es: "2026-12-24" };
 
 type Lang = "it" | "en" | "fr" | "es";
 const ALL: Lang[] = ["it", "en", "fr", "es"];
@@ -50,8 +50,8 @@ const T = {
   registrationTxt: {
     it: "Per utilizzare alcune funzionalità è necessario creare un account, fornendo dati veritieri e mantenendoli aggiornati. L’utente è responsabile della sicurezza delle credenziali.",
     en: "Some features require creating an account, providing truthful information and keeping it updated. Users are responsible for the security of their credentials.",
-    fr: "Certaines fonctionnalités nécessitent la création d’un compte, avec des informations véridiques et à jour. L’utilisateur est responsable de la sécurité de ses identifiants.",
-    es: "Algunas funciones requieren crear una cuenta, proporcionando datos veraces y manteniéndolos actualizados. El usuario es responsable de la seguridad de sus credenciales.",
+    fr: "Certaines fonctionnalités nécessitent la création d’un compte, avec des informations véridiques et à jour. L’utilisateur est responsable de la sécurité de ses identifiants. CertifyQuiz se réserve le droit de suspendre tout compte en cas d’abus ou de violation des présentes conditions.",
+    es: "Algunas funciones requieren crear una cuenta, proporcionando datos veraces y manteniéndolos actualizados. El usuario es responsable de la seguridad de sus credenciales. CertifyQuiz se reserva el derecho de suspender cuentas en caso de uso indebido o incumplimiento de estos términos.",
   },
   payments: { it: "Pagamenti e rinnovi", en: "Payments and renewals", fr: "Paiements et renouvellements", es: "Pagos y renovaciones" },
   paymentsTxt: {
@@ -151,7 +151,7 @@ export default async function TermsPage(
     <main className="mx-auto max-w-3xl px-6 py-10 text-slate-800">
       <h1 className="text-2xl font-bold">{getLabel(T.title, lang)}</h1>
       <p className="mt-1 text-xs text-slate-500">
-        {getLabel(T.updated, lang)} {UPDATED}
+        {getLabel(T.updated, lang)} {UPDATED[lang]}
       </p>
 
       <Section title={getLabel(T.intro, lang)} />
