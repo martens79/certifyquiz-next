@@ -134,3 +134,12 @@ test("sitemap: roadmap e pagine indice presenti una sola volta, nessun duplicato
     for (const p of [HUBS.learningPaths.paths[lang], quizHomePath(lang)]) assert.ok(urls.includes(p), p);
   }
 });
+
+test("accessibilita': etichette tradotte e bersagli di almeno 24px nel carosello", () => {
+  const header = read("src/components/Header.tsx");
+  const nav = read("src/components/layout/MobileBottomNav.tsx");
+  assert.doesNotMatch(header, /aria-label="Search certifications"/);
+  assert.doesNotMatch(nav, /aria-label="Bottom navigation"/);
+  assert.match(read("src/components/home/HomeFeatureCarousel.tsx"), /className="flex h-6 min-w-6/);
+  assert.match(read("src/components/blog/PortableTextComponents.tsx"), /h1: \(\{ children \}\) => \(\s*<h2/);
+});

@@ -75,11 +75,11 @@ export default function CertificationPracticeBox({
 
   return (
     <section
-      aria-label="Practice questions"
+      aria-labelledby="practice-box-heading"
       className="mt-4 mb-6 rounded-2xl border border-black/10 bg-white p-5 shadow-sm"
     >
       {/* SEO: H2 with "practice questions" keyword */}
-      <h2 className="text-lg font-semibold tracking-tight text-blue-900">
+      <h2 id="practice-box-heading" className="text-lg font-semibold tracking-tight text-blue-900">
         {c.h2(certificationTitle)}
       </h2>
 

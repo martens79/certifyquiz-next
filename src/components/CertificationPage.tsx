@@ -426,7 +426,7 @@ const pageTopics =
           <div className="max-w-full">
             <h1 className="text-3xl font-bold text-blue-900 mb-2 leading-tight">{pageTitle}</h1>
             {levelText && (
-              <span className="inline-block bg-orange-400 text-white text-sm font-semibold px-3 py-1 rounded-full">
+              <span className="inline-block bg-orange-700 text-white text-sm font-semibold px-3 py-1 rounded-full">
                 🎓 {levelText}
               </span>
             )}
