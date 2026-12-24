@@ -35,7 +35,7 @@ test("an unknown certification still falls back to at most 60 questions, 60 seco
 // Se cambia un valore qui, va cambiato anche la', nello stesso rilascio.
 const VERIFIED_20261224: [number, number, number][] = [
   [1, 70, 60], [7, 100, 180], [16, 40, 45], [22, 60, 135], [26, 53, 75], [33, 50, 50],
-  [32, 65, 90], [36, 65, 90], [41, 60, 90], [51, 60, 100], [53, 80, 60], [71, 65, 130], [77, 90, 165],
+  [32, 65, 90], [36, 65, 90], [41, 60, 90], [51, 60, 100], [53, 80, 60], [71, 65, 130], [72, 50, 120], [77, 90, 165],
 ];
 
 test("specifiche verificate il 24/12/2026: domande e minuti della simulazione", () => {
