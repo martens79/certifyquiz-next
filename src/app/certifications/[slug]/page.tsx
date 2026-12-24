@@ -198,12 +198,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const certName = data?.name_en || data?.name || registryTitle || canonicalSlug;
   const override = SEO_OVERRIDES[canonicalSlug] || {};
 
+  // Come IT/FR/ES: la copy rivista del registry viene prima del testo generico e della
+  // descrizione del corso presa dal DB (che arrivava a 357 caratteri).
   const title =
     override.title ||
+    registryCert?.metaTitle?.en ||
     `${certName}: practice exam and quiz preparation | CertifyQuiz`;
 
   const description =
     override.description ||
+    registryCert?.metaDescription?.en ||
     (canonicalSlug === "apple-device-support" ? registryCert?.description?.en : undefined) ||
     data?.description_en ||
     data?.description ||

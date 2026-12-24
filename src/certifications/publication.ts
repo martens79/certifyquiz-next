@@ -45,8 +45,9 @@ export function isCatalogListed(
   registry: Readonly<Record<string, CertificationData | undefined>>,
   lang: string
 ): boolean {
-  if (isPubliclyListed(slug, registry)) return true;
   const cert = registry[slug];
+  // Una certificazione pubblica ma non offerta in questa lingua non ha una landing: elencarla porta a un 404.
+  if (isPubliclyListed(slug, registry)) return isCertificationOfferedInLang(cert, lang);
   return isComingSoonCertification(cert) && cert?.listedInCatalog === true && isCertificationOfferedInLang(cert, lang);
 }
 

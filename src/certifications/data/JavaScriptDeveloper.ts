@@ -220,10 +220,10 @@ const JavaScriptDeveloper = {
 
   // Rotte quiz localizzate (coerenti con gli altri data/*.ts)
   quizRoute: {
-    it: "/it/quiz/javascript",
-    en: "/en/quiz/javascript",
-    fr: "/fr/quiz/javascript",
-    es: "/es/quiz/javascript",
+    it: "/it/quiz/javascript-developer",
+    en: "/en/quiz/javascript-developer",
+    fr: "/fr/quiz/javascript-developer",
+    es: "/es/quiz/javascript-developer",
   },
 
   // Rotta “indietro”: lista certificazioni per lingua

@@ -206,9 +206,9 @@ export default function LoginPageClient({ initialLang }: Props) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-800 to-blue-600 p-4">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md space-y-6">
-        <h2 className="text-2xl font-bold text-center text-blue-700">
+        <h1 className="text-2xl font-bold text-center text-blue-700">
           🔑 {String(getLabel({ it: "Accedi", en: "Login" }, lang))}
-        </h2>
+        </h1>
 
         {conversion.source === CHECKOUT_SOURCE && (
           <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-testid="checkout-auth-banner">

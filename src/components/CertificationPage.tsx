@@ -22,7 +22,7 @@ import ExamBlueprintCard from "@/components/certification/ExamBlueprintCard";
 import UpcomingTopics from "@/components/certification/UpcomingTopics";
 import { getUpcomingTopics } from "@/certifications/upcoming-topics";
 import type { CertificationResources } from "@/lib/data";
-import { certPath, guidePath, interactiveLabsPath, mapsPath, offensiveSecurityPath } from "@/lib/paths";
+import { certificationsPath, certPath, guidePath, interactiveLabsPath, mapsPath, offensiveSecurityPath } from "@/lib/paths";
 import ContextualLeadMagnetBox from "@/components/newsletter/ContextualLeadMagnetBox";
 import StructuredData from "@/components/StructuredData";
 import CertificationAnalytics from "@/components/analytics/CertificationAnalytics";
@@ -54,6 +54,14 @@ const NEEDS_REVIEW_NOTICE_LABEL: Record<Lang, string> = {
   en: "Update in progress",
   fr: "Mise à jour en cours",
   es: "Actualización en curso",
+};
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.certifyquiz.com").replace(/\/+$/, "");
+const CERT_LIST_LABEL: Record<Lang, string> = {
+  it: "Certificazioni",
+  en: "Certifications",
+  fr: "Certifications",
+  es: "Certificaciones",
 };
 
 function pickLabel(obj: LocalizedText | string | undefined, lang: Lang): string {
@@ -280,6 +288,22 @@ const pageTopics =
       } as const)
     : null;
 
+  // JSON-LD: percorso Home > Certificazioni > certificazione, sugli URL canonici.
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "CertifyQuiz", path: lang === "en" ? "/" : `/${lang}` },
+      { name: CERT_LIST_LABEL[lang], path: certificationsPath(lang) },
+      { name: pageTitle, path: certPath(lang, data.slug) },
+    ].map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.path}`,
+    })),
+  };
+
   // JSON-LD: FAQPage — solo le FAQ con sia domanda che risposta, e solo se la
   // sezione FAQ è effettivamente visibile in pagina (stessa condizione sotto)
   const faqForLd = faq.filter((f) => f.q && f.a);
@@ -378,6 +402,7 @@ const pageTopics =
     <>
       {courseLd && <StructuredData id={`ld-cert-course-${data.slug}`} data={courseLd} />}
       {faqLd && <StructuredData id={`ld-cert-faq-${data.slug}`} data={faqLd} />}
+      <StructuredData id={`ld-cert-breadcrumb-${data.slug}`} data={breadcrumbLd} />
       <div className="min-h-screen bg-blue-50 flex flex-col items-center pt-6 md:pt-[12vh] md:pb-12 px-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden p-6">
         {/* Header titolo + logo */}
@@ -401,7 +426,7 @@ const pageTopics =
           <div className="max-w-full">
             <h1 className="text-3xl font-bold text-blue-900 mb-2 leading-tight">{pageTitle}</h1>
             {levelText && (
-              <span className="inline-block bg-orange-400 text-white text-sm font-semibold px-3 py-1 rounded-full">
+              <span className="inline-block bg-orange-700 text-white text-sm font-semibold px-3 py-1 rounded-full">
                 🎓 {levelText}
               </span>
             )}

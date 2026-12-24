@@ -329,7 +329,9 @@ export const LEGAL_PAGES = {
 export type LegalKey = keyof typeof LEGAL_PAGES;
 
 export function legalPath(lang: Locale, key: LegalKey) {
-  return `/${lang}/${LEGAL_PAGES[key][lang]}`;
+  // EN e' alla radice: /en/privacy ecc. passavano da un redirect su ogni pagina del sito.
+  const slug = LEGAL_PAGES[key][lang];
+  return lang === "en" ? `/${slug}` : `/${lang}/${slug}`;
 }
 
 // === Helper dizionario ===
