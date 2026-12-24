@@ -7,6 +7,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useAuth } from "@/components/auth/AuthProvider";
 
 import QuizEngine from '@/components/quiz/QuizEngine';
+import { QUIZ_LOADING_COPY } from '@/lib/quiz-loading-copy';
 import type { Locale, Question as UiQuestion } from '@/lib/quiz-types';
 import { withLang } from '@/lib/i18n';
 
@@ -28,7 +29,6 @@ import { recordQuizResult } from '@/lib/quiz-result-save';
 import SaveResultBanner from '@/components/quiz/SaveResultBanner';
 
 import { getExamSpecForCert } from '@/lib/exam-specs';
-import { QUIZ_LOADING_COPY } from '@/lib/quiz-loading-copy';
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from '@/lib/apple-device-support-release';
 
 /* --------------------------- normalize API → UI -------------------------- */

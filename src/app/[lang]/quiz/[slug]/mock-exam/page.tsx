@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 
 import QuizEngine from "@/components/quiz/QuizEngine";
+import { QUIZ_LOADING_COPY } from "@/lib/quiz-loading-copy";
 import type { Locale, Question as UiQuestion } from "@/lib/quiz-types";
 import { withLang } from "@/lib/i18n";
 import { getQuizCertId, resolveQuizCertSlug } from "@/lib/cert-ids";
@@ -22,7 +23,6 @@ import SaveResultBanner from "@/components/quiz/SaveResultBanner";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getExamSpecForCert } from "@/lib/exam-specs";
-import { QUIZ_LOADING_COPY } from "@/lib/quiz-loading-copy";
 import { rethrowMockExamLoadError } from "@/lib/mock-exam-errors";
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from "@/lib/apple-device-support-release";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
