@@ -16,22 +16,22 @@ type Cert = { slug: string; name: string; fromPriceMinor: number; currency: stri
 const TEXT = {
   it: {
     title: "Preferisci pagare una volta sola?",
-    body: "Per alcune certificazioni puoi accedere a tutti i contenuti di quella certificazione con un pagamento unico.",
+    body: "Per alcune certificazioni trovi pacchetti dedicati con un pagamento unico, senza rinnovo. La scheda di ogni pacchetto indica cosa include e quanto dura.",
     from: "da",
   },
   en: {
     title: "Prefer to pay once?",
-    body: "For some certifications you can access all the content of that certification with a single one-time payment.",
+    body: "Some certifications have dedicated packages with a one-time payment and no renewal. Each package card shows what is included and how long access lasts.",
     from: "from",
   },
   fr: {
     title: "Vous préférez payer une seule fois ?",
-    body: "Pour certaines certifications, vous pouvez accéder à tout le contenu de cette certification avec un paiement unique.",
+    body: "Certaines certifications ont des packs dédiés, en paiement unique et sans renouvellement. La fiche de chaque pack indique son contenu et la durée de l'accès.",
     from: "à partir de",
   },
   es: {
     title: "¿Prefieres pagar una sola vez?",
-    body: "Para algunas certificaciones puedes acceder a todo el contenido de esa certificación con un pago único.",
+    body: "Algunas certificaciones tienen paquetes propios con un pago único, sin renovación. La ficha de cada paquete indica qué incluye y cuánto dura el acceso.",
     from: "desde",
   },
 } as const;

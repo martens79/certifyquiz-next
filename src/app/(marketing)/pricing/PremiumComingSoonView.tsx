@@ -204,7 +204,7 @@ const COPY: Record<Lang, CopyEntry> = {
     plans: [
       ...(WEEKLY_ENABLED ? [{ id: "premium_weekly" as const, label: "Settimanale", price: "3,99\u20ac", perMonth: "3,99\u20ac ogni 7 giorni" }] : []),
       { id: "premium_monthly", label: "Mensile", price: "9,99€", perMonth: "9,99€/mese", trialBadge: "3gg gratis" },
-      { id: "premium_annual", label: "Annuale", price: "59,90€", perMonth: "Pagamento unico per 12 mesi", badge: "Risparmi il 50%", equivalent: "≈ 4,99€/mese", popular: true },
+      { id: "premium_annual", label: "Annuale", price: "59,90€", perMonth: "59,90€ ogni 12 mesi", badge: "Risparmi il 50%", equivalent: "≈ 4,99€/mese", popular: true },
     ],
     cta: "Inizia Premium",
     ctaLoading: "Apertura checkout...",
@@ -221,7 +221,7 @@ const COPY: Record<Lang, CopyEntry> = {
     resumeExpired: "La sessione è scaduta. Accedi di nuovo e premi il pulsante Premium.",
     pizzaLine: "Scegli il mensile per provare senza addebito per 3 giorni, oppure risparmia il 50% con l'annuale.",
     finalLine: "Scegli il piano più adatto al tempo che ti separa dall'esame.",
-    popularLabel: "Più popolare",
+    popularLabel: "Costo mensile più basso",
     features: [
       { h: "Spiegazioni complete", p: "Sblocca tutte le spiegazioni per capire davvero gli errori e non limitarti a memorizzare." },
       { h: "Mock Review", p: "Dopo ogni simulazione rivedi domanda per domanda la tua risposta e quella corretta, per capire dove hai perso punti." },
@@ -272,7 +272,7 @@ const COPY: Record<Lang, CopyEntry> = {
     plans: [
       ...(WEEKLY_ENABLED ? [{ id: "premium_weekly" as const, label: "Semanal", price: "3,99\u20ac", perMonth: "3,99\u20ac cada 7 d\u00edas" }] : []),
       { id: "premium_monthly", label: "Mensual", price: "9,99€", perMonth: "9,99€/mes", trialBadge: "3 días gratis" },
-      { id: "premium_annual", label: "Anual", price: "59,90€", perMonth: "Pago único por 12 meses", badge: "Ahorra el 50%", equivalent: "≈ 4,99€/mes", popular: true },
+      { id: "premium_annual", label: "Anual", price: "59,90€", perMonth: "59,90€ cada 12 meses", badge: "Ahorra el 50%", equivalent: "≈ 4,99€/mes", popular: true },
     ],
     cta: "Empezar Premium",
     ctaLoading: "Abriendo checkout...",
@@ -289,7 +289,7 @@ const COPY: Record<Lang, CopyEntry> = {
     resumeExpired: "La sesión ha caducado. Inicia sesión de nuevo y pulsa el botón Premium.",
     pizzaLine: "Elige el plan mensual para probar 3 días sin cargo o ahorra un 50% con el anual.",
     finalLine: "Elige el plan que mejor se adapta al tiempo que falta para tu examen.",
-    popularLabel: "Más popular",
+    popularLabel: "Coste mensual más bajo",
     features: [
       { h: "Explicaciones completas", p: "Desbloquea todas las explicaciones para entender de verdad tus errores y no solo memorizar." },
       { h: "Mock Review", p: "Tras cada simulacro revisa pregunta por pregunta tu respuesta y la correcta para saber dónde perdiste puntos." },
@@ -340,7 +340,7 @@ const COPY: Record<Lang, CopyEntry> = {
     plans: [
       ...(WEEKLY_ENABLED ? [{ id: "premium_weekly" as const, label: "Weekly", price: "\u20ac3.99", perMonth: "\u20ac3.99 every 7 days" }] : []),
       { id: "premium_monthly", label: "Monthly", price: "€9.99", perMonth: "€9.99/month", trialBadge: "3 days free" },
-      { id: "premium_annual", label: "Annual", price: "€59.90", perMonth: "One payment for 12 months", badge: "Save 50%", equivalent: "≈ €4.99/month", popular: true },
+      { id: "premium_annual", label: "Annual", price: "€59.90", perMonth: "€59.90 every 12 months", badge: "Save 50%", equivalent: "≈ €4.99/month", popular: true },
     ],
     cta: "Start Premium",
     ctaLoading: "Opening checkout...",
@@ -357,7 +357,7 @@ const COPY: Record<Lang, CopyEntry> = {
     resumeExpired: "Your session expired. Log in again and press the Premium button.",
     pizzaLine: "Choose monthly to try Premium for 3 days with no charge, or save 50% with annual.",
     finalLine: "Choose the plan that best fits the time left before your exam.",
-    popularLabel: "Most popular",
+    popularLabel: "Lowest monthly cost",
     features: [
       { h: "Full explanations", p: "Unlock every explanation so you can actually understand mistakes instead of just memorizing answers." },
       { h: "Mock Review", p: "After every mock exam, go through each question with your answer and the correct one to see where you lost points." },
@@ -408,7 +408,7 @@ const COPY: Record<Lang, CopyEntry> = {
     plans: [
       ...(WEEKLY_ENABLED ? [{ id: "premium_weekly" as const, label: "Hebdomadaire", price: "3,99\u20ac", perMonth: "3,99\u20ac tous les 7 jours" }] : []),
       { id: "premium_monthly", label: "Mensuel", price: "9,99€", perMonth: "9,99€/mois", trialBadge: "3j gratuits" },
-      { id: "premium_annual", label: "Annuel", price: "59,90€", perMonth: "Paiement unique pour 12 mois", badge: "Économisez 50%", equivalent: "≈ 4,99€/mois", popular: true },
+      { id: "premium_annual", label: "Annuel", price: "59,90€", perMonth: "59,90€ tous les 12 mois", badge: "Économisez 50%", equivalent: "≈ 4,99€/mois", popular: true },
     ],
     cta: "Commencer Premium",
     ctaLoading: "Ouverture du checkout...",
@@ -425,7 +425,7 @@ const COPY: Record<Lang, CopyEntry> = {
     resumeExpired: "Votre session a expiré. Reconnectez-vous et appuyez sur le bouton Premium.",
     pizzaLine: "Choisissez le mensuel pour essayer 3 jours sans débit, ou économisez 50% avec l'annuel.",
     finalLine: "Choisissez l'offre adaptée au temps qu'il vous reste avant l'examen.",
-    popularLabel: "Le plus populaire",
+    popularLabel: "Coût mensuel le plus bas",
     features: [
       { h: "Explications complètes", p: "Débloquez toutes les explications pour vraiment comprendre vos erreurs." },
       { h: "Mock Review", p: "Après chaque examen blanc, revoyez chaque question avec votre réponse et la bonne réponse pour voir où vous avez perdu des points." },

@@ -47,7 +47,8 @@
       "fix/content-updates-opt-in": false,
       "feat/end-of-year-sale-2026": false,
       "release/dp900": false,
-      "release/ai103": false
+      "release/ai103": false,
+      "audit/testi-offerta-20261224": false
     }
   }
 }

@@ -34,10 +34,10 @@ export function packageDisplayName(
 
 const TAGLINE: Record<PackageKind, Record<Locale, string>> = {
   complete: {
-    it: "Tutto per superare l'esame: teoria, pratica e simulazioni con correzione",
-    en: "Everything to pass the exam: theory, practice and reviewed simulations",
-    fr: "Tout pour réussir l'examen : théorie, pratique et simulations corrigées",
-    es: "Todo para aprobar el examen: teoría, práctica y simulaciones corregidas",
+    it: "Tutto per prepararti all'esame: teoria, pratica e simulazioni con correzione",
+    en: "Everything to prepare for the exam: theory, practice and reviewed simulations",
+    fr: "Tout pour préparer l'examen : théorie, pratique et simulations corrigées",
+    es: "Todo para preparar el examen: teoría, práctica y simulaciones corregidas",
   },
   study: {
     it: "Banca domande, spiegazioni complete e materiale di studio",
