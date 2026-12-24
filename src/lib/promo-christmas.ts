@@ -23,8 +23,8 @@ export function christmasMetadata(lang: Locale) {
     alternates: {
       canonical: SITE + CHRISTMAS_PATH[lang],
       languages: {
-        "en-US": SITE + CHRISTMAS_PATH.en, "it-IT": SITE + CHRISTMAS_PATH.it,
-        "fr-FR": SITE + CHRISTMAS_PATH.fr, "es-ES": SITE + CHRISTMAS_PATH.es,
+        en: SITE + CHRISTMAS_PATH.en, it: SITE + CHRISTMAS_PATH.it,
+        fr: SITE + CHRISTMAS_PATH.fr, es: SITE + CHRISTMAS_PATH.es,
         "x-default": SITE + CHRISTMAS_PATH.en,
       },
     },
