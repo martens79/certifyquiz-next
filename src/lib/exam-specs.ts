@@ -142,6 +142,8 @@ export const MOCK_ONLY_EXAM_SPECS_BY_CERT_ID: Record<number, ExamSpec> = {
   41: { questions: 60, durationSec: 90 * 60 },
   // 53 — Professional Scrum Master I
   53: { questions: 80, durationSec: 60 * 60 },
+  // 72 — AZ-802: 120 minuti d'esame (Microsoft Learn); 50 domande e' una scelta di prodotto. Richiede la PR backend #205.
+  72: { questions: 50, durationSec: 120 * 60 },
   // 77 — CompTIA PenTest+ (massimo 90 domande)
   77: { questions: 90, durationSec: 165 * 60 },
 };
