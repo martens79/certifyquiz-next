@@ -143,3 +143,16 @@ test("accessibilita': etichette tradotte e bersagli di almeno 24px nel carosello
   assert.match(read("src/components/home/HomeFeatureCarousel.tsx"), /className="flex h-6 min-w-6/);
   assert.match(read("src/components/blog/PortableTextComponents.tsx"), /h1: \(\{ children \}\) => \(\s*<h2/);
 });
+
+test("pagine 404 e di errore: testi completi e diversi nelle quattro lingue", async () => {
+  const { ERROR_COPY, errorLocale } = await import("../src/lib/error-copy");
+  const langs = ["it", "en", "fr", "es"] as const;
+  for (const key of Object.keys(ERROR_COPY.en) as (keyof typeof ERROR_COPY.en)[]) {
+    const values = langs.map((l) => ERROR_COPY[l][key]);
+    assert.ok(values.every((v) => v.trim().length > 0), key);
+    assert.equal(new Set(values).size, 4, key);
+  }
+  assert.equal(errorLocale("es"), "es");
+  assert.equal(errorLocale("certifications"), "en");
+  assert.equal(errorLocale(undefined), "en");
+});
