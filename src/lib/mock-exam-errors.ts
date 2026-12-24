@@ -12,7 +12,7 @@ const BLUEPRINT_UNAVAILABLE: Record<Locale, string> = {
 export function getMockExamLoadError(error: unknown, lang: Locale): string | null {
   const detail = (error as { detail?: { code?: unknown } } | null)?.detail;
   if (detail?.code === "MOCK_EXAM_FIRST_PACKAGE_UNAVAILABLE") return APPLE_DEVICE_SUPPORT_MOCK_NOTICE[lang];
-  return detail?.code === "CEH_BLUEPRINT_POOL_TOO_SMALL"
+  return detail?.code === "CEH_BLUEPRINT_POOL_TOO_SMALL" || detail?.code === "ACSP_BLUEPRINT_POOL_TOO_SMALL" || detail?.code === "ACSP_BLUEPRINT_INVALID_SELECTION"
     ? BLUEPRINT_UNAVAILABLE[lang] ?? BLUEPRINT_UNAVAILABLE.en
     : null;
 }

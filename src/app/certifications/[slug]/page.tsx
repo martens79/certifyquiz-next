@@ -9,6 +9,7 @@ import { getCertBySlug as getRegistryCertBySlug } from "@/certifications/registr
 import { P1_LANDING_OVERRIDES } from "@/certifications/editorial/p1-landing-overrides";
 import { isCertificationIndexable } from "@/lib/seo/certification-indexability";
 import { resolveQuestionCountTokens } from "@/lib/question-count-tokens";
+import AppleDeviceSupport from "@/certifications/data/apple-device-support";
 
 // Robots and canonical metadata depend on live, per-language inventory.
 // Keep the route cached, but never retain an obsolete publication decision
@@ -51,6 +52,10 @@ const P1_SEO_OVERRIDES: Record<string, { title?: string; description?: string }>
 
 const SEO_OVERRIDES: Record<string, { title?: string; description?: string }> = {
   ...P1_SEO_OVERRIDES,
+  "apple-device-support": {
+    title: `${AppleDeviceSupport.metaTitle!.en} | CertifyQuiz`,
+    description: AppleDeviceSupport.metaDescription!.en,
+  },
   "microsoft-sql-server": {
     title: "SQL Server Certification – Practice Test 2026 | CertifyQuiz",
     description:
