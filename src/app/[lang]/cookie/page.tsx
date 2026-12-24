@@ -1,6 +1,10 @@
 // src/app/[lang]/cookie/page.tsx
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import CookiePreferences from "@/components/legal/CookiePreferences";
+
+// Data dell'ultima modifica reale del testo, per lingua: va aggiornata a mano insieme al testo.
+const UPDATED: Record<"it" | "en" | "fr" | "es", string> = { it: "2026-09-12", en: "2026-09-12", fr: "2026-12-24", es: "2026-12-24" };
 
 type Lang = "it" | "en" | "fr" | "es";
 const ALL: Lang[] = ["it", "en", "fr", "es"];
@@ -56,8 +60,8 @@ const T = {
   typesTxt: {
     it: "• Cookie tecnici: necessari al funzionamento del sito.\n• Cookie analitici: per raccogliere dati statistici anonimi.\n• Cookie di terze parti: per funzionalità aggiuntive (es. social media, video, pubblicità).",
     en: "• Technical cookies: necessary for site functionality.\n• Analytics cookies: to collect anonymous statistical data.\n• Third-party cookies: for additional features (e.g. social media, videos, advertising).",
-    fr: "• Cookies techniques : nécessaires au fonctionnement du site.\n• Cookies analytiques : pour collecter des données statistiques anonymes.\n• Cookies tiers : pour des fonctionnalités supplémentaires (par ex. réseaux sociaux, vidéos, publicité).",
-    es: "• Cookies técnicos: necesarios para el funcionamiento del sitio.\n• Cookies analíticos: para recopilar datos estadísticos anónimos.\n• Cookies de terceros: para funcionalidades adicionales (p. ej., redes sociales, videos, publicidad).",
+    fr: "• Cookies techniques : nécessaires au fonctionnement du site.\n• Cookies analytiques : Google Analytics, uniquement avec votre consentement.\n• Services tiers : Cloudflare Turnstile lors de l’inscription (protection contre les robots) et Stripe lors du paiement.\nVotre choix n’autorise pas les finalités publicitaires.",
+    es: "• Cookies técnicas: necesarias para el funcionamiento del sitio.\n• Cookies analíticas: Google Analytics, solo con tu consentimiento.\n• Servicios de terceros: Cloudflare Turnstile en el registro (protección contra bots) y Stripe en el pago.\nTu elección no autoriza fines publicitarios.",
   },
   manage: {
     it: "Gestione dei cookie",
@@ -125,7 +129,7 @@ export async function generateMetadata(
       it: "Cookie Policy di CertifyQuiz: uso dei cookie tecnici, analitici e di terze parti, gestione preferenze e contatti.",
       en: "CertifyQuiz Cookie Policy: use of technical, analytics and third-party cookies, preference management and contacts.",
       fr: "Politique relative aux cookies de CertifyQuiz : cookies techniques, analytiques et tiers, gestion des préférences et contacts.",
-      es: "Política de Cookies de CertifyQuiz: cookies técnicos, analíticos y de terceros, gestión de preferencias y contactos.",
+      es: "Política de Cookies de CertifyQuiz: cookies técnicas, analíticas y servicios de terceros, gestión de preferencias y contactos.",
     }[lang],
     alternates: {
       canonical: `${SITE}${PATH_BY_LANG[lang]}`,
@@ -153,13 +157,12 @@ export default async function CookiePage(
 ) {
   const { lang: raw } = await props.params;
   const lang: Lang = ALL.includes(raw) ? raw : "it";
-  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-10 text-slate-800">
       <h1 className="text-2xl font-bold">{getLabel(T.title, lang)}</h1>
       <p className="mt-1 text-xs text-slate-500">
-        {getLabel(T.updated, lang)} {today}
+        {getLabel(T.updated, lang)} {UPDATED[lang]}
       </p>
 
       <Section>{getLabel(T.intro, lang)}</Section>
@@ -171,7 +174,10 @@ export default async function CookiePage(
           </p>
         ))}
       </Section>
-      <Section title={getLabel(T.manage, lang)}>{getLabel(T.manageTxt, lang)}</Section>
+      <Section title={getLabel(T.manage, lang)}>
+        {getLabel(T.manageTxt, lang)}
+        <CookiePreferences lang={lang} />
+      </Section>
       <Section title={getLabel(T.changes, lang)}>{getLabel(T.changesTxt, lang)}</Section>
       <Section title={getLabel(T.contacts, lang)}>{getLabel(T.contactsTxt, lang)}</Section>
     </main>

@@ -2,6 +2,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+// Data dell'ultima modifica reale del testo: va aggiornata a mano insieme al testo.
+const UPDATED = "2026-09-12";
+
 type Lang = "it" | "en" | "fr" | "es";
 const ALL: Lang[] = ["it", "en", "fr", "es"];
 
@@ -237,7 +240,6 @@ export default async function PrivacyPage(
 ) {
   const { lang: raw } = await props.params;
   const lang: Lang = ALL.includes(raw) ? raw : "it";
-  const today = new Date().toISOString().slice(0, 10);
 
   const L = T;
 
@@ -245,7 +247,7 @@ export default async function PrivacyPage(
     <main className="mx-auto max-w-3xl px-6 py-10 text-slate-800">
       <h1 className="text-2xl font-bold">{getLabel(L.title, lang)}</h1>
       <p className="mt-1 text-xs text-slate-500">
-        {getLabel(L.updated, lang)} {today}
+        {getLabel(L.updated, lang)} {UPDATED}
       </p>
 
       <p className="mt-4">{getLabel(L.intro, lang)}</p>

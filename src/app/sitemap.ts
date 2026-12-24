@@ -31,9 +31,9 @@ const CERT_SEGMENT_BY_LANG: Record<Lang, string> = {
 
 const staticPages: Record<Lang, string[]> = {
   it: ["privacy", "termini", "cookie"],
-  es: ["privacy", "terms", "cookies"],
+  es: ["privacy", "terms", "cookie"],
   en: ["privacy", "terms", "cookies"],
-  fr: ["privacy", "terms", "cookies"],
+  fr: ["privacy", "terms", "cookie"],
 };
 
 const BLOG_SEGMENT_BY_LANG: Record<Lang, string> = {
