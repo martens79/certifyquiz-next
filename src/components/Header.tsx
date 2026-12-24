@@ -392,6 +392,13 @@ type QuickItem = { href: string; label: string; icon: ReactNode; onClick?: () =>
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
 
+const SEARCH_LABEL: Record<Locale, string> = {
+  it: "Cerca certificazioni",
+  en: "Search certifications",
+  fr: "Rechercher une certification",
+  es: "Buscar certificaciones",
+};
+
 export default function Header({ lang }: Props) {
   const t = dict[lang];
   const ui = UI[lang];
@@ -701,8 +708,8 @@ useEffect(() => {
 
             <Link
               href={certsHref}
-              aria-label="Search certifications"
-              title="Search certifications"
+              aria-label={SEARCH_LABEL[lang]}
+              title={SEARCH_LABEL[lang]}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-gray-300 bg-white hover:bg-gray-50"
               onClick={() => setOpenDrawer(false)}
             >
@@ -720,7 +727,7 @@ useEffect(() => {
 
             <Link
               href={certsHref}
-              aria-label="Search certifications"
+              aria-label={SEARCH_LABEL[lang]}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 bg-white hover:bg-gray-50"
               onClick={() => setOpenDrawer(false)}
             >

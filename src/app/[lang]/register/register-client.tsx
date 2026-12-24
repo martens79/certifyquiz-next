@@ -292,9 +292,9 @@ export default function RegisterPageClient() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-800 to-blue-600 px-4">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
-        <h2 className="text-2xl font-bold text-blue-600 flex items-center gap-2 mb-6">
+        <h1 className="text-2xl font-bold text-blue-600 flex items-center gap-2 mb-6">
           🔐 {String(getLabel({ it: 'Registrati', en: 'Register' }, lang))}
-        </h2>
+        </h1>
 
         {conversion.source === CHECKOUT_SOURCE && (
           <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-testid="checkout-auth-banner">

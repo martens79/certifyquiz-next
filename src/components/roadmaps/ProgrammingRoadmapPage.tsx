@@ -112,7 +112,7 @@ export default function ProgrammingRoadmapPage({
         <h2 className="text-2xl font-extrabold">{t.compareTitle}</h2>
         <p className="mt-2 text-slate-700 leading-relaxed">{t.compareIntro}</p>
 
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 overflow-x-auto" tabIndex={0}>
           <table className="w-full border-collapse">
             <thead>
               <tr className="text-left">

@@ -172,7 +172,7 @@ function Card({
 
       <span
         className={`mt-0.5 text-xs leading-snug ${
-          tone === "primary" ? "text-blue-100" : "text-slate-600"
+          tone === "primary" ? "text-white" : "text-slate-600"
         }`}
       >
         {desc}

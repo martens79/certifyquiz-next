@@ -4359,7 +4359,7 @@ return (
 
           <button
             type="button"
-            className={`order-3 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 leading-tight rounded-lg bg-emerald-500 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed sm:order-none sm:min-h-0 sm:min-w-[auto] sm:w-full sm:flex-initial sm:px-4 sm:py-2 sm:leading-normal ${
+            className={`order-3 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 leading-tight rounded-lg bg-emerald-700 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed sm:order-none sm:min-h-0 sm:min-w-[auto] sm:w-full sm:flex-initial sm:px-4 sm:py-2 sm:leading-normal ${
               !canGoNext && (isTestLike || idx === questions.length - 1) ? 'hidden sm:block' : ''
             }`}
             onClick={next}
@@ -4428,7 +4428,7 @@ return (
           {blockReview ? null : isTestLike ? (
             <button
               type="button"
-              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-red-500 text-sm font-semibold leading-tight sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
+              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-red-600 text-sm font-semibold leading-tight sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
               onClick={() => doFinish(false)}
             >
               {isAssessment
@@ -4444,7 +4444,7 @@ return (
           ) : idx === questions.length - 1 ? (
             <button
               type="button"
-              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-emerald-500 text-sm font-semibold leading-tight text-white sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
+              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-emerald-700 text-sm font-semibold leading-tight text-white sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
               onClick={() => doFinish(false)}
             >
               {lang === "it"

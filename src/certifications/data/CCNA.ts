@@ -33,6 +33,13 @@ const CCNA = {
         title: "Preguntas CCNA 200-301 2026: Test de Práctica",
       },
     },
+    note: {
+      it: "L'esame v1.1 si può sostenere fino al 2 febbraio 2027. Dal 3 febbraio 2027 Cisco passa alla versione 2.0, con lo stesso codice 200-301.",
+      // Landing CCNA inglese: nessuna modifica di contenuto senza decisione esplicita (testo pronto nella PR dedicata).
+      en: "",
+      fr: "L'examen v1.1 peut être passé jusqu'au 2 février 2027. À partir du 3 février 2027, Cisco passe à la version 2.0, avec le même code 200-301.",
+      es: "El examen v1.1 se puede realizar hasta el 2 de febrero de 2027. A partir del 3 de febrero de 2027 Cisco pasa a la versión 2.0, con el mismo código 200-301.",
+    },
     domains: [
       { name: "Network Fundamentals", percentage: 20 },
       { name: "Network Access", percentage: 20 },

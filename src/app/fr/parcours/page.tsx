@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { buildHubMetadata } from "@/lib/seo/hub-metadata";
+
+export const metadata = buildHubMetadata("learningPaths", "fr");
 
 const roadmapItems = [
   {

@@ -18,6 +18,12 @@ const ITIL_4_FOUNDATION = {
     officialExamPageUrl:
       "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565",
     lastVerifiedAt: "2026-08-20",
+    note: {
+      it: "PeopleCert ha pubblicato ITIL (Version 5) nel 2026. ITIL 4 Foundation resta disponibile: il piano attuale prevede il ritiro dei moduli ITIL 4 il 31 dicembre 2027.",
+      en: "PeopleCert released ITIL (Version 5) in 2026. ITIL 4 Foundation is still available: the current plan is to retire the ITIL 4 modules on December 31, 2027.",
+      fr: "PeopleCert a publié ITIL (Version 5) en 2026. ITIL 4 Foundation reste disponible : le plan actuel prévoit le retrait des modules ITIL 4 le 31 décembre 2027.",
+      es: "PeopleCert publicó ITIL (Version 5) en 2026. ITIL 4 Foundation sigue disponible: el plan actual prevé la retirada de los módulos de ITIL 4 el 31 de diciembre de 2027.",
+    },
     domains: [
       { name: "Understand the key concepts of service management" },
       { name: "Understand how the ITIL guiding principles can help an organization adopt and adapt service management" },
