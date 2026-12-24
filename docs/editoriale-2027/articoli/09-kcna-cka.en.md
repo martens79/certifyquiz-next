@@ -48,7 +48,7 @@ Nearly half the exam is fundamentals: pods, deployments, services, namespaces an
 - You work in product, presales or management and need to follow what the engineers say.
 - You plan to take CKA, but prefer two smaller steps.
 
-There's a bonus. Passing CKA renews a KCNA that's still active, so the second exam saves you from retaking the first.
+There's a bonus. If you've ever held KCNA, passing CKA or CKAD brings it up to date, even if it has expired. Passing CKA without KCNA doesn't give you KCNA, though.
 
 ## When to go straight to CKA
 
@@ -105,3 +105,4 @@ With some technical background, allow three to six weeks for KCNA. CKA takes sev
 - [CertDirectory: KCNA format and domains](https://certdirectory.io/blog/kcna-exam-guide-domains-format-and-a-four-week-plan)
 - [Gnoseed: KCNA and CKA compared](https://gnoseed.com/guides/kcna-vs-cka)
 - [Linux Foundation certification catalog](https://training.linuxfoundation.org/certification-catalog/)
+- [Linux Foundation: CARE renewal program](https://training.linuxfoundation.org/care-program/)

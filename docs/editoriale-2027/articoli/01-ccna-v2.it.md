@@ -79,7 +79,7 @@ Se hai sbagliato la prima, il punto da ripassare è la scelta della rotta, che p
 
 Oggi la banca domande [CCNA di CertifyQuiz](/it/certificazioni/ccna) segue la **v1.1**. È adatta a chi sostiene l'esame entro il 2 febbraio e resta utile per la parte comune alle due versioni. Non copre ancora le novità elencate sopra: per quelle parti dal programma ufficiale.
 
-Se non sai da dove cominciare, il [percorso di studio CCNA](/it/study-path/ccna) parte da un test e ti indica gli argomenti deboli. Per l'IP addressing c'è la [guida al subnetting](/it/blog/subnetting-ccna-spiegato-semplice-guida-pratica-2026-or-certifyquiz).
+Se non sai da dove cominciare, il [percorso di studio CCNA](/it/study-path/ccna) parte da un test e ti indica gli argomenti deboli. Per l'indirizzamento IP c'è la [guida al subnetting](/it/blog/subnetting-ccna-spiegato-semplice-guida-pratica-2026-or-certifyquiz).
 
 ## Domande frequenti
 

@@ -48,7 +48,7 @@ Casi la mitad del examen son fundamentos: pods, deployments, services, namespace
 - Eres responsable de producto, preventa o gestión y necesitas entender a tu equipo técnico.
 - Vas a hacer CKA, pero prefieres dividir el esfuerzo en dos etapas.
 
-Hay una ventaja añadida: aprobar CKA renueva una KCNA que siga activa. Así, el segundo examen no te obliga a repetir el primero.
+Hay una ventaja añadida: si alguna vez obtuviste KCNA, aprobar CKA o CKAD la pone al día, aunque haya caducado. Eso sí, aprobar CKA sin haber tenido KCNA no te da KCNA.
 
 ## Cuándo ir directo a CKA
 
@@ -103,3 +103,4 @@ Con base técnica, entre tres y seis semanas para KCNA. Para CKA, cuenta varios 
 - [CertDirectory: formato y dominios de KCNA](https://certdirectory.io/blog/kcna-exam-guide-domains-format-and-a-four-week-plan)
 - [Gnoseed: KCNA y CKA comparadas](https://gnoseed.com/guides/kcna-vs-cka)
 - [Linux Foundation: certificaciones](https://training.linuxfoundation.org/certification-catalog/)
+- [Linux Foundation: programa de renovación CARE](https://training.linuxfoundation.org/care-program/)
