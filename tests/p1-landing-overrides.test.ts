@@ -64,7 +64,10 @@ test("overlay: nessuna affermazione di mercato non documentata, nessun link HTTP
 test("overlay: i codici d'esame ritirati compaiono solo come ritirati", () => {
   const retired = /AZ-80[01]|AZ-204|PT0-002/;
   for (const [slug, override] of Object.entries(P1_LANDING_OVERRIDES)) {
-    for (const text of strings(override.extraContent)) {
+    // Il titolo di una sezione si giudica insieme al suo testo: "AZ-204 e C#" e' corretto se sotto si dice che e' ritirato.
+    const { guideSections, ...rest } = override.extraContent!;
+    const sections = LANGS.flatMap((lang) => (guideSections?.[lang] ?? []).map((section) => strings(section).join(" ")));
+    for (const text of [...strings(rest), ...sections]) {
       if (!retired.test(text)) continue;
       assert.match(text, /prepara ad AZ-204\?|prépare-t-il à AZ-204|prepara para AZ-204\?|prepare for AZ-204\?|retir|ritirat|ancora valid|still current|encore valable|siguen vigentes|replaced|sostitu|remplac|sustitu|not AZ-204|non è AZ-204|n'est pas|no es|does not prepare|non prepara|ne prépare|no prepara|did not|non preparava|n'y préparait|no preparaba|AZ-802|AZ-204 \(|PT0-003 only|solo PT0-003|que PT0-003|solo de PT0-003/i, `${slug}: ${text.slice(0, 120)}`);
     }
