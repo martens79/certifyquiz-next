@@ -86,8 +86,8 @@ test("blueprint matches the official guide in force since 2026-08-12", () => {
   }
 });
 
-test("the exam simulation spec is untouched (certification 35 still uses the fallback)", () => {
-  assert.deepEqual(getExamSpecForCert(35, 90), { questions: 60, durationSec: 3600 });
+test("the exam simulation spec matches the backend blueprint (50 questions, 90 minutes)", () => {
+  assert.deepEqual(getExamSpecForCert(35, 90), { questions: 50, durationSec: 5400 });
 });
 
 test("page copy: four complete languages and SEO lengths", () => {
