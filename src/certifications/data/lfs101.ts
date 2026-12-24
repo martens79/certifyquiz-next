@@ -61,10 +61,10 @@ const LFS101: CertificationData = {
       es: "Fuentes oficiales",
     },
     currentCertificationHeading: {
-      it: "Che cos'è LFS101 e che cosa non è",
-      en: "What LFS101 is, and what it is not",
-      fr: "Ce qu'est LFS101 et ce qu'il n'est pas",
-      es: "Qué es LFS101 y qué no es",
+      it: "Che cos'è LFS101",
+      en: "What LFS101 is",
+      fr: "Ce qu'est LFS101",
+      es: "Qué es LFS101",
     },
     currentCertification: {
       it: [

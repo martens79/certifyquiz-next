@@ -4,6 +4,10 @@
 // - SEO pages: EN senza /en, altre lingue con /{lang}
 // - Quiz: SEMPRE con /{lang} (EN incluso)
 
+import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
+import { getActiveContentBadges } from "@/lib/content-update-badges";
+import { getContentUpdates } from "@/lib/server/content-updates";
+import { normalizeSlug } from "@/lib/cert-slug";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -432,6 +436,9 @@ export default async function CategoryPage({ params }: Props) {
 
   const meta = CATEGORY_META[key];
   const css = getCategoryStyle(key);
+  const updateLabels = new Map(
+    getActiveContentBadges(lang, new Date(), await getContentUpdates()).map((b) => [b.slug, b.label]),
+  );
 
   const roadmapKey = ROADMAP_BY_CATEGORY[key];
 
@@ -578,6 +585,10 @@ const certSlugs =
 <p className="mt-1 text-sm opacity-80 leading-snug">
   {getCertCardDesc(slug, currentLang)}
 </p>
+
+{updateLabels.get(normalizeSlug(slug)) ? (
+  <ContentUpdateBadge label={updateLabels.get(normalizeSlug(slug))!} className="mt-2" />
+) : null}
 
 <p className="mt-3 text-sm underline underline-offset-4 opacity-70">
   {ctaCert}

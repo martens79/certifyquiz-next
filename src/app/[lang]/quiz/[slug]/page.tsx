@@ -12,6 +12,7 @@ import TopicAccessBadge from "@/components/topics/TopicAccessBadge";
 import FreePoolNotice from "@/components/topics/FreePoolNotice";
 import { INDUSTRIAL_AUTOMATION_CERT_SLUG, INDUSTRIAL_AUTOMATION_LANGS, PLC_FREE_QUESTION_COUNT } from "@/lib/industrial-automation";
 import { getCertBySlug as getDatabaseCertBySlug } from "@/lib/data";
+import { resolveQuizCertSlug } from "@/lib/cert-ids";
 import { getCategoryStyle, CERT_CATEGORY_BY_SLUG } from "@/lib/certs";
 import { locales, isLocale, type Locale } from "@/lib/i18n";
 import { categoryPath, type CategoryKey } from "@/lib/paths";
@@ -234,7 +235,7 @@ function resolveQuizSlug(inputRaw: string): string {
     "eipass-basic": "eipass",
   };
 
-  return ALIASES[input] ?? input;
+  return resolveQuizCertSlug(ALIASES[input] ?? input);
 }
 
 function categoryLabel(key: CategoryKey, lang: Locale) {

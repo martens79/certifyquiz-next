@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { dict, type Locale, legalPath } from "@/lib/i18n";
 import { getUser, onUserChange, type MinimalUser } from "@/lib/auth";
+import { WITHDRAW_LABEL, WITHDRAW_PATH } from "@/lib/withdrawal";
 
 type Status = "idle" | "loading" | "ok" | "err";
 
@@ -301,8 +302,21 @@ export default function Footer({ lang }: { lang: Locale }) {
         </div>
       </div>
 
-      {/* Bottom bar */}
+      {/* Funzione di recesso (art. 54-bis Codice del consumo): sempre visibile, su ogni pagina e anche senza account. */}
       <div className="border-t">
+        <div className="mx-auto flex max-w-6xl justify-center px-4 py-3">
+          <Link
+            href={WITHDRAW_PATH[lang]}
+            data-withdrawal-link
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border-2 border-gray-900 px-5 py-2 text-sm font-bold text-gray-900 hover:bg-gray-100"
+          >
+            {WITHDRAW_LABEL[lang]}
+          </Link>
+        </div>
+      </div>
+
+      {/* Bottom bar (su mobile lascia spazio alla barra di navigazione fissa, che altrimenti copre il footer) */}
+      <div className="border-t pb-16 md:pb-0">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 text-xs text-gray-500">
           <span>
             © {year} CertifyQuiz. {t.rights ?? "All rights reserved."}

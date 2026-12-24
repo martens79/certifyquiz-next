@@ -1,5 +1,7 @@
 "use client";
 
+import RecentUpdatesStrip from "@/components/certification/RecentUpdatesStrip";
+import type { ActiveContentBadge } from "@/lib/content-update-badges";
 import Link from "next/link";
 import GeoRecommendations from "./GeoRecommendations";
 import Image from "next/image";
@@ -19,6 +21,8 @@ import BrandLineBand from "@/components/home/BrandLineBand";
 import NextChapterSection from "@/components/home/NextChapterSection";
 import AssessmentEntrySection from "@/components/home/AssessmentEntrySection";
 import MethodSection from "@/components/home/MethodSection";
+import ChristmasBanner from "@/components/promo/ChristmasBanner";
+import EndOfYearBanner from "@/components/promo/EndOfYearBanner";
 import MobileCertFinder, { type FinderCategory } from "@/components/home/MobileCertFinder";
 import type { FinderCert } from "@/lib/home-finder";
 import {
@@ -134,6 +138,7 @@ type Props = {
   showIndustrialAutomation?: boolean;
   /** Lista leggera per il finder mobile (server-side). null/assente = solo chip. */
   finderCerts?: FinderCert[] | null;
+  updates?: ReadonlyArray<ActiveContentBadge>;
 };
 
 export default function Home({
@@ -142,6 +147,7 @@ export default function Home({
   stats,
   showIndustrialAutomation = false,
   finderCerts = null,
+  updates = [],
 }: Props) {
   const safeLang: Locale =
     lang === "it" || lang === "en" || lang === "fr" || lang === "es"
@@ -416,6 +422,8 @@ export default function Home({
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-4 md:py-6 overflow-x-hidden min-h-[100dvh]">
+      <ChristmasBanner lang={(lang ?? "en") as Locale} />
+      <EndOfYearBanner lang={(lang ?? "en") as Locale} />
       {/* HERO
           Mobile: flex-col con `order` (H1 → CTA → metriche → finder → testo descrittivo), così il
           finder compare nel primo viewport. Da md in su è un normale blocco: stesso ordine DOM
@@ -548,6 +556,8 @@ export default function Home({
           <MobileCertFinder lang={safeLang} certs={finderCerts} categories={finderCategories} />
         </div>
       </header>
+
+      <RecentUpdatesStrip lang={safeLang} updates={updates} className="mx-auto mt-3 w-full max-w-6xl justify-center" />
 
       {HOME_GEO_ENABLED && <GeoRecommendations lang={safeLang} />}
 
@@ -785,8 +795,8 @@ export default function Home({
             </div>
             <p className="mt-1 text-xs text-slate-600">
               {safeLang === "it"
-                ? "Percorso formativo su PLC, sicurezza, cablaggio, ladder, HMI e reti industriali. Non è una certificazione ufficiale."
-                : "Training in PLCs, safety, wiring, ladder logic, HMI and industrial networks. This is not an official certification."}
+                ? "Percorso formativo su PLC, sicurezza, cablaggio, ladder, HMI e reti industriali."
+                : "Training in PLCs, safety, wiring, ladder logic, HMI and industrial networks."}
             </p>
           </div>
         </div>

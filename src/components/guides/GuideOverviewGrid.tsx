@@ -2,15 +2,24 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
+import { normalizeSlug } from "@/lib/cert-slug";
 import type { Locale } from "@/lib/paths";
 import { guidePath } from "@/lib/paths";
 import type { GuideOverviewItem } from "@/lib/data";
 import { apiFetch } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
+import type { SalePrice } from "@/lib/promo-end-of-year";
+import { useEndOfYearSale } from "@/lib/promo-end-of-year-client";
+import { EndOfYearStrip } from "@/components/promo/EndOfYearBanner";
+import SalePriceTag from "@/components/promo/SalePriceTag";
+import { useTwa } from "@/hooks/useTwa";
 
 type Props = {
   lang: Locale;
   items: GuideOverviewItem[];
+  /** Etichette "novità" per slug canonico, calcolate lato server. */
+  updateLabels?: Record<string, string>;
 };
 
 const LABELS = {
@@ -98,12 +107,16 @@ function StatusBadge({
   lang,
   access,
   price,
+  sale,
 }: {
   lang: Locale;
   access: GuideOverviewItem["access"];
   price: number;
+  sale: SalePrice | null;
 }) {
   const t = LABELS[lang];
+
+  if (sale && access === "locked") return <SalePriceTag lang={lang} sale={sale} compact />;
 
   const style =
     access === "premium"
@@ -126,10 +139,12 @@ function StatusBadge({
   );
 }
 
-export default function GuideOverviewGrid({ lang, items }: Props) {
+export default function GuideOverviewGrid({ lang, items, updateLabels = {} }: Props) {
   const t = LABELS[lang];
   const [query, setQuery] = useState("");
   const { loading: authLoading, user } = useAuth();
+  const sale = useEndOfYearSale(lang);
+  const isTwa = useTwa();
   const [liveAccess, setLiveAccess] = useState<Record<
     number,
     GuideOverviewItem["access"]
@@ -205,6 +220,8 @@ export default function GuideOverviewGrid({ lang, items }: Props) {
         </div>
       </section>
 
+      <EndOfYearStrip lang={lang} sale={sale} placement="guides" className="mt-5" />
+
       <section className="mt-5">
         <input
           value={query}
@@ -234,12 +251,17 @@ export default function GuideOverviewGrid({ lang, items }: Props) {
                   lang={lang}
                   access={liveAccess?.[item.id] ?? item.access}
                   price={item.price}
+                  sale={isTwa ? null : sale.priceOf("guide", item.slug)}
                 />
               </div>
 
               <h2 className="mb-2 line-clamp-2 text-lg font-extrabold text-slate-950">
                 {item.title}
               </h2>
+
+              {updateLabels[normalizeSlug(item.certification_slug)] ? (
+                <ContentUpdateBadge label={updateLabels[normalizeSlug(item.certification_slug)]} className="mb-2 w-fit" />
+              ) : null}
 
               {lang !== "it" && !item.lang_available && t.italianOnly ? (
                 <p className="mb-2 inline-flex w-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">

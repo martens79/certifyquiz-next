@@ -236,17 +236,26 @@ test('synthetic registration after logout can establish a fresh identity', async
   await expect.poll(() => authState(page)).toEqual({ access: true, cached: true });
 });
 
-test('OAuth callback validates its token before reopening logout', async ({ page, context }) => {
-  await fixture(page, 'valid'); await page.goto(path); await ready(page);
+test('sign-in return reopens a logged-out session only with a valid session cookie', async ({ page, context }) => {
+  const f = await fixture(page, 'valid'); await page.goto(path); await ready(page);
   await expect.poll(() => authState(page)).toEqual({ access: true, cached: true }); await logoutUI(page);
-  await context.addCookies([{ name: 'rt', value: 'synthetic-valid-cookie', url: origin, httpOnly: true, sameSite: 'Lax' }]);
-  await page.goto('/auth/callback?token=invalid-synthetic&redirect=%2Fes%2Flogin');
+  // senza cookie di sessione valido: resta disconnesso
+  await context.addCookies([{ name: 'rt', value: 'synthetic-expired-cookie', url: origin, httpOnly: true, sameSite: 'Lax' }]);
+  await page.goto('/auth/callback?redirect=%2Fes%2Flogin&remember=1');
   await page.waitForURL(/\/es\/login/);
   expect(await authState(page)).toEqual({ access: false, cached: false });
-  await page.goto('/auth/callback?token=synthetic-access-oauth&redirect=%2Fes%2Fquiz%2Fcisco-ccst-cybersecurity%2Fmock-exam');
+  // visita diretta senza i parametri del ritorno: nessun tentativo di sessione
+  await context.addCookies([{ name: 'rt', value: 'synthetic-valid-cookie', url: origin, httpOnly: true, sameSite: 'Lax' }]);
+  const before = f.refreshCount;
+  await page.goto('/auth/callback');
+  await page.waitForURL(/\/login/);
+  expect(f.refreshCount).toBe(before);
+  expect(await authState(page)).toEqual({ access: false, cached: false });
+  // ritorno dall'accesso con il cookie impostato
+  await page.goto('/auth/callback?redirect=%2Fes%2Fquiz%2Fcisco-ccst-cybersecurity%2Fmock-exam&remember=1');
   await expect.poll(() => authState(page)).toEqual({ access: true, cached: true });
   await page.waitForURL(/\/mock-exam/);
-  expect(new URL(page.url()).searchParams.has('token')).toBe(false);
+  expect(f.refreshCount).toBeGreaterThan(before);
 });
 
 const notConfirmed = (page: Page) => page.getByRole('alert').filter({ hasText: /servidor/ }).filter({ visible: true });

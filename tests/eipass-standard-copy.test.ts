@@ -3,7 +3,6 @@ import test from "node:test";
 
 import {
   EIPASS_STANDARD_MODULES,
-  EIPASS_STANDARD_PARTIAL_LABEL,
   eipassStandardCopy,
   hasAvailableEipassStandardModule,
 } from "../src/lib/eipass-standard.ts";
@@ -15,18 +14,14 @@ const withoutTopicId = dormant.map((m) => (m.number === 2 ? { ...m, status: "ava
 test("copy, dormant: exactly the original 'in arrivo' wording", () => {
   const c = eipassStandardCopy(dormant);
   assert.equal(c.partial, false);
-  assert.equal(c.statusLabel, "Quiz di preparazione in arrivo");
+  assert.equal(c.ogSubtitle, "Quiz di preparazione in arrivo");
   assert.equal(c.metaTitle, "EIPASS Standard: 7 moduli e quiz in arrivo | CertifyQuiz");
-  assert.match(c.panelText, /non sono\s+ancora disponibili quiz|non sono ancora disponibili quiz/);
-  assert.equal(c.pointerLabel, "In preparazione");
-  assert.equal(c.cardPill, undefined);
+  assert.match(c.faqAnswer, /No\. I quiz di preparazione sono in arrivo/);
 });
 
 test("copy, module 2 available: nothing says 'no quiz yet', nothing promises an exam simulation or a result", () => {
   const c = eipassStandardCopy(withModule2);
   assert.equal(c.partial, true);
-  assert.equal(c.statusLabel, EIPASS_STANDARD_PARTIAL_LABEL);
-  assert.equal(c.cardPill, EIPASS_STANDARD_PARTIAL_LABEL);
   const all = Object.values(c).filter((v): v is string => typeof v === "string").join("\n");
   assert.doesNotMatch(all, /non sono ancora disponibili quiz|sono in arrivo|quiz in arrivo|solo informativa|solo la pagina informativa/i);
   assert.match(all, /Modulo 2/);
@@ -61,9 +56,12 @@ test("copy, all seven modules available: nothing says other modules are still in
   assert.equal(c.partial, true);
   const all = Object.values(c).filter((v): v is string => typeof v === "string").join("\n");
   assert.match(all, /tutti e sette i moduli/);
-  assert.match(all, /esercitazion\w* brev\w*/i);
+  assert.match(all, /quiz di preparazione indipendenti/i);
   assert.match(all, /non rilascia la certificazione/);
+  assert.match(all, /non garantisce il superamento/);
   assert.doesNotMatch(all, /in preparazione|in arrivo|solo informativa|non sono ancora disponibili quiz|altri moduli/i);
+  assert.doesNotMatch(all, /Moduli disponibili|brev[ei]|poche domande|non copre l'intero programma|Per ora/i, "nothing undervalues the available offer");
+  assert.ok(!("statusLabel" in c) && !("panelText" in c) && !("pointerLabel" in c) && !("cardPill" in c), "no status panel, badge or pill copy exists any more");
   for (const m of all.matchAll(/simulazion\w*/gi)) {
     const before = all.slice(Math.max(0, m.index - 12), m.index).toLowerCase();
     assert.match(before, /non (è )?una $/, `unnegated: ${before}${m[0]}`);
@@ -72,5 +70,5 @@ test("copy, all seven modules available: nothing says other modules are still in
   assert.ok(c.metaTitle.length <= 65 && c.metaDescription.length <= 170);
   // six of seven (as before this change) still says the remaining module is in preparation
   const sixOfSeven = allAvailable.map((m) => (m.number === 6 ? { ...m, status: "coming_soon" as const, topicId: undefined } : m));
-  assert.match(eipassStandardCopy(sixOfSeven).panelText, /moduli 1, 2, 3, 4, 5 e 7: .*Gli altri moduli sono in preparazione/);
+  assert.match(eipassStandardCopy(sixOfSeven).description, /moduli 1, 2, 3, 4, 5 e 7\. Gli altri moduli sono in preparazione/);
 });

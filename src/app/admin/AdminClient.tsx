@@ -27,7 +27,11 @@ const Organizations = dynamic(
 const Push = dynamic(() => import("./push/AdminPushClient"), {
   loading: loadingPanel,
 });
+const Withdrawals = dynamic(() => import("./withdrawals/AdminWithdrawalsClient"), {
+  loading: loadingPanel,
+});
 const sections = {
+  withdrawals: { label: "Recessi", Component: Withdrawals },
   overview: { label: "Panoramiche e lead", Component: Overview },
   feedback: { label: "Feedback", Component: Feedback },
   subscriptions: { label: "Abbonamenti", Component: Subscriptions },
@@ -36,9 +40,9 @@ const sections = {
 };
 type Section = "analytics" | "events" | keyof typeof sections;
 
-export default function AdminClient() {
+export default function AdminClient({ initialSection = "events" }: { initialSection?: Section }) {
   const { user, isAdmin, token, loading } = useAuth();
-  const [section, setSection] = useState<Section>("events");
+  const [section, setSection] = useState<Section>(initialSection);
 
   if (loading)
     return (
@@ -64,7 +68,7 @@ export default function AdminClient() {
 
   const Secondary = section === "events" || section === "analytics" ? null : sections[section].Component;
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${section === 'subscriptions' ? styles.salesPage : ''}`}>
       <header className={styles.header}>
         <div>
           <p className={styles.kicker}>CertifyQuiz · Admin</p>
@@ -90,6 +94,13 @@ export default function AdminClient() {
             onClick={() => setSection("analytics")}
           >
             Dashboard
+          </button>
+          <button
+            type="button"
+            aria-current={section === "withdrawals" ? "page" : undefined}
+            onClick={() => setSection("withdrawals")}
+          >
+            Recessi
           </button>
           <label>
             Altre funzioni

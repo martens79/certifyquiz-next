@@ -14,7 +14,6 @@ import { isCertificationIndexable, isRolloutNoindexCertification } from "../src/
 import { isTopicIndexable } from "../src/lib/seo/topic-indexability.ts";
 import { eipassStandardMetadata } from "../src/lib/seo/eipass-standard-metadata.ts";
 import {
-  EIPASS_STANDARD_COMING_SOON_LABEL,
   eipassStandardCopy,
   EIPASS_STANDARD_LANDING_PATH,
   EIPASS_STANDARD_MODULES,
@@ -180,12 +179,12 @@ test("copy: states 'in arrivo', original, DigComp 2.2 and the User difference; n
   const guide = JSON.stringify(reg.extraContent?.guideSections?.it);
   const faq = JSON.stringify(reg.extraContent?.faq?.it);
   const all = [reg.description.it, reg.metaTitle?.it, reg.metaDescription?.it, guide, faq].join(" ");
-  assert.equal(EIPASS_STANDARD_COMING_SOON_LABEL, "Quiz di preparazione in arrivo");
-  assert.equal(reg.level?.it, eipassStandardCopy().statusLabel);
-  assert.equal(eipassStandardCopy().statusLabel, "Moduli disponibili");
+  assert.equal(reg.level?.it, "Base");
+  assert.doesNotMatch(JSON.stringify(reg), /Moduli disponibili/);
+  assert.deepEqual(reg.extraContent?.examReference?.it?.map((r) => r.url), [EIPASS_STANDARD_OFFICIAL_URL], "the official page is linked from the standard reference box");
   assert.match(all, /DigComp 2\.2/);
   assert.match(guide, /Differenze rispetto a EIPASS 7 Moduli User/);
-  assert.match(all, /non rilascia/i);
+  assert.doesNotMatch(all, /non rilascia|non garantisce|non è una simulazione/i, "no redundant negative disclaimers");
   assert.doesNotMatch(all, /in preparazione|in arrivo/i, "all seven modules are available: nothing says that other modules are still in preparation");
   assert.match(all, /tutti e sette i moduli/);
   assert.doesNotMatch(all, /inizia il quiz|quiz gratuit|simulazione d'esame|copertura completa|garantit|replica|punti in graduatoria|\bCIAD\b|\bGPS\b|Accredia|accreditat/i);
@@ -194,12 +193,10 @@ test("copy: states 'in arrivo', original, DigComp 2.2 and the User difference; n
   assert.equal(reg.officialUrl, EIPASS_STANDARD_OFFICIAL_URL);
 });
 
-test("component source: two real links, GA4 through trackEvent, no form and no email capture", () => {
+test("component source: only the plain pointer remains (no status panel), GA4 through trackEvent, no form and no email capture", () => {
   const c = read("../src/components/certification/EipassStandardComingSoon.tsx");
-  assert.match(c, /EIPASS_STANDARD_OFFICIAL_URL/);
-  assert.match(c, /EIPASS_USER_LANDING_PATH/);
+  assert.doesNotMatch(c, /EipassStandardComingSoonPanel|amber-50|border-amber/);
   assert.match(c, /trackEvent\(EIPASS_STANDARD_LINK_EVENT/);
-  assert.match(c, /rel="noopener noreferrer"/);
   assert.doesNotMatch(c, /<form|<input|type="email"|newsletter|subscribe/i);
   assert.doesNotMatch(c, /href="\/it\/quiz|href="\/it\/ripassi|mock-exam/);
 });

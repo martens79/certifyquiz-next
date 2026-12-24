@@ -13,6 +13,11 @@ import { apiFetch } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useTwa } from "@/hooks/useTwa";
 import TwaNotice from "@/components/twa/TwaNotice";
+import { EOY_COPY, formatMoney, formatSaleEnd } from "@/lib/promo-end-of-year";
+import { useEndOfYearSale } from "@/lib/promo-end-of-year-client";
+import SalePriceTag from "@/components/promo/SalePriceTag";
+import WithdrawalConsentCheckbox from "@/components/legal/WithdrawalConsentCheckbox";
+import { WITHDRAWAL_CONSENT_UI, isWithdrawalConsentError, withdrawalConsentPayload } from "@/lib/withdrawal-consent";
 import {
   analyticsUserStateFrom,
   getAnonymousSessionId,
@@ -28,6 +33,8 @@ type Props = {
   slug: string;
   price: number;
   trialRestricted?: boolean;
+  /** Il server dice che la guida e' gia' dell'utente: chi contiene il gate rilegge l'accesso e mostra il download. */
+  onOwned?: () => void;
 };
 
 const COPY = {
@@ -66,6 +73,12 @@ const COPY = {
     en: "Something went wrong. Please try again.",
     fr: "Une erreur s'est produite. Réessayez.",
     es: "Algo salió mal. Inténtalo de nuevo.",
+  },
+  pending: {
+    it: "C'è già un pagamento in corso per questa guida. Attendi qualche istante e riprova: non ti verrà addebitato due volte.",
+    en: "A payment for this guide is already in progress. Wait a moment and try again: you will not be charged twice.",
+    fr: "Un paiement est déjà en cours pour ce guide. Patientez un instant puis réessayez : vous ne serez pas débité deux fois.",
+    es: "Ya hay un pago en curso para esta guía. Espera un momento y vuelve a intentarlo: no se te cobrará dos veces.",
   },
   premiumTeaserTitle: {
     it: "Con Premium sblocchi anche questa guida",
@@ -115,12 +128,29 @@ export default function GuideAccessGate(props: Props) {
   return <GuideAccessGateInner {...props} />;
 }
 
-function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
+function GuideAccessGateInner({ lang, slug, price, trialRestricted, onOwned }: Props) {
   const pathname = usePathname();
   const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Consenso sul recesso: mai preselezionato, richiesto prima del pagamento.
+  const [consent, setConsent] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
+  const consentRef = useRef<HTMLInputElement>(null);
   const paywallTrackedRef = useRef(false);
+  // Due clic nello stesso istante arrivano prima che il pulsante risulti disabilitato: li ferma questo riferimento.
+  const buyingRef = useRef(false);
+
+  // Tornando indietro da Stripe il browser puo' ripristinare la pagina com'era, con il pulsante bloccato.
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      buyingRef.current = false;
+      setLoading(false);
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
 
   useEffect(() => {
     if (authLoading || paywallTrackedRef.current) return;
@@ -146,7 +176,10 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
   }, [authLoading, lang, slug, user]);
 
   const loggedIn = !!user;
-  const priceLabel = formatPrice(lang, price);
+  // Prezzo promozionale solo se il server lo conferma adesso: `price` (listino) arriva da una pagina in cache.
+  const campaign = useEndOfYearSale(lang);
+  const sale = campaign.priceOf("guide", slug);
+  const priceLabel = sale ? formatMoney(sale.amountMinor, sale.currency, lang) : formatPrice(lang, price);
   const gateDescription = loggedIn
     ? lang === "it"
       ? "Sblocca tutte le guide con Premium oppure acquista solo questa guida."
@@ -176,6 +209,13 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
 
   async function handleBuy() {
     setError(null);
+    if (!consent) {
+      setConsentMissing(true);
+      consentRef.current?.focus();
+      return;
+    }
+    if (buyingRef.current) return;
+    buyingRef.current = true;
     setLoading(true);
 
     try {
@@ -214,10 +254,42 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
           session_id: getAnonymousSessionId() ?? null,
           visitor_id: getAnonymousVisitorId() ?? null,
           paywall_type: "guide",
+          withdrawal_consent: withdrawalConsentPayload(lang),
+          // Prezzo mostrato: se non vale piu' il server rifiuta invece di addebitare un importo diverso.
+          ...(sale ? { expected_amount_minor: sale.amountMinor } : {}),
         }),
       });
 
       const data = await res.json().catch(() => null);
+
+      if (isWithdrawalConsentError(data?.error)) {
+        setError(WITHDRAWAL_CONSENT_UI[lang].outdated);
+        buyingRef.current = false;
+        setLoading(false);
+        return;
+      }
+
+      if (data?.error === "already_has_access") {
+        onOwned?.();
+        buyingRef.current = false;
+        setLoading(false);
+        return;
+      }
+
+      if (data?.error === "checkout_in_progress" || data?.error === "payment_pending") {
+        setError(COPY.pending[lang]);
+        buyingRef.current = false;
+        setLoading(false);
+        return;
+      }
+
+      if (data?.error === "price_changed") {
+        setError(EOY_COPY[lang].priceChanged);
+        campaign.refresh();
+        buyingRef.current = false;
+        setLoading(false);
+        return;
+      }
 
       if (!res.ok || !data?.url) {
         throw new Error("checkout_failed");
@@ -227,6 +299,7 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
       window.location.href = data.url;
     } catch {
       setError(COPY.error[lang]);
+      buyingRef.current = false;
       setLoading(false);
     }
   }
@@ -250,7 +323,15 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
         </p>
       )}
 
-      {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}
+
+      {sale ? (
+        <div data-testid="eoy-guide-price" className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-950">
+          <p className="mb-1 text-xs font-bold uppercase tracking-wide">{EOY_COPY[lang].name}</p>
+          <SalePriceTag lang={lang} sale={sale} />
+          <p className="mt-1 text-xs">{EOY_COPY[lang].until(formatSaleEnd(campaign.endsAt, lang))} {loggedIn ? "" : EOY_COPY[lang].signInToBuy}</p>
+        </div>
+      ) : null}
 
       {!loggedIn ? (
         <>
@@ -284,6 +365,21 @@ function GuideAccessGateInner({ lang, slug, price, trialRestricted }: Props) {
           >
             {COPY.premiumCta[lang]}
           </Link>
+
+          {/* Riguarda solo l'acquisto singolo della guida, non Premium. */}
+          <div className="mb-3">
+            <WithdrawalConsentCheckbox
+              lang={lang}
+              id="guide-withdrawal-consent"
+              checked={consent}
+              invalid={consentMissing}
+              inputRef={consentRef}
+              onChange={(value) => {
+                setConsent(value);
+                if (value) setConsentMissing(false);
+              }}
+            />
+          </div>
 
           <button
             type="button"

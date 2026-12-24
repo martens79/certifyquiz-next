@@ -10,6 +10,7 @@ import { evaluateReviewClusterIndexability } from "@/lib/review-indexability";
 import StructuredData from "@/components/StructuredData";
 import ReviewPremiumContent from "@/components/reviews/ReviewPremiumContent";
 import ReviewModuleShell from "@/components/reviews/module/ReviewModuleShell";
+import { resolveReviewRenderMode } from "@/lib/review-render-mode";
 
 type Props = {
   lang: Locale;
@@ -153,7 +154,10 @@ export async function generateTopicReviewMetadata({
     lang,
   });
 
-  if (!review || !review.content) {
+  // Le review strutturate (Review Structure v1) non hanno content: la
+  // struttura utilizzabile basta per renderizzare. Entrambi assenti/invalidi
+  // restano il fallback "in arrivo".
+  if (!review || resolveReviewRenderMode(review) === "coming-soon") {
     return {
       title: t.comingMetaTitle,
       description: t.comingMetaDescription,
@@ -216,8 +220,9 @@ export default async function TopicReviewPageShell({
 
   const certPath = getCertificationPath(lang, slug);
   const topicPath = getTopicPath(lang, slug, topicSlug);
+  const renderMode = resolveReviewRenderMode(review);
 
-  if (!review || !review.content) {
+  if (!review || renderMode === "coming-soon") {
     return (
       <main className="mx-auto max-w-4xl px-4 py-10">
         <nav className="mb-6 text-sm text-slate-500">
@@ -343,7 +348,7 @@ export default async function TopicReviewPageShell({
       </section>
 
       <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-        {review.locked ? (
+        {renderMode === "premium" ? (
           <div className="prose prose-slate max-w-none prose-headings:scroll-mt-24 prose-a:text-blue-700">
             <ReviewPremiumContent
               lang={lang}
@@ -354,7 +359,7 @@ export default async function TopicReviewPageShell({
               structureOutline={review.structure}
             />
           </div>
-        ) : review.structure ? (
+        ) : renderMode === "modules" ? (
           <ReviewModuleShell lang={lang} review={review} certSlug={slug} />
         ) : (
           <div className="prose prose-slate max-w-none prose-headings:scroll-mt-24 prose-a:text-blue-700">

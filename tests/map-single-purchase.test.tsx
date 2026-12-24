@@ -33,6 +33,8 @@ test("checkout responses: only the hosted Stripe page is followed", () => {
   assert.deepEqual(checkoutOutcome(409, { error: "checkout_in_progress" }), { type: "pending" });
   assert.deepEqual(checkoutOutcome(409, { error: "payment_pending" }), { type: "pending" });
   assert.deepEqual(checkoutOutcome(401, null), { type: "login" });
+  assert.deepEqual(checkoutOutcome(400, { error: "withdrawal_consent_required" }), { type: "consent" });
+  assert.deepEqual(checkoutOutcome(409, { error: "withdrawal_consent_outdated" }), { type: "consent" });
   assert.deepEqual(checkoutOutcome(503, { error: "map_purchase_unavailable" }), { type: "error" });
   assert.deepEqual(checkoutOutcome(500, { url }), { type: "error" });
 });

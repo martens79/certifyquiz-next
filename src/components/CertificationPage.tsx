@@ -12,11 +12,15 @@ import type {
 import CertificationPracticeBox from "@/components/certifications/CertificationPracticeBox";
 import StudyMaterialGrid from "@/components/certification/StudyMaterialGrid";
 import { isEipassStandardSlug, EIPASS_STANDARD_PACKAGE_NAME, EIPASS_STANDARD_PACKAGE_SCOPE_NOTE } from "@/lib/eipass-standard";
-import { EipassStandardPointer } from "@/components/certification/EipassStandardComingSoon";
+import { EipassStandardPointer, EipassUserPointer } from "@/components/certification/EipassStandardComingSoon";
 import EipassStandardModules from "@/components/certification/EipassStandardModules";
 import PremiumResourcesCta from "@/components/certification/PremiumResourcesCta";
 import CertificationPackageOffers from "@/components/certification/CertificationPackageOffers";
+import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
+import { getActiveContentBadge, type ContentUpdate } from "@/lib/content-update-badges";
 import ExamBlueprintCard from "@/components/certification/ExamBlueprintCard";
+import UpcomingTopics from "@/components/certification/UpcomingTopics";
+import { getUpcomingTopics } from "@/certifications/upcoming-topics";
 import type { CertificationResources } from "@/lib/data";
 import { certPath, guidePath, interactiveLabsPath, mapsPath, offensiveSecurityPath } from "@/lib/paths";
 import ContextualLeadMagnetBox from "@/components/newsletter/ContextualLeadMagnetBox";
@@ -26,7 +30,11 @@ import TopicIntro from "@/components/TopicIntro";
 import { resolveQuestionCountTokens } from "@/lib/question-count-tokens";
 import { practiceTopicCoverage, practiceTopicLimit } from "@/lib/practice-topic-coverage";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
+import ChristmasCertCard from "@/components/promo/ChristmasCertCard";
 import { icdlPackageNote, isIcdlSlug, packageCertificationName } from "@/lib/icdl-package";
+import { isPl300Slug, pl300PackageNote } from "@/lib/pl300-package";
+import { isNetworkPlusSlug, networkPlusPackageNote } from "@/lib/network-plus-package";
+import Pl300LabCsvDownload from "@/components/certification/Pl300LabCsvDownload";
 import { CCNA_EN_RELATED_RESOURCES, CCNA_EN_RELATED_RESOURCES_TITLE, CCNA_EN_REVIEWS_LINK } from "@/lib/ccna-en-related-resources";
 type Lang = "it" | "en" | "fr" | "es";
 
@@ -144,12 +152,15 @@ export default function CertificationPage({
   dbTopics = [],
   hasScenarios = false,
   resources = null,
+  contentUpdates,
 }: {
   lang: Lang;
   data: CertificationData;
   dbTopics?: DbTopicLink[];
   hasScenarios?: boolean;
   resources?: CertificationResources | null;
+  /** Registro letto dalla vista server; assente = solo quello statico. */
+  contentUpdates?: ReadonlyArray<ContentUpdate>;
 }) {
   const {
     title,
@@ -359,6 +370,8 @@ const pageTopics =
     }
   })();
 
+  const updateBadge = getActiveContentBadge(data.slug, lang, new Date(), contentUpdates);
+
   return (
     <>
       <CertificationAnalytics slug={data.slug} language={lang} />
@@ -392,6 +405,11 @@ const pageTopics =
                 🎓 {levelText}
               </span>
             )}
+            {updateBadge ? (
+              <div className="mt-2">
+                <ContentUpdateBadge label={updateBadge.label} />
+              </div>
+            ) : null}
           </div>
         </header>
 
@@ -427,12 +445,13 @@ const pageTopics =
           </div>
         )}
 
-        {data.slug === "eipass" && <p className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">{EIPASS_USER_COPY.notice[lang]}</p>}
         {data.slug === "eipass" && lang === "it" && <EipassStandardPointer />}
+        {isEipassStandardSlug(data.slug) && lang === "it" && <EipassUserPointer />}
         {data.slug === "ccna" && <p className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4"><Link className="font-semibold underline" href={`/${lang}/study-path/ccna`}>{({it:"Scopri quanto sei preparato per il CCNA · 30 domande",en:"Find out how ready you are for the CCNA · 30 questions",fr:"Découvrez où vous en êtes pour le CCNA · 30 questions",es:"Descubre cómo vas de preparación para el CCNA · 30 preguntas"})[lang]}</Link></p>}
 
 
-        {inventory.state === "zero" && <p className="mb-4 text-slate-600">{unavailableQuizLabels[lang]}</p>}
+        {/* Standard uses the dedicated module list instead of the generic quiz inventory. */}
+        {inventory.state === "zero" && !isEipassStandardSlug(data.slug) && <p className="mb-4 text-slate-600">{unavailableQuizLabels[lang]}</p>}
         {/* EIPASS Standard (planned): no study material exists yet, so the generic grid (which always offers the reviews index) is not rendered. */}
         {!isEipassStandardSlug(data.slug) && <StudyMaterialGrid
           quizQuestionCount={inventory.state === "available" ? inventory.count : inventory.state === "zero" ? 0 : undefined}
@@ -452,6 +471,8 @@ const pageTopics =
           labsHref={`${interactiveLabsPath(lang)}?certification=${encodeURIComponent(data.slug)}`}
         />}
 
+        {isPl300Slug(data.slug) && <Pl300LabCsvDownload lang={lang} />}
+
         {/* Acquisition primaria: il test viene prima delle offerte e chiede
             l'email solo dopo aver mostrato il risultato. */}
         {hasQuestions && (<ContextualLeadMagnetBox
@@ -461,6 +482,8 @@ const pageTopics =
           quizHref={quizHref}
           className="mb-8"
         />)}
+
+        <ChristmasCertCard lang={lang} slug={data.slug} name={resources?.certificationName || pageTitle} />
 
         {/* EIPASS Standard: only the Dolphin Study card (shown only when the backend has an active offer), with an
             explicit Italian-only scope note. No Premium CTA: its client-rendered copy promises "complete preparation". */}
@@ -481,8 +504,8 @@ const pageTopics =
               certificationSlug={data.slug}
               freeQuizHref={hasQuestions ? quizHref : undefined}
               resources={resources}
-              certificationName={data.slug === "eipass" ? EIPASS_USER_COPY.name[lang] : isIcdlSlug(data.slug) ? packageCertificationName(data.slug, null, lang) ?? undefined : undefined}
-              scopeNote={data.slug === "eipass" ? EIPASS_USER_COPY.packageNote[lang] : icdlPackageNote(data.slug, lang)}
+              certificationName={data.slug === "eipass" ? EIPASS_USER_COPY.name[lang] : isIcdlSlug(data.slug) || isPl300Slug(data.slug) || isNetworkPlusSlug(data.slug) ? packageCertificationName(data.slug, null, lang) ?? undefined : undefined}
+              scopeNote={data.slug === "eipass" ? EIPASS_USER_COPY.packageNote[lang] : icdlPackageNote(data.slug, lang) ?? pl300PackageNote(data.slug, lang) ?? networkPlusPackageNote(data.slug, lang)}
             />
 
             <PremiumResourcesCta
@@ -640,6 +663,12 @@ const pageTopics =
               </ul>
             </div>
           )}
+
+          {/* Argomenti ufficiali non ancora disponibili: solo presentazione, non entrano in pageTopics ne' nei conteggi */}
+          <UpcomingTopics
+            topics={getUpcomingTopics(data.slug, lang, dbTopics.map((t) => t.slug))}
+            lang={lang}
+          />
 
           {/* Why choose */}
           {whyChoose.length > 0 && (

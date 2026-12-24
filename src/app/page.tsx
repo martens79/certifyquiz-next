@@ -1,4 +1,6 @@
 ﻿// src/app/page.tsx
+import { getActiveContentBadges } from "@/lib/content-update-badges";
+import { getContentUpdates } from "@/lib/server/content-updates";
 import type { Metadata } from "next";
 import HomeWithAuth from "@/components/home/HomeWithAuth";
 import { isIndustrialAutomationPublic } from "@/lib/industrial-automation";
@@ -49,6 +51,7 @@ export default async function HomeRootEN() {
       showIndustrialAutomation={isIndustrialAutomationPublic("en")}
       initialStats={stats}
       finderCerts={finderCerts}
+      updates={getActiveContentBadges("en", new Date(), await getContentUpdates())}
     />
   );
 }

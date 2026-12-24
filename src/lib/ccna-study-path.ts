@@ -6,7 +6,7 @@ export const studyCopy = {
     title: "Scopri quanto sei preparato per il CCNA",
     intro:
       "Rispondi a 30 domande e scopri i tuoi punti di forza, gli argomenti da migliorare e da dove iniziare a studiare.",
-    note: "Non è una simulazione d’esame né una previsione del superamento. Le domande sono gratuite.",
+    note: "Le domande sono gratuite.",
     steps: [
       "30 domande sugli argomenti del CCNA 200-301",
       "Salvi i progressi sul tuo account e riprendi quando vuoi",
@@ -76,7 +76,7 @@ export const studyCopy = {
     title: "Find out how ready you are for the CCNA",
     intro:
       "Answer 30 questions to discover your strengths, the topics to improve and where to start studying.",
-    note: "This is not a mock exam or a prediction of whether you will pass. The questions are free.",
+    note: "The questions are free.",
     steps: [
       "30 questions across the CCNA 200-301 topics",
       "Your progress is saved to your account, so you can pick up where you left off",
@@ -146,7 +146,7 @@ export const studyCopy = {
     title: "Découvrez où vous en êtes pour le CCNA",
     intro:
       "Répondez à 30 questions pour repérer vos points forts, les sujets à améliorer et par où commencer vos révisions.",
-    note: "Ce n’est ni un examen blanc ni une prédiction de réussite. Les questions sont gratuites.",
+    note: "Les questions sont gratuites.",
     steps: [
       "30 questions sur les thèmes du CCNA 200-301",
       "Vos progrès sont enregistrés sur votre compte : reprenez quand vous voulez",
@@ -216,7 +216,7 @@ export const studyCopy = {
     title: "Descubre cómo vas de preparación para el CCNA",
     intro:
       "Responde 30 preguntas y descubre tus puntos fuertes, los temas por mejorar y por dónde empezar a estudiar.",
-    note: "No es un simulacro de examen ni una predicción de aprobado. Las preguntas son gratuitas.",
+    note: "Las preguntas son gratuitas.",
     steps: [
       "30 preguntas sobre los temas del CCNA 200-301",
       "Tu progreso se guarda en tu cuenta para que continúes cuando quieras",

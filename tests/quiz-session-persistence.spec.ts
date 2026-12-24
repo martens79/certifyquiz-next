@@ -451,7 +451,10 @@ test.describe("PR2 · sessione persistente", () => {
     const old = await readStoredProgress(page, MIXED_SCOPE("anon"));
     expect(old?.idx).toBe(14);
 
+    // mobile: Ricomincia sta in "Altro" e chiede conferma
+    await page.getByTestId("quiz-more-actions").click();
     await page.getByRole("button", { name: /^Restart$/ }).first().click();
+    await page.getByTestId("restart-confirm").click();
     await expect.poll(async () => (await readHeader(page))?.index, { timeout: 10_000 }).toBe(1);
     expect(await readHeader(page)).toMatchObject({ index: 1, answered: 0 });
     await page.waitForTimeout(800);

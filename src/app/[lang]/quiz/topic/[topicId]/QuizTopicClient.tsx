@@ -29,7 +29,7 @@ import {
   getTopicMetaById,
 } from "@/lib/apiClient";
 
-import { getCertSlugById } from "@/lib/certs";
+import { getCertSlugById } from "@/lib/cert-ids";
 import { isPostGateLimitError } from "@/lib/quiz-explanation-access";
 import { isTopicNotAvailableError, isTopicPremiumRequiredError } from "@/lib/topic-access";
 import { isTransientFetchError } from "@/lib/quiz-session";

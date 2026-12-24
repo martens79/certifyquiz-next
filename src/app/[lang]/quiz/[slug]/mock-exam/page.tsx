@@ -8,7 +8,7 @@ import { useParams } from "next/navigation";
 import QuizEngine from "@/components/quiz/QuizEngine";
 import type { Locale, Question as UiQuestion } from "@/lib/quiz-types";
 import { withLang } from "@/lib/i18n";
-import { CERT_ID_BY_SLUG } from "@/lib/certs";
+import { getQuizCertId, resolveQuizCertSlug } from "@/lib/cert-ids";
 
 import {
   getMockExamQuestions,
@@ -22,7 +22,7 @@ import SaveResultBanner from "@/components/quiz/SaveResultBanner";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getExamSpecForCert } from "@/lib/exam-specs";
-import { getMockExamLoadError } from "@/lib/mock-exam-errors";
+import { rethrowMockExamLoadError } from "@/lib/mock-exam-errors";
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from "@/lib/apple-device-support-release";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
 
@@ -48,7 +48,10 @@ export default function MockExamPage() {
 
   const currentLang = (lang ?? "it") as Locale;
   const currentSlug = slug ?? "";
-  const staticCertId = CERT_ID_BY_SLUG[currentSlug];
+  // Alias quiz espliciti (es. network-plus -> comptia-network-plus): vedi
+  // src/lib/cert-ids.ts. Gli accessi diretti agli URL alias restano validi.
+  const resolvedSlug = resolveQuizCertSlug(currentSlug);
+  const staticCertId = getQuizCertId(currentSlug);
   const [certId, setCertId] = useState<number | null>(staticCertId ?? null);
   const [isResolvingCert, setIsResolvingCert] = useState(!staticCertId);
 
@@ -76,7 +79,7 @@ export default function MockExamPage() {
 
     let cancelled = false;
     setIsResolvingCert(true);
-    getCertificationBySlug(currentSlug)
+    getCertificationBySlug(resolvedSlug)
       .then((cert) => {
         if (!cancelled) setCertId(Number(cert.id) || null);
       })
@@ -198,13 +201,15 @@ export default function MockExamPage() {
 
   // Identita' stabile (vedi mixed/page.tsx): il motore rifa' il fetch ogni
   // volta che cambia, e per il mock ogni fetch e' un esame casuale diverso.
+  // Gli errori transitori (429/5xx/timeout/rete) devono propagarsi al
+  // QuizEngine: li gestisce mostrando retry senza chiudere il tentativo attivo
+  // ne' cancellare risposte/timer/snapshot/progressi. I codici con messaggio
+  // localizzato restano espliciti; mai mascherare un errore come pool vuoto.
   const fetchQuestions = useCallback(async (): Promise<UiQuestion[]> => {
     try {
       return await fetchExamQuestions();
     } catch (error) {
-      const message = getMockExamLoadError(error, currentLang);
-      if (message) throw new Error(message);
-      return [];
+      rethrowMockExamLoadError(error, currentLang);
     }
   }, [fetchExamQuestions, currentLang]);
 
@@ -282,7 +287,7 @@ export default function MockExamPage() {
           kind: "mock",
           certificationName: isAi103Slug(currentSlug) ? AI103_ENGINE_CERT_NAME.toUpperCase() : certName.toUpperCase(),
           mockLabels: isAi103Slug(currentSlug) ? (AI103_ENGINE_LABELS[currentLang] ?? AI103_ENGINE_LABELS.en) : undefined,
-          certificationSlug: currentSlug,
+          certificationSlug: resolvedSlug,
           certificationId: certId,
           backHref: withLang(currentLang, `/quiz/${currentSlug}`),
           backLabel: t.backLabel,

@@ -31,14 +31,6 @@ const AZURE_AI_102 = {
     ],
   },
 
-  lifecycleStatus: "needs-review",
-  lifecycleNotice: {
-    it: "AI-102 è stato ritirato. AI-103 segue un programma aggiornato. Il nostro banco di domande è attualmente in revisione per allinearsi ai nuovi obiettivi ufficiali. Alcuni contenuti potrebbero ancora riferirsi al programma precedente.",
-    en: "AI-102 has been retired. AI-103 follows an updated syllabus. Our question bank is currently under review to align with the new official objectives. Some content may still refer to the previous syllabus.",
-    fr: "L'examen AI-102 a été retiré. AI-103 suit un programme mis à jour. Notre banque de questions est actuellement en cours de révision afin de s'aligner sur les nouveaux objectifs officiels. Certains contenus peuvent encore faire référence à l'ancien programme.",
-    es: "AI-102 ha sido retirado. AI-103 sigue un programa actualizado. Nuestro banco de preguntas se encuentra actualmente en revisión para alinearse con los nuevos objetivos oficiales. Algunos contenidos pueden seguir haciendo referencia al programa anterior.",
-  },
-
   title: {
     it: "Azure AI-103 – Domande di pratica per AI Apps and Agents Developer",
     en: "AI-103 Practice Questions – Azure AI Apps and Agents Developer",
@@ -54,10 +46,10 @@ const AZURE_AI_102 = {
   },
 
   description: {
-    it: "Domande di pratica collegate all'esame Microsoft Azure AI-103 (ex AI-102) su servizi Azure AI, generative AI, visione artificiale, analisi del testo ed estrazione di informazioni. Il banco di domande è in revisione per allinearsi agli obiettivi ufficiali attuali: usalo come esercizio, insieme alla guida di studio ufficiale Microsoft.",
-    en: "Practice questions related to the Microsoft Azure AI-103 exam (formerly AI-102) on Azure AI services, generative AI, computer vision, text analysis and information extraction. The question bank is under review to align with the current official objectives: use it as practice alongside the official Microsoft study guide.",
-    fr: "Questions d'entraînement liées à l'examen Microsoft Azure AI-103 (anciennement AI-102) sur les services Azure AI, l'IA générative, la vision par ordinateur, l'analyse de texte et l'extraction d'informations. La banque de questions est en cours de révision pour s'aligner sur les objectifs officiels actuels : utilisez-la comme entraînement, avec le guide d'étude officiel de Microsoft.",
-    es: "Preguntas de práctica relacionadas con el examen Microsoft Azure AI-103 (antes AI-102) sobre servicios Azure AI, IA generativa, visión artificial, análisis de texto y extracción de información. El banco de preguntas está en revisión para alinearse con los objetivos oficiales actuales: úsalo como práctica junto con la guía de estudio oficial de Microsoft.",
+    it: "Domande di pratica collegate all'esame Microsoft Azure AI-103 (ex AI-102) su servizi Azure AI, generative AI, visione artificiale, analisi del testo ed estrazione di informazioni. Usalo insieme alla guida di studio ufficiale Microsoft.",
+    en: "Practice questions related to the Microsoft Azure AI-103 exam (formerly AI-102) on Azure AI services, generative AI, computer vision, text analysis and information extraction. Use it alongside the official Microsoft study guide.",
+    fr: "Questions d'entraînement liées à l'examen Microsoft Azure AI-103 (anciennement AI-102) sur les services Azure AI, l'IA générative, la vision par ordinateur, l'analyse de texte et l'extraction d'informations. Utilisez-la avec le guide d'étude officiel de Microsoft.",
+    es: "Preguntas de práctica relacionadas con el examen Microsoft Azure AI-103 (antes AI-102) sobre servicios Azure AI, IA generativa, visión artificial, análisis de texto y extracción de información. Úsalo junto con la guía de estudio oficial de Microsoft.",
   },
 
   metaTitle: {
@@ -68,10 +60,10 @@ const AZURE_AI_102 = {
   },
 
   metaDescription: {
-    it: "Domande di pratica per Azure AI-103 (ex AI-102) su servizi Azure AI, generative AI ed estrazione di informazioni. Banco in revisione. Inizia gratis.",
-    en: "Practice questions for Azure AI-103 (formerly AI-102) on Azure AI services, generative AI and information extraction. Question bank under review. Start free.",
-    fr: "Questions d'entraînement pour Azure AI-103 (anciennement AI-102) : services Azure AI, IA générative, extraction d'informations. Banque en révision.",
-    es: "Preguntas de práctica para Azure AI-103 (antes AI-102) sobre servicios Azure AI, IA generativa y extracción de información. Banco en revisión. Empieza gratis.",
+    it: "Domande di pratica per Azure AI-103 (ex AI-102) su servizi Azure AI, generative AI ed estrazione di informazioni. Inizia gratis.",
+    en: "Practice questions for Azure AI-103 (formerly AI-102) on Azure AI services, generative AI and information extraction. Start free.",
+    fr: "Questions d'entraînement pour Azure AI-103 (anciennement AI-102) : services Azure AI, IA générative, extraction d'informations.",
+    es: "Preguntas de práctica para Azure AI-103 (antes AI-102) sobre servicios Azure AI, IA generativa y extracción de información. Empieza gratis.",
   },
 
   topics: [
@@ -255,15 +247,11 @@ const AZURE_AI_102 = {
         },
         {
           q: "AI-103 è la stessa cosa di AI-102?",
-          a: "È il suo successore diretto: Microsoft ha ritirato AI-102 (Azure AI Engineer Associate) il 30/06/2026 e lo ha sostituito con AI-103, sotto la certificazione rinominata \"Azure AI Apps and Agents Developer Associate\", con più enfasi su agenti AI e Microsoft Foundry.",
+          a: "È il suo successore diretto: Microsoft ha ritirato AI-102 (Azure AI Engineer Associate) il 30/06/2026 e lo ha sostituito con AI-103, sotto la certificazione rinominata \"Azure AI Apps and Agents Developer Associate\", con più enfasi su agenti AI e Microsoft Foundry. Il banco di domande di CertifyQuiz segue in parte gli obiettivi di AI-102: per AI-103 fai riferimento alla guida di studio ufficiale Microsoft.",
         },
         {
           q: "Serve prima AI-901?",
           a: "Non è obbligatoria, ma è consigliata se parti da zero. AI-103 è più tecnica e presuppone familiarità con Azure, API, SDK e basi di programmazione.",
-        },
-        {
-          q: "Il banco di domande di CertifyQuiz copre tutto AI-103?",
-          a: "Non ancora. Il nostro banco di domande è in revisione per allinearsi agli obiettivi ufficiali di AI-103 e alcuni contenuti possono ancora riferirsi al programma precedente (AI-102). Usalo come esercizio, insieme alla guida di studio ufficiale Microsoft.",
         },
         {
           q: "Quali argomenti copre AI-103?",
@@ -277,15 +265,11 @@ const AZURE_AI_102 = {
         },
         {
           q: "Is AI-103 the same as AI-102?",
-          a: "It is its direct successor: Microsoft retired AI-102 (Azure AI Engineer Associate) on 2026-06-30 and replaced it with AI-103, under the renamed \"Azure AI Apps and Agents Developer Associate\" certification, with more emphasis on AI agents and Microsoft Foundry.",
+          a: "It is its direct successor: Microsoft retired AI-102 (Azure AI Engineer Associate) on 2026-06-30 and replaced it with AI-103, under the renamed \"Azure AI Apps and Agents Developer Associate\" certification, with more emphasis on AI agents and Microsoft Foundry. The CertifyQuiz question bank partly follows the AI-102 objectives: for AI-103, rely on the official Microsoft study guide.",
         },
         {
           q: "Do I need AI-901 first?",
           a: "It is not mandatory, but recommended if you are starting from scratch. AI-103 is more technical and assumes familiarity with Azure, APIs, SDKs, and programming basics.",
-        },
-        {
-          q: "Does the CertifyQuiz question bank cover all of AI-103?",
-          a: "Not yet. Our question bank is under review to align with the official AI-103 objectives, and some content may still refer to the previous syllabus (AI-102). Use it as practice alongside the official Microsoft study guide.",
         },
         {
           q: "What topics does AI-103 cover?",
@@ -299,15 +283,11 @@ const AZURE_AI_102 = {
         },
         {
           q: "L'AI-103 est-elle la même chose que l'AI-102 ?",
-          a: "C'est son successeur direct : Microsoft a retiré l'AI-102 (Azure AI Engineer Associate) le 30/06/2026 et l'a remplacée par l'AI-103, sous la certification renommée \"Azure AI Apps and Agents Developer Associate\", avec plus d'accent sur les agents IA et Microsoft Foundry.",
+          a: "C'est son successeur direct : Microsoft a retiré l'AI-102 (Azure AI Engineer Associate) le 30/06/2026 et l'a remplacée par l'AI-103, sous la certification renommée \"Azure AI Apps and Agents Developer Associate\", avec plus d'accent sur les agents IA et Microsoft Foundry. La banque de questions CertifyQuiz suit en partie les objectifs d'AI-102 : pour AI-103, fiez-vous au guide d'étude officiel de Microsoft.",
         },
         {
           q: "Faut-il passer AI-901 d'abord ?",
           a: "Ce n'est pas obligatoire, mais recommandé si vous débutez. AI-103 est plus technique et suppose une familiarité avec Azure, les API, les SDK et les bases de programmation.",
-        },
-        {
-          q: "La banque de questions CertifyQuiz couvre-t-elle tout AI-103 ?",
-          a: "Pas encore. Notre banque de questions est en cours de révision pour s'aligner sur les objectifs officiels d'AI-103, et certains contenus peuvent encore faire référence à l'ancien programme (AI-102). Utilisez-la comme entraînement, avec le guide d'étude officiel de Microsoft.",
         },
         {
           q: "Quels sujets couvre AI-103 ?",
@@ -321,15 +301,11 @@ const AZURE_AI_102 = {
         },
         {
           q: "¿AI-103 es lo mismo que AI-102?",
-          a: "Es su sucesor directo: Microsoft retiró AI-102 (Azure AI Engineer Associate) el 30/06/2026 y lo reemplazó por AI-103, bajo la certificación renombrada \"Azure AI Apps and Agents Developer Associate\", con más énfasis en agentes de IA y Microsoft Foundry.",
+          a: "Es su sucesor directo: Microsoft retiró AI-102 (Azure AI Engineer Associate) el 30/06/2026 y lo reemplazó por AI-103, bajo la certificación renombrada \"Azure AI Apps and Agents Developer Associate\", con más énfasis en agentes de IA y Microsoft Foundry. El banco de preguntas de CertifyQuiz sigue en parte los objetivos de AI-102: para AI-103, guíate por la guía de estudio oficial de Microsoft.",
         },
         {
           q: "¿Necesito AI-901 primero?",
           a: "No es obligatoria, pero sí recomendable si empiezas de cero. AI-103 es más técnica y presupone familiaridad con Azure, APIs, SDKs y bases de programación.",
-        },
-        {
-          q: "¿El banco de preguntas de CertifyQuiz cubre todo AI-103?",
-          a: "Todavía no. Nuestro banco de preguntas está en revisión para alinearse con los objetivos oficiales de AI-103 y algunos contenidos pueden seguir haciendo referencia al programa anterior (AI-102). Úsalo como práctica junto con la guía de estudio oficial de Microsoft.",
         },
         {
           q: "¿Qué temas cubre AI-103?",

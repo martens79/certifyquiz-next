@@ -11,6 +11,9 @@ type SearchParams = {
   limit?: string;
 };
 
+// Pagina personale dell'utente: non va indicizzata.
+export const metadata = { robots: { index: false, follow: true } };
+
 // ✅ Next 15.5.x: params (e searchParams) possono essere Promise
 type PageProps = {
   params: Promise<{ lang: Locale }>;

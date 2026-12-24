@@ -1,77 +1,8 @@
 // src/certifications/data/index.ts
 import type { CertificationData } from "../types";
 import { P1_LANDING_OVERRIDES } from "../editorial/p1-landing-overrides";
-
-/* ---------------------------------------------------------------------
- * 🔢 ID reali dal database (slug → id) — CHIAVI TUTTE QUOTATE
- * -------------------------------------------------------------------*/
-export const IDS_BY_SLUG: Record<string, number> = {
-  "comptia-itf-plus": 1,
-  "comptia-a-plus": 2,
-  "eipass": 3,
-  "ecdl": 4,  // opzionale: compat vecchio slug
-  "icdl": 4,  // ✅ nuovo slug canonical
-  "pekit": 5,
-  "security-plus": 6,
-  "pentest-plus": 77,
-  "cissp": 7,
-  "isc2-cc": 8,
-  "ceh": 9,
-  "ccna": 10,
-  "comptia-network-plus": 11,
-"network-plus": 11, // alias legacy opzionale
-  "ccst": 12,
-  "comptia-cloud-plus": 13,
-  "ibm-cloud-v5": 14,
-  "aws-solutions-architect": 15,
-  "microsoft-azure-fundamentals": 16,
-  "oracle-database-sql": 17,
-  "csharp": 18,
-  "microsoft-csharp": 18, // alias
-  "python-developer": 19,
-  "java-se": 20,
-  "javascript-developer": 21,
-  "vmware-vcp": 22,
-  "microsoft-virtualization": 23,
-  "microsoft-ai-fundamentals": 24, // slug legacy
-  "microsoft-ai": 24,
-  "azure-ai-102-ai-engineer-associate": 55,
-  "google-tensorflow": 25,
-  "mongodb-developer": 26,
-  "mysql": 27,
-  "jncie": 28,
-  "f5": 29,
-  "microsoft-sql-server": 30,
-  "google-cloud": 31,
-"google-cloud-digital-leader": 35,
-  "aws-cloud-practitioner": 32,
-  "cisco-ccst-networking": 33,
-  "cisco-ccst-cybersecurity": 34,
-  "cisco-ccst-security": 34, // alias legacy
-  "aws-ai-practitioner": 36,
-  "ai-foundations": 37,
-  "itil-4-foundation": 38,
-  "nvidia-generative-ai-llm": 39,
-  "ccnp-enterprise": 40,
-  "kcna-kubernetes-cloud-native": 41,
-  "pmp": 42,
-  "psm-i": 53,
-  "networking-foundations": 43,
-  "cloud-foundations": 44,
-  "cybersecurity-foundations": 45,
-  "database-foundations": 46,
-  "programming-foundations": 47,
-  "virtualization-foundations": 48,
-  "project-management-foundations": 49,
-  "data-analytics-foundations": 50,
-  "pl-300-power-bi-data-analyst": 51,
-  "dp-900-azure-data-fundamentals": 52,
-  "aws-developer-associate": 71,
-  "az-802": 72,
-  "lfs101": 73,
-  "apple-device-support": 74,
-  "plc-fundamentals": 75, // real production id (imported 2026-10-03, topics hidden); still planned + noindex
-};
+import { IDS_BY_SLUG } from "@/lib/cert-ids";
+export { IDS_BY_SLUG } from "@/lib/cert-ids";
 
 /* ---------------------------------------------------------------------
  * 📦 Import singoli moduli certificazione

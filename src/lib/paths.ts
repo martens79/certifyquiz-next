@@ -485,6 +485,36 @@ export const scenariosPath = (lang: Locale): string => {
   return base ? `${base}/${slug}` : `/${slug}`;
 };
 
+/** Pagina della funzione di recesso: stessi percorsi di WITHDRAW_PATH in lib/withdrawal. */
+export const WITHDRAW_SLUG_BY_LANG: Record<Locale, string> = {
+  it: "recesso",
+  en: "withdraw",
+  fr: "retractation",
+  es: "desistimiento",
+};
+
+/** Landing promozionale Christmas Pack (noindex): /christmas, /it/natale, /fr/noel, /es/navidad. */
+export const CHRISTMAS_SLUG_BY_LANG: Record<Locale, string> = {
+  it: "natale",
+  en: "christmas",
+  fr: "noel",
+  es: "navidad",
+};
+
+export const christmasPath = (lang: Locale): string =>
+  `${seoPrefix(lang)}/${CHRISTMAS_SLUG_BY_LANG[lang]}`;
+
+/** Landing Speciale Fine Anno (noindex): sconto su guide e mappe PDF. */
+export const END_OF_YEAR_SLUG_BY_LANG: Record<Locale, string> = {
+  it: "speciale-fine-anno",
+  en: "end-of-year-sale",
+  fr: "offre-fin-annee",
+  es: "oferta-fin-de-ano",
+};
+
+export const endOfYearPath = (lang: Locale): string =>
+  `${seoPrefix(lang)}/${END_OF_YEAR_SLUG_BY_LANG[lang]}`;
+
 export const GAMES_SLUG_BY_LANG: Record<Locale, string> = {
   it: "giochi",
   en: "games",
@@ -561,6 +591,7 @@ export const mixedQuizPath = (
   certificationId?: string;
   topicId?: string;
   limit?: number | string;
+  lang?: string;
 }) => {
   const qs = new URLSearchParams();
   if (params?.certificationId) qs.set("certificationId", String(params.certificationId));
@@ -568,7 +599,8 @@ export const mixedQuizPath = (
   if (params?.limit != null) qs.set("limit", String(params.limit));
 
   const q = qs.toString();
-  return `/review/errors${q ? `?${q}` : ""}`;
+  const prefix = params?.lang && params.lang !== "en" ? `/${params.lang}` : "";
+  return `${prefix}/review/errors${q ? `?${q}` : ""}`;
 };
 
 

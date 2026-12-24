@@ -267,7 +267,9 @@ test("assessment mode still completes (no DB sync, no progress row)", async ({ p
   await answerCurrent(page, 1);
   await page.getByRole("button", { name: /See result/i }).first().click();
   await expect.poll(() => captured.batchCalls).toBe(1);
-  expect(await bodyText(page)).toContain("100%");
+  // The request counter increments before the response reaches React. Wait for
+  // the actual rendered score, not just for the request to have been issued.
+  await expect.poll(() => bodyText(page), { timeout: 10_000 }).toContain("100%");
   expect(progress.puts.length + progress.completes.length).toBe(0);
 });
 

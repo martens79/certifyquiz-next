@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import ContentUpdateBadge from "@/components/certification/ContentUpdateBadge";
+import { normalizeSlug } from "@/lib/cert-slug";
+import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/lib/paths";
@@ -13,6 +15,13 @@ import { canDownloadMap } from "@/lib/map-access";
 import { checkoutOutcome, readPurchaseReturn, waitForPurchase, withoutPurchaseParams, type ConfirmationResult } from "@/lib/map-purchase";
 import { apiFetch } from "@/lib/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
+import WithdrawalConsentCheckbox from "@/components/legal/WithdrawalConsentCheckbox";
+import { WITHDRAWAL_CONSENT_UI, withdrawalConsentPayload } from "@/lib/withdrawal-consent";
+import { EOY_COPY, formatDayAfter, formatMoney, type SalePrice } from "@/lib/promo-end-of-year";
+import { useEndOfYearSale } from "@/lib/promo-end-of-year-client";
+import { EndOfYearStrip } from "@/components/promo/EndOfYearBanner";
+import SalePriceTag from "@/components/promo/SalePriceTag";
+import { MAPS_SUBTITLE, mapsOnSale, pickMapsCopy } from "@/lib/map-overview-copy";
 import { trackEvent, trackFunnelEvent, userStatusFrom, type UserStatus } from "@/lib/analytics";
 
 /** Item arricchito lato server col logo preso dal registry certificazioni */
@@ -21,14 +30,14 @@ export type MapCardItem = MapOverviewItem & { imageUrl: string | null };
 type Props = {
   lang: Locale;
   items: MapCardItem[];
+  /** Etichette "novità" per slug canonico, calcolate lato server. */
+  updateLabels?: Record<string, string>;
 };
 
 const LABELS = {
   it: {
     badge: "CertifyQuiz Mappe",
     title: "Mappe concettuali PDF",
-    subtitle:
-      "Mappe concettuali scaricabili in PDF per fissare i concetti chiave delle certificazioni: anteprima gratuita, versione completa inclusa in Premium.",
     search: "Cerca certificazione o mappa...",
     empty:
       "Non ci sono ancora mappe pubblicate. Stiamo lavorando alle prime: torna a trovarci a breve.",
@@ -61,8 +70,6 @@ const LABELS = {
   en: {
     badge: "CertifyQuiz Maps",
     title: "PDF concept maps",
-    subtitle:
-      "Downloadable PDF concept maps to lock in the key ideas of each certification: free preview, full version included in Premium.",
     search: "Search certification or map...",
     empty:
       "No maps published yet. The first ones are on their way — check back soon.",
@@ -95,8 +102,6 @@ const LABELS = {
   fr: {
     badge: "CertifyQuiz Cartes",
     title: "Cartes conceptuelles PDF",
-    subtitle:
-      "Cartes conceptuelles PDF téléchargeables pour ancrer les notions clés de chaque certification : aperçu gratuit, version complète incluse dans Premium.",
     search: "Rechercher une certification ou une carte...",
     empty:
       "Aucune carte publiée pour le moment. Les premières arrivent bientôt.",
@@ -129,8 +134,6 @@ const LABELS = {
   es: {
     badge: "CertifyQuiz Mapas",
     title: "Mapas conceptuales PDF",
-    subtitle:
-      "Mapas conceptuales en PDF descargables para fijar las ideas clave de cada certificación: vista previa gratuita, versión completa incluida en Premium.",
     search: "Buscar certificación o mapa...",
     empty:
       "Todavía no hay mapas publicados. Los primeros están en camino: vuelve pronto.",
@@ -173,12 +176,50 @@ const ACTION_BASE =
 /** Pagina di login nella lingua corrente, con ritorno al percorso indicato. */
 const loginHref = (lang: Locale, returnTo: string) => withLang(lang, "/login?redirect=" + encodeURIComponent(returnTo));
 
+/**
+ * Secondo passo dell'acquisto: dichiarazione sul recesso (casella mai preselezionata) e conferma. Sta nella card
+ * solo dopo il clic su "Acquista", per non ripetere il testo in tutta la griglia.
+ */
+export function PurchaseConsentPanel({
+  lang, id, price, checked, invalid, buying, onChange, onProceed, onCancel, inputRef,
+}: {
+  lang: Locale;
+  id: string;
+  price: string;
+  checked: boolean;
+  invalid: boolean;
+  buying: boolean;
+  onChange: (checked: boolean) => void;
+  onProceed: () => void;
+  onCancel: () => void;
+  inputRef?: Ref<HTMLInputElement>;
+}) {
+  const t = LABELS[lang];
+  const ui = WITHDRAWAL_CONSENT_UI[lang];
+  return (
+    <div data-twa-hide="1" className="flex flex-col gap-2">
+      <WithdrawalConsentCheckbox lang={lang} id={id} checked={checked} invalid={invalid} onChange={onChange} inputRef={inputRef} />
+      <button type="button" onClick={onProceed} disabled={buying}
+        className={`${ACTION_BASE} border-transparent bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60`}>
+        {buying ? t.buying : `${ui.proceed} (${price})`}
+      </button>
+      <button type="button" onClick={onCancel} disabled={buying}
+        className="min-h-[44px] text-sm font-semibold text-slate-600 underline disabled:opacity-60">
+        {ui.cancel}
+      </button>
+    </div>
+  );
+}
+
 export function MapCard({
   lang,
   item,
   access,
   userStatus,
+  updateLabel,
   purchase,
+  sale = null,
+  saleEndsAt = 0,
 }: {
   lang: Locale;
   item: MapCardItem;
@@ -188,15 +229,28 @@ export function MapCard({
    * Presente solo quando l'acquisto singolo si puo' proporre (deciso dalla griglia: sessione risolta, fuori
    * dall'app Android, vendita attiva). La card resta senza dipendenze di contesto.
    */
-  purchase?: { signedIn: boolean; onAccessChanged: () => void };
+  purchase?: { signedIn: boolean; onAccessChanged: () => void; onPriceChanged?: () => void };
+  /** Prezzo Speciale Fine Anno calcolato dal server; assente fuori campagna. */
+  sale?: SalePrice | null;
+  /** Fine della campagna (server), per indicare da quando vale il prezzo successivo. */
+  saleEndsAt?: number;
+  updateLabel?: string;
 }) {
   const t = LABELS[lang];
   const [downloading, setDownloading] = useState(false);
   const [buying, setBuying] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const showBuy = !!purchase && item.purchase_available === true && (access === "locked" || access === "trial");
-  const price = new Intl.NumberFormat(lang, { style: "currency", currency: "EUR" }).format(item.price);
+  const price = new Intl.NumberFormat(lang, { style: "currency", currency: "EUR" }).format(sale ? sale.amountMinor / 100 : item.price);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
+  const consentRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (confirming) consentRef.current?.focus();
+  }, [confirming]);
 
   // Tornando indietro dalla pagina Stripe il browser puo' ripristinare la pagina dalla cache con il pulsante
   // ancora in "Apertura pagamento…": si riattiva.
@@ -239,11 +293,32 @@ export function MapCard({
     });
   }
 
-  async function handleBuy() {
-    if (buying || !purchase || !showBuy) return;
-    const goToLogin = () => window.location.assign(loginHref(lang, window.location.pathname));
+  const goToLogin = () => window.location.assign(loginHref(lang, window.location.pathname));
+
+  /** Primo clic: accesso se serve, altrimenti apre il riquadro con la dichiarazione. Nessun pagamento qui. */
+  function handleBuy() {
+    if (!purchase || !showBuy) return;
     if (!purchase.signedIn) {
       goToLogin();
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    setConfirming(true);
+  }
+
+  function handleCancel() {
+    setConfirming(false);
+    setConsent(false);
+    setConsentMissing(false);
+    setError(null);
+  }
+
+  async function handleProceed() {
+    if (buying || !purchase || !showBuy) return;
+    if (!consent) {
+      setConsentMissing(true);
+      consentRef.current?.focus();
       return;
     }
     setBuying(true);
@@ -252,7 +327,7 @@ export function MapCard({
     try {
       const res = await apiFetch(
         `/maps/${encodeURIComponent(item.slug)}/checkout`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang }) },
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang, withdrawal_consent: withdrawalConsentPayload(lang), ...(sale ? { expected_amount_minor: sale.amountMinor } : {}) }) },
         // il rientro al login lo gestisce questa pagina, nella lingua corrente
         { redirectOnUnauthorized: false }
       );
@@ -267,7 +342,13 @@ export function MapCard({
       }
       if (outcome.type === "owned") {
         setNotice(t.alreadyOwned);
+        setConfirming(false);
         purchase.onAccessChanged();
+      } else if (outcome.type === "consent") {
+        setError(WITHDRAWAL_CONSENT_UI[lang].outdated);
+      } else if (outcome.type === "price_changed") {
+        setError(EOY_COPY[lang].priceChanged);
+        purchase.onPriceChanged?.();
       } else {
         setError(outcome.type === "pending" ? t.buyPending : t.buyError);
       }
@@ -354,6 +435,8 @@ export function MapCard({
         )}
       </div>
 
+      {updateLabel ? <ContentUpdateBadge label={updateLabel} className="mb-2 w-fit" /> : null}
+
       <h2
         className="mb-2 line-clamp-2 text-lg font-extrabold text-slate-950"
         title={item.title}
@@ -393,11 +476,38 @@ export function MapCard({
           👁️ {t.preview}
         </a>
 
-        {showBuy ? (
-          <button type="button" onClick={handleBuy} disabled={buying} data-twa-hide="1"
-            className={`${ACTION_BASE} border-transparent bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60`}>
-            {buying ? t.buying : `${t.buy} (${price})`}
+        {showBuy && sale ? (
+          <p className="text-center">
+            <SalePriceTag lang={lang} sale={sale} className="justify-center" />
+            {sale.kind === "launch" && saleEndsAt ? (
+              <span className="block text-xs text-slate-600">{EOY_COPY[lang].later(formatDayAfter(saleEndsAt, lang), formatMoney(sale.laterAmountMinor, sale.currency, lang))}</span>
+            ) : null}
+          </p>
+        ) : null}
+
+        {showBuy && !confirming ? (
+          <button type="button" onClick={handleBuy} data-twa-hide="1"
+            className={`${ACTION_BASE} border-transparent bg-indigo-600 text-white hover:bg-indigo-700`}>
+            {`${t.buy} (${price})`}
           </button>
+        ) : null}
+
+        {showBuy && confirming ? (
+          <PurchaseConsentPanel
+            lang={lang}
+            id={`map-consent-${item.slug}`}
+            price={price}
+            checked={consent}
+            invalid={consentMissing}
+            buying={buying}
+            inputRef={consentRef}
+            onChange={(value) => {
+              setConsent(value);
+              if (value) setConsentMissing(false);
+            }}
+            onProceed={handleProceed}
+            onCancel={handleCancel}
+          />
         ) : null}
 
         {canDownloadMap(access) ? (
@@ -516,7 +626,7 @@ export function PurchaseReturnBanner({ lang, state }: { lang: Locale; state: Ret
   );
 }
 
-export default function MapOverviewGrid({ lang, items }: Props) {
+export default function MapOverviewGrid({ lang, items, updateLabels = {} }: Props) {
   const t = LABELS[lang];
   const [query, setQuery] = useState("");
   const { loading: authLoading, user } = useAuth();
@@ -526,6 +636,9 @@ export default function MapOverviewGrid({ lang, items }: Props) {
   const [accessVersion, setAccessVersion] = useState(0);
   const refreshAccess = useCallback(() => setAccessVersion((v) => v + 1), []);
   const purchaseReturn = usePurchaseReturn(authLoading, userId, refreshAccess);
+  const sale = useEndOfYearSale(lang);
+  // `items` e' in cache per un'ora: a vendita appena aperta lo dice gia' l'offerta letta adesso dal server.
+  const sellsSingly = !isTwa && (mapsOnSale(items) || sale.mapsIncluded);
 
   // items arriva da un fetch server-side non autenticato (cache 1h): per un
   // utente Premium mostrerebbe sempre "locked". Qui rifacciamo la stessa
@@ -600,7 +713,7 @@ export default function MapOverviewGrid({ lang, items }: Props) {
             </h1>
 
             <p className="mt-3 text-sm leading-6 text-slate-200 md:text-base">
-              {t.subtitle}
+              {pickMapsCopy(MAPS_SUBTITLE[lang], sellsSingly)}
             </p>
           </div>
 
@@ -616,6 +729,9 @@ export default function MapOverviewGrid({ lang, items }: Props) {
       </section>
 
       {purchaseReturn ? <PurchaseReturnBanner lang={lang} state={purchaseReturn} /> : null}
+
+      {/* Sulla pagina mappe solo se le mappe si possono davvero comprare scontate. */}
+      {sale.mapsIncluded ? <EndOfYearStrip lang={lang} sale={sale} placement="maps" className="mt-5" /> : null}
 
       {items.length === 0 ? (
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-slate-600">
@@ -642,16 +758,21 @@ export default function MapOverviewGrid({ lang, items }: Props) {
               {filtered.map((item) => {
                 // Per un utente autenticato valgono solo i SUOI dati: finche' non arrivano niente pulsante di
                 // acquisto (un abbonato vedrebbe altrimenti "Acquista" per un istante).
+                // Per un anonimo l'elenco e' in cache per un'ora: un'offerta appena confermata dal server dice gia' che
+                // la vendita e' aperta.
                 const mine = userId !== null && liveAccess?.owner === userId ? liveAccess.values[item.id] : undefined;
                 return (
                   <MapCard
                     key={item.id}
                     lang={lang}
-                    item={{ ...item, purchase_available: userId === null ? item.purchase_available : mine?.purchasable === true }}
+                    item={{ ...item, purchase_available: userId === null ? item.purchase_available || !!sale.priceOf("map", item.slug) : mine?.purchasable === true }}
                     access={mine?.access ?? item.access}
+                    updateLabel={updateLabels[normalizeSlug(item.certification_slug)]}
                     userStatus={userStatus}
                     // Nell'app Android (TWA) nessun checkout, per le norme di pagamento di Google Play.
-                    purchase={authLoading || isTwa ? undefined : { signedIn: userId !== null, onAccessChanged: refreshAccess }}
+                    purchase={authLoading || isTwa ? undefined : { signedIn: userId !== null, onAccessChanged: refreshAccess, onPriceChanged: sale.refresh }}
+                    sale={sale.priceOf("map", item.slug)}
+                    saleEndsAt={sale.endsAt}
                   />
                 );
               })}

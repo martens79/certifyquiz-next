@@ -9,15 +9,17 @@ import {
   packageTagline,
 } from "../src/lib/commercial-packages.ts";
 
-test("i product_code interni non compaiono mai nel nome commerciale", () => {
-  assert.equal(packageDisplayName("octopus-complete", "CCNA", "en"), "CCNA Complete");
-  assert.equal(packageDisplayName("dolphin-study", "CCNA", "it"), "CCNA Study");
-  assert.equal(packageDisplayName("octopus-complete", null, "fr"), "Complete Pass");
+test("i marchi pubblici sono riconoscibili in tutte le lingue, senza esporre i codici interni", () => {
   for (const lang of ["it", "en", "fr", "es"] as const) {
-    for (const code of ["octopus-complete", "dolphin-study"]) {
-      const name = packageDisplayName(code, "CCNA", lang);
-      assert.doesNotMatch(name, /octopus|dolphin/i, `${code}/${lang}`);
+    for (const [code, brand] of [["octopus-complete", "Octopus Complete"], ["dolphin-study", "Dolphin Study"]] as const) {
+      const name = packageDisplayName(code, " CCNA ", lang);
+      assert.equal(name, `${brand} · CCNA`, `${code}/${lang}`);
+      assert.doesNotMatch(name, /octopus-complete|dolphin-study/i);
+      assert.equal(packageDisplayName(code, null, lang), brand);
+      assert.equal(packageDisplayName(code, "   ", lang), brand);
     }
+    assert.equal(packageDisplayName("something-else", "CCNA", lang), "CCNA Pack");
+    assert.equal(packageDisplayName(null, null, lang), "Pack Pass");
   }
   assert.equal(packageKind("something-else"), "unknown");
 });
@@ -48,6 +50,18 @@ test("Complete elenca Mock Review/lab/scenari solo se esistono; Study non li ele
   for (const locked of [/Mock Review/, /Labs/, /Mistake/, /Exam simulations/]) {
     assert.ok(!study.some((f) => locked.test(f)), String(locked));
   }
+});
+
+test("other Dolphin and Octopus packages retain legacy resource features when includedResources is absent", () => {
+  const counts = { questionCount: 100, guidePages: 20, mapPages: 8 };
+  const dolphin = packageFeatures("dolphin-study", counts, "en");
+  assert.ok(dolphin.includes("Topic reviews"));
+  assert.ok(dolphin.includes("PDF guide · 20 pages"));
+  assert.ok(dolphin.includes("Concept maps · 8 pages"));
+
+  const octopus = packageFeatures("octopus-complete", counts, "en");
+  assert.ok(octopus.includes("PDF guide · 20 pages"));
+  assert.ok(octopus.includes("Concept maps · 8 pages"));
 });
 
 // Decisione product owner 13/10/2026: Dolphin/Study include le spiegazioni

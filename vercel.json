@@ -3,6 +3,9 @@
   "git": {
     "deploymentEnabled": {
       "fix/roadmap-title-emoji-20261130": false,
+      "feat/gcdl-frontend-20261223": false,
+      "feat/business-s1b5-admin-20261203": false,
+      "fix/google-callback-session-20261130": false,
       "fix/reset-password-en-20261129": false,
       "fix/lfs101-en-seo-metadata-20261121": false,
       "fix/blog-pagination-20261122": false,
@@ -33,7 +36,19 @@
       "fix/quiz-result-and-guest-copy": false,
       "fix/maps-package-access": false,
       "feat/ccna-study-path-mvp-20261123": false,
-      "ux/hide-home-geo-paths-20261130": false
+      "ux/hide-home-geo-paths-20261130": false,
+      "feat/content-update-badges-20261206": false,
+      "fix/business-s1a-safety-20261129": false,
+      "review/christmas-final-20261210-fe": false,
+      "codex/fix-mock-exam-429": false,
+      "codex/networkplus-release-20261210": false,
+      "local/networkplus-frontend-integration-20261211": false,
+      "work/badges": false,
+      "content/dp900-dolphin-study-20261213": false,
+      "fix/content-updates-opt-in": false,
+      "feat/end-of-year-sale-2026": false,
+      "release/dp900": false,
+      "release/ai103": false
     }
   }
 }

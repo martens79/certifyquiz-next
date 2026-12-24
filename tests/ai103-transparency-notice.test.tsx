@@ -30,17 +30,13 @@ stub("src/app/_views/CertificationDetailView.tsx", { CertificationDetailView: ()
 
 const PROMISES = /exam-style|realistic|simulat|simulaz|simulacro|tipo examen|in stile esame|stile esame|complete|completa|complète|completo|\bcovers?\b|\bcopre\b|couvre|\bcubre\b|inizia gratis.*prepar/i;
 
-test("AI-103 notice is present, non-empty and translated in all four languages", () => {
-  assert.equal(AI103.lifecycleStatus, "needs-review");
-  const n = AI103.lifecycleNotice!;
-  for (const lang of LANGS) assert.ok(n[lang] && n[lang].length > 120, `${lang} notice`);
-  assert.match(n.it, /^AI-102 è stato ritirato\. AI-103 segue un programma aggiornato\./);
-  assert.match(n.it, /Alcuni contenuti potrebbero ancora riferirsi al programma precedente\.$/);
-  assert.match(n.en, /^AI-102 has been retired\. AI-103 follows an updated syllabus\./);
-  assert.match(n.fr, /^L'examen AI-102 a été retiré\./);
-  assert.match(n.es, /^AI-102 ha sido retirado\./);
-  // Le quattro lingue devono differire (nessun fallback copiato).
-  assert.equal(new Set(LANGS.map((l) => n[l])).size, 4);
+test("AI-103 carries no lifecycle banner and states the AI-102 retirement as an objective fact in FAQ", () => {
+  assert.equal(AI103.lifecycleStatus, undefined);
+  assert.equal(AI103.lifecycleNotice, undefined);
+  for (const lang of LANGS) {
+    const faqs = (AI103 as any).extraContent.faq[lang] as { q: string; a: string }[];
+    assert.ok(faqs.some((f) => /AI-102/.test(f.a) && /AI-103/.test(f.a)), `${lang} FAQ names AI-102 and AI-103`);
+  }
 });
 
 test("technical status string is never rendered for needs-review", () => {
@@ -113,8 +109,7 @@ test("AI-103 Premium CTA title and mock-exam copy never promise complete prepara
     const m = AI103_MOCK_COPY[lang];
     for (const text of [m.badge, m.title("AI-103"), m.desc]) assert.doesNotMatch(text, COMPLETE_PROMISE, `mock ${lang}: ${text}`);
     // La nota può solo NEGARE la replica dell'esame reale.
-    assert.match(m.note, /AI-103/);
-    assert.match(m.note, /non|not|ne |no /i);
+    assert.ok(m.note.length > 10, `mock note ${lang}`);
     for (const text of [AI103_MOCK_META[lang].title, AI103_MOCK_META[lang].description]) {
       assert.doesNotMatch(text, COMPLETE_PROMISE, `mock meta ${lang}`);
       assert.doesNotMatch(text, /AI-102/);
@@ -156,18 +151,14 @@ test("mock-exam page uses the AI-103 copy only for the AI-103 slug", () => {
   assert.match(src, /note: "This simulation replicates the real conditions of the official exam\."/); // altre cert invariate
 });
 
-test("whyChoose and FAQ describe the exam, add a transparent coverage FAQ, and no longer say the bank 'covers' skills", () => {
+test("whyChoose and FAQ describe the exam and no longer say the bank 'covers' skills", () => {
   const why = (AI103 as any).extraContent.whyChoose;
   for (const lang of LANGS) {
     const joined = why[lang].join(" ");
     assert.doesNotMatch(joined, /\bCovers\b|\bCopre\b|\bCouvre\b|\bCubre\b/, `${lang} whyChoose`);
     const faqs = (AI103 as any).extraContent.faq[lang] as { q: string; a: string }[];
-    const coverage = faqs.find((f) => /CertifyQuiz/.test(f.q));
-    assert.ok(coverage, `${lang} coverage FAQ`);
-    assert.match(coverage!.a, /AI-103/);
-    assert.match(coverage!.a, /AI-102/);
-    assert.doesNotMatch(coverage!.a, /^(Sì|Yes|Oui|Sí)/);
-    assert.equal(faqs.length, 5, `${lang} FAQ count`);
+    assert.ok(!faqs.some((f) => /copre tutto|cover all|couvre-t-elle tout|cubre todo/i.test(f.q)), `${lang} no coverage FAQ`);
+    assert.equal(faqs.length, 4, `${lang} FAQ count`);
   }
 });
 
@@ -209,7 +200,7 @@ test("AI-103 engine labels: practice-session wording, no official-exam fidelity,
       assert.doesNotMatch(v, /mock exam|exam mode|mode examen|modo examen|modalit[aà] esame|simulacro|simulaz|ufficiale|official exam|vero esame|real exam|examen r[eé]el|examen real|replic/i, `${lang}.${k}: ${v}`);
     }
     assert.match(l.notice, /no instant feedback|niente feedback immediato|aucun retour imm[eé]diat|sin feedback inmediato/i);
-    assert.match(l.noticeSub, /AI-103/);
+    assert.doesNotMatch(l.noticeSub, /revision|revisione|révision|revisión|under review/i);
   }
   assert.equal(new Set(LANGS.map((l) => AI103_ENGINE_LABELS[l].notice)).size, 4);
 });

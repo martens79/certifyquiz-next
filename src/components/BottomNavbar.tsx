@@ -116,7 +116,7 @@ export default function BottomNavbar() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav data-bottom-nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       <div className="mx-auto flex max-w-screen-sm items-center justify-around px-2 py-2 text-xs">
         {items.map((it) => {
           const active = isActive(it.key);

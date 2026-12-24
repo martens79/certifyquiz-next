@@ -11,7 +11,7 @@ type Role='anonymous'|'free'|'premium';
 
 // Browser transport fixtures only. No accounts, credentials, writes or payments
 // outside this disposable browser context; every external request is blocked.
-async function fixture(page:Page,loginRole:Role='anonymous'){
+async function fixture(page:Page,loginRole:Role='anonymous',includePackageOffers=false){
   let user: null|{id:number;username:string;email:string;role:string;premium:boolean}=null;
   const counters={logins:0,checks:0,external:0,payments:0};
   const token='synthetic-eipass-access';
@@ -44,7 +44,26 @@ async function fixture(page:Page,loginRole:Role='anonymous'){
     }
     if(p.startsWith('/me/explanation-status'))return reply({unlimited:!!user?.premium,remaining:loginRole==='free'?0:10,limit:10,postGate:{hardLocked:false,used:0,limit:5}});
     if(p.startsWith('/me/quiz-progress/'))return reply({row:null});
-    if(p.startsWith('/packages/offers/'))return reply({offers:[],premium:!!user?.premium,darkLaunch:false});
+    if(p.startsWith('/packages/offers/')){
+      if(!includePackageOffers)return reply({offers:[],premium:!!user?.premium,darkLaunch:false});
+      return reply({
+        offers:[{
+          code:'synthetic-dolphin-study',productCode:'dolphin-study',name:'Dolphin Study',
+          amountMinor:1290,effectiveAmountMinor:null,creditMinor:0,purchaseType:'one_time',
+          blockedReason:null,currency:'EUR',status:'active',checkoutAvailable:true,
+          accessDurationDays:null,includedResources:['quiz','explanation','guide','map']
+        }],
+        owned:null,premium:false,darkLaunch:false,certificationId:p.endsWith('/eipass-standard')?79:3
+      });
+    }
+    if(p==='/certifications/eipass-standard/resources')return reply({
+      success:true,lang:'it',certification:{id:79,slug:'eipass-standard',name:'EIPASS Standard'},
+      resources:{
+        quiz:{questionCount:45,topicCount:7},reviews:{count:0},scenarios:{count:0},labs:{count:0},
+        guide:{available:true,slug:'synthetic-eipass-standard-guide',pageCount:78},
+        maps:{available:true,slug:'synthetic-eipass-standard-maps',mapCount:1,pageCount:11}
+      }
+    });
     if(p==='/push/inbox')return reply({items:[],unread:0});
     return reply({});
   });
@@ -78,6 +97,7 @@ for(const lang of ['it','en','fr','es'] as const){
       await page.goBack();
       await expect(page.getByRole('heading',{level:1,name:'EIPASS 7 Moduli User',exact:true})).toBeVisible();
     }
+
     await page.locator(`a[href="/${lang}/quiz/eipass"]`).first().click();
     await expect(page).toHaveURL(`${origin}/${lang}/quiz/eipass`);
     const paths=await page.locator('main a').evaluateAll(as=>as.map(a=>a.getAttribute('href')).filter((h):h is string=>!!h));
@@ -119,3 +139,28 @@ for(const lang of ['it','en','fr','es'] as const){
     });
   }
 }
+
+test('synthetic Dolphin Study cards render EIPASS metadata on desktop and mobile',async({page},info)=>{
+  const counters=await fixture(page,'anonymous',true);
+  await page.goto('/en/certifications/eipass');
+  const userCard=page.locator('article').filter({hasText:'EIPASS 7 Moduli User Study'}).first();
+  await expect(userCard.getByText('Dolphin Study',{exact:true})).toBeVisible();
+  await expect(userCard).toContainText('Any included PDF guide and concept maps are available in Italian only.');
+  await expect(userCard).toContainText('PDF guide · 72 pages');
+  await expect(userCard).toContainText('Concept maps · 11 pages');
+  await expect(userCard).not.toContainText('Topic reviews');
+  await noOverflow(page);
+  await page.screenshot({path:info.outputPath(`eipass-user-package-${info.project.name}.png`),fullPage:true});
+
+  await page.goto('/it/certificazioni/eipass-standard');
+  const standardCard=page.locator('article').filter({hasText:'EIPASS Standard Study'}).first();
+  await expect(standardCard.getByText('Dolphin Study',{exact:true})).toBeVisible();
+  await expect(standardCard).toContainText('Guida PDF · 78 pagine');
+  await expect(standardCard).toContainText('Mappe concettuali · 11 pagine');
+  await expect(standardCard).toContainText('Guide PDF e mappe concettuali incluse sono disponibili esclusivamente in italiano.');
+  await expect(standardCard).not.toContainText('Ripassi per argomento');
+  await noOverflow(page);
+  await page.screenshot({path:info.outputPath(`eipass-standard-package-${info.project.name}.png`),fullPage:true});
+  expect(counters.external).toBe(0);
+  expect(counters.payments).toBe(0);
+});

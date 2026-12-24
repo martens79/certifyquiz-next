@@ -5,7 +5,7 @@ on:
       - 'src/lib/apiClient.ts'
       - 'src/lib/quiz-session.ts'
       - 'src/components/quiz/QuizEngine.tsx'
-      - 'src/app/[[]lang]/quiz/topic/**'
+      - 'src/app/\[lang\]/quiz/topic/**'
       - 'tests/topic-transient-error.test.tsx'
       - '.github/workflows/topic-transient-error.yml'
   workflow_dispatch:

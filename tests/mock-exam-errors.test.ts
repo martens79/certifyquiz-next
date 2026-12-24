@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getMockExamLoadError } from "../src/lib/mock-exam-errors";
+import { getMockExamLoadError, rethrowMockExamLoadError } from "../src/lib/mock-exam-errors";
 
 const backendError = {
   detail: { code: "CEH_BLUEPRINT_POOL_TOO_SMALL" },
@@ -32,4 +32,27 @@ test("Apple first package unavailability is explained in all four languages", ()
     assert.ok(message);
     assert.match(message!, /topic|sujet|tema/);
   }
+});
+
+test("transient mock-exam load errors propagate so QuizEngine can retry without closing the attempt", () => {
+  for (const error of [
+    Object.assign(new Error("rate limited"), { status: 429, retryAfterSec: 12 }),
+    Object.assign(new Error("upstream timeout"), { status: 503 }),
+    Object.assign(new Error("timeout"), { name: "TimeoutError" }),
+    new TypeError("Failed to fetch"),
+  ]) {
+    assert.throws(() => rethrowMockExamLoadError(error, "en"), (thrown: unknown) => thrown === error);
+  }
+});
+
+test("known non-transient mock-exam load errors become explicit localized messages", () => {
+  assert.throws(
+    () => rethrowMockExamLoadError({ detail: { code: "CEH_BLUEPRINT_POOL_TOO_SMALL" } }, "it"),
+    (thrown: unknown) => thrown instanceof Error && /temporaneamente non è disponibile|temporaneamente/.test(thrown.message),
+  );
+});
+
+test("unknown non-transient mock-exam load errors propagate instead of becoming an empty pool", () => {
+  const error = Object.assign(new Error("forbidden"), { status: 403 });
+  assert.throws(() => rethrowMockExamLoadError(error, "en"), (thrown: unknown) => thrown === error);
 });

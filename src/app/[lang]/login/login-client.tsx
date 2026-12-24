@@ -54,7 +54,8 @@ export default function LoginPageClient({ initialLang }: Props) {
 
     const googleHref = useMemo(() => {
     const redirectTarget = redirectParam || withLang(lang, "/profile");
-    return `https://api.certifyquiz.com/api/auth/google?redirect=${encodeURIComponent(
+    const local=process.env.NODE_ENV!=='production'&&process.env.NEXT_PUBLIC_BUSINESS_SANDBOX==='1';
+    return `${local?'http://127.0.0.1:8084':'https://api.certifyquiz.com'}/api/auth/google?redirect=${encodeURIComponent(
       redirectTarget
     )}&remember=${remember ? 1 : 0}`;
   }, [redirectParam, lang, remember]);

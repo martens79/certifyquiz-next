@@ -38,9 +38,11 @@ import {
   shouldPauseAtBlockBoundary,
 } from '@/lib/quiz-blocks';
 import { withLang, getDict } from '@/lib/i18n';
+import SessionExpiredNotice, { useSessionExpired } from '@/components/auth/SessionExpiredNotice';
 import {
   claimPostGateQuestionConsumption,
   isPostGateHardLocked,
+  shouldSendLegacyPostGateReport,
   shouldReportPostGateAnswer,
   isPostGateLimitError,
   shouldShowPremiumUpsell,
@@ -58,6 +60,8 @@ import {
   type AnswerCheckResult,
 } from "@/lib/apiClient";
 import VerifiedSources from "./VerifiedSources";
+import DelayedSpinner from "./DelayedSpinner";
+import { withTimeout } from "@/lib/with-timeout";
 import { apiFetch as apiFetchReal } from "@/lib/auth";
 import {
   adoptServerRev,
@@ -100,24 +104,36 @@ import { useQuizTutor } from '@/components/quiz/QuizTutorContext';
 // ------------------------------------------------------------------
 // Local labels (indipendenti da QuizDict)
 // ------------------------------------------------------------------
+const POST_GATE_LIMIT = 'POST_GATE_QUIZ_LIMIT_REACHED';
+// Il server non corregge questa serie: ritentare con le stesse risposte e' inutile.
+const SCORE_REJECTED = new Set(['SCORE_ALREADY_SUBMITTED', 'SCORE_TOKEN_INVALID', 'QUESTION_SCOPE_MISMATCH', POST_GATE_LIMIT]);
+const scoreRejection = (err: unknown): boolean => {
+  const code = (err as { detail?: { error?: string } } | null)?.detail?.error;
+  return !!code && SCORE_REJECTED.has(code);
+};
+
 // Batch grading supplies verdicts without drawing on the explanation quota.
 async function gradeTrainingAnswers(
   pending: { question_id: number; answer_id: number }[],
   lang: Locale,
 ) {
   const grades: Record<string, AnswerCheckResult> = {};
+  // Domande rifiutate dal limite Free: come in choose(), la risposta non esiste.
+  const limited: number[] = [];
   for (const batch of chunk(pending, 200)) {
     const response = await evaluateAnswers(batch, lang);
     for (const grade of response.results ?? []) {
-      if (grade.correct_answer_id != null && !(grade as { error?: string }).error) {
+      const error = (grade as { error?: string }).error;
+      if (error === POST_GATE_LIMIT) limited.push(Number(grade.question_id));
+      else if (grade.correct_answer_id != null && !error) {
         grades[String(grade.question_id)] = grade;
       }
     }
-    if (batch.some(({ question_id }) => !grades[String(question_id)])) {
+    if (batch.some(({ question_id }) => !grades[String(question_id)] && !limited.includes(question_id))) {
       throw new Error('Incomplete training evaluation');
     }
   }
-  return grades;
+  return { grades, limited };
 }
 
 // Errore temporaneo di caricamento (429/5xx/timeout/rete): i progressi sono al sicuro.
@@ -127,6 +143,27 @@ const TRANSIENT_LOAD_MESSAGE: Record<string, string> = {
   fr: 'Le serveur est temporairement injoignable ou reçoit trop de requêtes. Votre progression est conservée : réessayez dans un instant.',
   es: 'El servidor no está disponible temporalmente o recibe demasiadas solicitudes. Tu progreso está a salvo: inténtalo de nuevo en un momento.',
 };
+
+const ANSWER_CHECK_TIMEOUT_MS = 10_000;
+const CHECK_COPY = {
+  pending: { it: 'Verifica in corso', en: 'Checking', fr: 'Vérification en cours', es: 'Comprobando' },
+  failed: {
+    it: 'Verifica non riuscita. La tua scelta è salvata.',
+    en: 'Couldn’t check your answer. Your choice is saved.',
+    fr: 'Vérification impossible. Votre choix est enregistré.',
+    es: 'No se pudo comprobar. Tu elección está guardada.',
+  },
+  retry: { it: 'Riprova', en: 'Retry', fr: 'Réessayer', es: 'Reintentar' },
+  more: { it: 'Altre azioni', en: 'More actions', fr: 'Plus d’actions', es: 'Más acciones' },
+  restartTitle: { it: 'Ricominciare il quiz?', en: 'Restart the quiz?', fr: 'Recommencer le quiz ?', es: '¿Reiniciar el quiz?' },
+  restartBody: {
+    it: 'Le risposte di questa sessione verranno cancellate.',
+    en: 'Your answers in this session will be cleared.',
+    fr: 'Les réponses de cette session seront effacées.',
+    es: 'Se borrarán las respuestas de esta sesión.',
+  },
+  cancel: { it: 'Annulla', en: 'Cancel', fr: 'Annuler', es: 'Cancelar' },
+} as const;
 
 const L = {
   training: { it: 'Allenamento', en: 'Training', fr: 'Entraînement', es: 'Entrenamiento' },
@@ -347,6 +384,8 @@ function BlockResultsScreen({
 }
 
 type Props = {
+  /** Organization study keeps progress, but emits no marketing/analytics events. Default preserves personal study. */
+  disableTelemetry?: boolean;
   lang: Locale;
 
   /** Carica IL POOL di domande (idealmente molte, es. 500 max). */
@@ -426,14 +465,17 @@ type Props = {
  */
 const NOOP = () => undefined;
 const PREVIEW_API = async () => new Response(null, { status: 404 });
-export function previewMode(previewCheck: Props["previewCheckAnswer"]) {
+export function previewMode(previewCheck: Props["previewCheckAnswer"], disableTelemetry = false) {
   if (!previewCheck) {
     return {
       apiFetch: apiFetchReal, saveProgress: saveProgressReal, clearProgress: clearProgressReal, saveSnapshot: saveSnapshotReal,
       pruneStaleSnapshots: pruneStaleSnapshotsReal, saveExamAttempt: saveExamAttemptReal, clearExamAttempt: clearExamAttemptReal,
       savePendingClose: savePendingCloseReal, clearPendingClose: clearPendingCloseReal, closeServerProgress: closeServerProgressReal,
-      trackEventOnce: trackEventOnceReal, trackFunnelEvent: trackFunnelEventReal, trackFunnelEventOnce: trackFunnelEventOnceReal,
-      trackAnalyticsEvent: trackAnalyticsEventReal, trackMetaPixel: trackMetaPixelReal, checkAnswer: checkAnswerReal,
+      trackEventOnce: disableTelemetry ? NOOP as typeof trackEventOnceReal : trackEventOnceReal,
+      trackFunnelEvent: disableTelemetry ? NOOP as typeof trackFunnelEventReal : trackFunnelEventReal,
+      trackFunnelEventOnce: disableTelemetry ? NOOP as typeof trackFunnelEventOnceReal : trackFunnelEventOnceReal,
+      trackAnalyticsEvent: disableTelemetry ? NOOP as typeof trackAnalyticsEventReal : trackAnalyticsEventReal,
+      trackMetaPixel: disableTelemetry ? NOOP as typeof trackMetaPixelReal : trackMetaPixelReal, checkAnswer: checkAnswerReal,
     } as const;
   }
   return {
@@ -451,6 +493,7 @@ export function previewMode(previewCheck: Props["previewCheckAnswer"]) {
 }
 
 export default function QuizEngine({
+  disableTelemetry = false,
   lang,
   fetchQuestions,
   pinTopicPool,
@@ -472,7 +515,7 @@ export default function QuizEngine({
   previewCheckAnswer,
 }: Props) {
   const router = useRouter();
-  const previewGuards = previewMode(previewCheckAnswer);
+  const previewGuards = previewMode(previewCheckAnswer, disableTelemetry);
   const {
     apiFetch, saveProgress, clearProgress, saveSnapshot, pruneStaleSnapshots, saveExamAttempt, clearExamAttempt, savePendingClose, clearPendingClose,
     closeServerProgress, trackEventOnce, trackFunnelEvent, trackFunnelEventOnce, trackAnalyticsEvent, trackMetaPixel, checkAnswer,
@@ -488,6 +531,9 @@ export default function QuizEngine({
   const { user } = useAuth();
   const versionedTrainingRef=useRef<VersionedTrainingClient|null>(null);
   const answerCheckingRef=useRef(new Set<string>());
+  // Invalidate pending feedback when a quiz is reset, reloaded or unmounted.
+  const answerSessionRef = useRef(0);
+  const versionedRestartingRef = useRef(false);
   const [versionedReload,setVersionedReload]=useState(0);
   useEffect(()=>{const reconnect=()=>{if(versionedTrainingRef.current)setVersionedReload(n=>n+1);};window.addEventListener('online',reconnect);return()=>window.removeEventListener('online',reconnect);},[]);
 
@@ -507,6 +553,7 @@ export default function QuizEngine({
   const isLoggedIn = !!context?.isAuthenticated || !!context?.isPremiumUser;
 
   const { registerLimitReached, increment } = useGuestQuizCount(isLoggedIn);
+  const sessionExpired = useSessionExpired();
 
   // ── NUOVO: contatore spiegazioni errori free ──────────────
   // null = illimitato (premium/admin o non ancora caricato)
@@ -679,7 +726,61 @@ useEffect(() => {
     return () => clearInterval(t);
   }, [retryAt]);
   const [versionedConflict,setVersionedConflict]=useState(false);
-  const [, setActionsOpen] = useState(false);
+  // Menu delle azioni secondarie (solo mobile; da sm in su sono sempre visibili).
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const restartDialogRef = useRef<HTMLDialogElement>(null);
+  // Stato della verifica per domanda: serve a mostrare attesa ed errore con "Riprova".
+  const [checkState, setCheckState] = useState<Record<string, 'pending' | 'failed'>>({});
+  const invalidateAnswerSession = () => {
+    answerSessionRef.current += 1;
+    answerCheckingRef.current = new Set<string>();
+  };
+  const setCheck = useCallback((key: string, value: 'pending' | 'failed' | null) => {
+    setCheckState((current) => {
+      if (value === null) {
+        if (!(key in current)) return current;
+        const next = { ...current };
+        delete next[key];
+        return next;
+      }
+      return { ...current, [key]: value };
+    });
+  }, []);
+  const [recheckNonce, setRecheckNonce] = useState(0);
+  const retryCurrentCheckRef = useRef<() => void>(() => {});
+  // L'avviso di errore viene portato in vista una sola volta, quando compare.
+  const answerErrorRef = useRef<HTMLDivElement>(null);
+  const revealAnswerErrorRef = useRef(false);
+  useEffect(() => {
+    if (!revealAnswerErrorRef.current) return;
+    revealAnswerErrorRef.current = false;
+    answerErrorRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [checkState]);
+  // Posizione di scorrimento dopo una navigazione chiesta dall'utente (mai al ripristino).
+  const scrollToQuestionRef = useRef(false);
+  const questionCardRef = useRef<HTMLDivElement>(null);
+  const examTimerRef = useRef<HTMLDivElement>(null);
+  // Altezza reale della barra fissa: il contenuto deve poter scorrere tutto sopra di essa.
+  const [barElement, setBarElement] = useState<HTMLDivElement | null>(null);
+  const [barHeight, setBarHeight] = useState(0);
+  useEffect(() => {
+    if (!barElement || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setBarHeight(barElement.offsetHeight);
+    const observer = new ResizeObserver(measure);
+    observer.observe(barElement);
+    measure();
+    return () => observer.disconnect();
+  }, [barElement]);
+  useEffect(() => {
+    const dialog = restartDialogRef.current;
+    if (confirmRestart && dialog && !dialog.open) dialog.showModal();
+  }, [confirmRestart]);
+  useEffect(() => {
+    const reconnect = () => retryCurrentCheckRef.current();
+    window.addEventListener('online', reconnect);
+    return () => window.removeEventListener('online', reconnect);
+  }, []);
 
 const [fbOpen, setFbOpen] = useState(false);
 const [fbType, setFbType] = useState<"typo" | "wrong_answer" | "outdated" | "other">("typo");
@@ -802,7 +903,7 @@ const openFeedback = () => {
   // errore di rete o un 5xx non devono produrre uno 0% artificiale ne' cancellare
   // le risposte. `expired` = l'errore e' avvenuto a tempo scaduto (input bloccato).
   const [finishing, setFinishing] = useState(false);
-  const [finishError, setFinishError] = useState<{ expired: boolean } | null>(null);
+  const [finishError, setFinishError] = useState<{ expired: boolean; rejected?: boolean } | null>(null);
   const finishingRef = useRef(false);
   // true dal momento in cui il quiz e' concluso: nessuna PUT di progresso deve
   // piu' partire (debounce gia' armato, pagehide, visibilitychange). Il server
@@ -902,6 +1003,9 @@ const openFeedback = () => {
     const controller = new AbortController();
     hydratedRef.current = false;
     setHydrated(false);
+    versionedRestartingRef.current = false;
+    setCheckState({});
+    revealAnswerErrorRef.current = false;
 
     (async () => {
       setLoading(true);
@@ -1022,7 +1126,10 @@ const openFeedback = () => {
           const pendingClose = readPendingClose(scopedKey);
           if (pendingClose && !dbRow.completed && pendingClose.seed === dbRow.seed) {
             void closeServerProgress(apiFetch, { topicId: topicId as number, lang, mode: effectiveMode, ...pendingClose })
-              .then((ok) => { if (ok) clearPendingClose(scopedKey); });
+              .then((ok) => {
+                const current = readPendingClose(scopedKey);
+                if (ok && current?.seed === pendingClose.seed && current.rev === pendingClose.rev) clearPendingClose(scopedKey);
+              });
             dbRow = { ...dbRow, completed: true };
           } else if (pendingClose) {
             clearPendingClose(scopedKey);
@@ -1163,7 +1270,7 @@ const openFeedback = () => {
           activeIds = active.map((q) => q.id);
         }
 
-        let canRestore = idMatch || !!snapshotQuestions;
+        const canRestore = idMatch || !!snapshotQuestions;
 
         // Unavailable authorization/payload is not a definitive invalidation.
         if (fetchError && !canRestore) throw fetchError;
@@ -1407,6 +1514,7 @@ const openFeedback = () => {
 
     return () => {
       alive = false;
+      invalidateAnswerSession();
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1575,6 +1683,8 @@ const openFeedback = () => {
     // blocca switch se già risposto qualcosa (se ti rompe, commenta)
     if (Object.keys(marked).length > 0) return;
 
+    invalidateAnswerSession();
+    setCheckState({});
     clearProgress(`${storageScope}:training`);
 clearProgress(`${storageScope}:exam`);
 clearProgress(`${storageScope}:assessment`);
@@ -1729,6 +1839,7 @@ clearProgress(`${storageScope}:assessment`);
     };
 
     const flush = () => {
+      if ((seedRef.current ?? undefined) !== payload.seed) return;
       saveProgress(scopedKey, payload);
       if (effectiveMode === 'exam' && attemptRef.current?.scope === scopedKey && remaining != null) {
         attemptRef.current = checkpointAttempt(attemptRef.current, remaining);
@@ -1799,7 +1910,10 @@ clearProgress(`${storageScope}:assessment`);
     if(versionedTrainingRef.current)return;
     if (!dbSyncEnabled) return;
 
+    const effectSeed = seedRef.current;
     const flushDb = async () => {
+      // A stale debounce/pagehide closure must not send old answers with the new seed.
+      if (seedRef.current !== effectSeed) return;
       if(versionedTrainingRef.current)return;
       dbFlushPendingRef.current = false;
       // Quiz concluso: lo stato e' stato chiuso lato server (tombstone). Un
@@ -1858,6 +1972,7 @@ clearProgress(`${storageScope}:assessment`);
         body.durationSec = effectiveDuration;
       }
 
+      const answerSession = answerSessionRef.current;
       try {
         const res = await apiFetch(
           `/me/quiz-progress/${topicId}?lang=${lang}&mode=${effectiveMode}`,
@@ -1872,7 +1987,7 @@ clearProgress(`${storageScope}:assessment`);
 
         const data = await res.json();
         const row = data?.row;
-        if (!row) return;
+        if (!row || answerSession !== answerSessionRef.current || seedRef.current !== effectSeed) return;
 
         // Un client con rev piu' basso di quello del server (rete caduta
         // prima, riga DB sconosciuta) si autocorregge al primo giro riuscito,
@@ -1945,26 +2060,53 @@ clearProgress(`${storageScope}:assessment`);
     if (results[key] || recheckAttemptedRef.current.has(key)) return;
 
     recheckAttemptedRef.current.add(key);
+    const answerSession = answerSessionRef.current;
     let alive = true;
+    let settled = false;
+    setCheck(key, 'pending');
     (async () => {
       try {
-        const checked = await checkAnswer(q.id, chosen, lang);
-        if (!alive) return;
+        const checked = await withTimeout((signal) => checkAnswer(q.id, chosen, lang, signal), ANSWER_CHECK_TIMEOUT_MS);
+        if (!alive || answerSession !== answerSessionRef.current) return;
+        settled = true;
+        setCheck(key, null);
         mergeResults([checked]);
         applyCheckedAccess(checked);
       } catch (err) {
+        if (!alive || answerSession !== answerSessionRef.current) return;
+        settled = true;
         recheckAttemptedRef.current.delete(key); // riprova alla prossima visita
+        setCheck(key, 'failed');
+        if (isPostGateLimitError(err)) applyPostGate({ hardLocked: true });
         console.error("Errore answers/check (ripristino):", err);
       }
     })();
 
     return () => {
       alive = false;
+      if (answerSession !== answerSessionRef.current) return;
       recheckAttemptedRef.current.delete(key);
+      if (!settled) setCheck(key, null);
     };
     // mergeResults/applyCheckedAccess leggono solo setter e props correnti
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, finished, effectiveMode, recheckPosition, questions, marked, results, lang]);
+  }, [hydrated, finished, effectiveMode, recheckPosition, questions, marked, results, lang, recheckNonce]);
+
+  // Dopo Avanti/Indietro: se l'inizio della nuova domanda e' rimasto sopra lo
+  // schermo, lo si riporta sotto l'header. Se e' gia' visibile non si muove nulla.
+  // In modalita' esame il riferimento e' il timer, che deve restare in vista.
+  useEffect(() => {
+    if (!scrollToQuestionRef.current) return;
+    const target = examTimerRef.current ?? questionCardRef.current;
+    if (!target) return; // riepilogo di blocco: si applica quando torna la domanda
+    scrollToQuestionRef.current = false;
+    const header = document.querySelector('header');
+    const headerBottom = header && ['sticky', 'fixed'].includes(getComputedStyle(header).position)
+      ? header.getBoundingClientRect().bottom
+      : 0;
+    const delta = target.getBoundingClientRect().top - headerBottom - 8;
+    if (delta < 0) window.scrollBy({ top: delta, behavior: 'auto' });
+  }, [recheckPosition, blockPaused]);
 
   /* ----------------------------- DERIVATI ----------------------------- */
   const answeredCount = useMemo(
@@ -2029,8 +2171,9 @@ clearProgress(`${storageScope}:assessment`);
     if (!pendingBlockGrades.length) return;
     let active = true;
     setBlockGradeError(false);
-    void gradeTrainingAnswers(pendingBlockGrades, lang).then((grades) => {
+    void gradeTrainingAnswers(pendingBlockGrades, lang).then(({ grades, limited }) => {
       if (!active) return;
+      if (limited.length) dropLimitedAnswers(limited);
       setBlockGrades((previous) => ({
         questions,
         results: { ...(previous?.questions === questions ? previous.results : {}), ...grades },
@@ -2068,7 +2211,23 @@ clearProgress(`${storageScope}:assessment`);
   /* ----------------------------- HANDLER ------------------------------ */
   // Aggiorna quota e limite spiegazioni dalla risposta del server. Usata sia
   // da choose() sia dal re-check dopo un ripristino: la regola e' una sola.
+  const applyPostGate = (state: { used?: number; limit?: number; hardLocked?: boolean }) => {
+    if (typeof state.used === "number") setPostGateUsed(state.used);
+    if (typeof state.limit === "number") setPostGateLimit(state.limit);
+    setPostGateHardLocked(!!state.hardLocked);
+  };
+
+  const dropLimitedAnswers = (questionIds: number[]) => {
+    applyPostGate({ hardLocked: true });
+    setMarked((current) => {
+      const next = { ...current };
+      for (const id of questionIds) delete next[id as keyof typeof next];
+      return next;
+    });
+  };
+
   const applyCheckedAccess = (checked: AnswerCheckResult) => {
+    if (checked.post_gate?.applicable) applyPostGate(checked.post_gate);
     const remaining = checked.explanation_access?.remaining;
     if (checked.explanation_access?.unlimited) {
       setExplanationsUnlimited(true);
@@ -2090,6 +2249,8 @@ clearProgress(`${storageScope}:assessment`);
   };
 
  const choose = async (q: Question, a: Answer) => {
+  if (versionedRestartingRef.current || !hydratedRef.current) return;
+  const answerSession = answerSessionRef.current;
   setActionsOpen(false);
   if (blockReview) return;
   // Valutazione finale in corso, o fallita a tempo scaduto: le risposte sono quelle
@@ -2118,15 +2279,36 @@ clearProgress(`${storageScope}:assessment`);
   // risposta, la valutazione avviene in blocco alla fine (doFinish).
   let checked: AnswerCheckResult | null = resultOf(q.id) ?? null;
   if (!isTestLike && !checked) {
+    setCheck(key, 'pending');
     try {
-      checked = versionedTrainingRef.current?await versionedTrainingRef.current.checkAnswer(Number(q.id),Number(a.id)):await checkAnswer(q.id, a.id, lang);
+      // Nessun timeout sul percorso CCST versionato: ha una propria coda di scritture
+      // e un secondo invio mentre il primo e' ancora in volo non va introdotto.
+      checked = versionedTrainingRef.current?await versionedTrainingRef.current.checkAnswer(Number(q.id),Number(a.id)):await withTimeout((signal) => checkAnswer(q.id, a.id, lang, signal), ANSWER_CHECK_TIMEOUT_MS);
+      if (answerSession !== answerSessionRef.current) return;
+      setCheck(key, null);
       mergeResults([checked]);
       applyCheckedAccess(checked);
     } catch (err) {
+      if (answerSession !== answerSessionRef.current) return;
+      if (isPostGateLimitError(err)) {
+        // Rifiutata dal server: la risposta non esiste. Si toglie la scelta,
+        // cosi' la domanda resta non risposta e compare il paywall.
+        const detail = (err as { detail?: { used?: number; limit?: number } }).detail;
+        applyPostGate({ used: detail?.used, limit: detail?.limit, hardLocked: true });
+        setCheck(key, null);
+        setMarked((current) => {
+          const next = { ...current };
+          delete next[q.id];
+          return next;
+        });
+        return;
+      }
       console.error("Errore answers/check:", err);
+      revealAnswerErrorRef.current = true;
+      setCheck(key, 'failed');
       setMarked((current) => ({ ...current }));
     } finally {
-      answerCheckingRef.current.delete(key);
+      if (answerSession === answerSessionRef.current) answerCheckingRef.current.delete(key);
     }
   }
 
@@ -2155,18 +2337,35 @@ clearProgress(`${storageScope}:assessment`);
       gate_instance_id: cohort.gateInstanceId,
       metadata: { question_id: Number(q.id), correct: isCorrect, quiz_mode: effectiveMode },
     });
+  }
 
-    // Hard paywall post-gate: registra il consumo server-side (idempotente,
-    // vedi claimPostGateQuestionConsumption + UNIQUE lato DB). Stessa
-    // definizione di "domanda post-gate" del tracking sopra: qualunque
-    // domanda diversa da quella che ha originato il gate, corretta o
-    // sbagliata che sia.
+  // Solo backend precedente: il nuovo conta dentro /answers/check.
+  if (shouldSendLegacyPostGateReport({ checked, questionId: q.id, gateQuestionId: cohort?.gateQuestionId })) {
     void recordPostGateQuestion(q.id);
   }
 };
 
+  // "Riprova": stessa risposta gia' scelta. /answers/check e' idempotente lato server.
+  const retryCheck = (q: Question) => {
+    const key = String(q.id);
+    if (checkState[key] !== 'failed') return;
+    if (restoredAnsweredRef.current.has(key) && !versionedTrainingRef.current) {
+      recheckAttemptedRef.current.delete(key);
+      setRecheckNonce((n) => n + 1);
+      return;
+    }
+    const answer = q.answers.find((a) => String(a.id) === String(marked[q.id]));
+    if (answer) void choose(q, answer);
+  };
+  retryCurrentCheckRef.current = () => {
+    // Il CCST versionato si risincronizza gia' da solo al ritorno della rete.
+    const current = questions[recheckPosition];
+    if (current && !versionedTrainingRef.current) retryCheck(current);
+  };
+
   const next = () => {
   setActionsOpen(false); // ✅ chiude menu quando vai avanti
+  scrollToQuestionRef.current = true;
 
   if (blockReview) {
     if (blockReview.cursor < blockReview.positions.length - 1) {
@@ -2208,6 +2407,7 @@ clearProgress(`${storageScope}:assessment`);
 
 const prev = () => {
   setActionsOpen(false); // ✅ chiude menu quando vai indietro
+  scrollToQuestionRef.current = true;
   if (blockReview) {
     setBlockReview((current) =>
       current && current.cursor > 0 ? { ...current, cursor: current.cursor - 1 } : current
@@ -2238,6 +2438,7 @@ const toggleReviewLater = (qId: Question['id']) => {
 
 const goToFirstUnanswered = () => {
   setActionsOpen(false); // ✅ chiude menu quando salti domanda
+  scrollToQuestionRef.current = true;
 
   if (reviewUnansweredPositions.length > 0) {
     setIdx(reviewUnansweredPositions[0]);
@@ -2335,7 +2536,13 @@ const goToFirstUnanswered = () => {
           }));
 
         if (pending.length > 0) {
-          const res = await evaluateAnswers(pending, lang);
+          const res = await evaluateAnswers(pending, lang, { assessment: true });
+          // Senza esiti per domanda il punteggio e' quello del server.
+          if (res.scoreOnly) serverCorrect = Number(res.summary?.correct ?? 0);
+          else if ((res.results || []).some((r) => (r as { error?: string }).error === POST_GATE_LIMIT)) {
+            setFinishError({ expired: timeExpired, rejected: true });
+            return;
+          }
           mergeResults(res.results || []);
           evaluated = { ...results };
           for (const r of res.results || []) evaluated[String(r.question_id)] = r;
@@ -2345,11 +2552,17 @@ const goToFirstUnanswered = () => {
       const pending = questions
         .filter((q) => marked[q.id] != null && !blockResults[String(q.id)])
         .map((q) => ({ question_id: Number(q.id), answer_id: Number(marked[q.id]) }));
-      evaluated = { ...blockResults, ...await gradeTrainingAnswers(pending, lang) };
+      const graded = await gradeTrainingAnswers(pending, lang);
+      if (graded.limited.length) {
+        // Il quiz non si chiude: restano senza risposta e compare il paywall.
+        dropLimitedAnswers(graded.limited);
+        return;
+      }
+      evaluated = { ...blockResults, ...graded.grades };
     }
     } catch (err) {
       console.error("Errore valutazione risposte:", err);
-      setFinishError({ expired: timeExpired });
+      setFinishError({ expired: timeExpired, rejected: scoreRejection(err) });
       return;
     }
 
@@ -2584,7 +2797,31 @@ const submitAssessmentReport = async () => {
 };
 
   const restart = async () => {
-  if(versionedTrainingRef.current){try{await versionedTrainingRef.current.restart();setVersionedReload(n=>n+1);}catch(e){console.error('Versioned restart failed',e);}return;}
+  if (finishingRef.current || versionedRestartingRef.current) return;
+  invalidateAnswerSession();
+  setActionsOpen(false);
+  setCheckState({});
+  revealAnswerErrorRef.current = false;
+  scrollToQuestionRef.current = true;
+  if (versionedTrainingRef.current) {
+    versionedRestartingRef.current = true;
+    try { await versionedTrainingRef.current.restart(); }
+    catch (e) { console.error('Versioned restart failed', e); }
+    // Reload authoritative state on either outcome; do not accept new answers in between.
+    setVersionedReload(n => n + 1);
+    return;
+  }
+  // An explicit restart abandons this legacy topic attempt. Reuse the existing
+  // server tombstone protocol so a late PUT cannot restore its old answers.
+  // Leave the durable marker until the server confirms the same seed is closed.
+  if (!completedRef.current && isLoggedIn && effectiveMode === 'training' && context?.topicId && seedRef.current != null && (answeredCount > 0 || idx > 0 || reviewLater.size > 0)) {
+    const closing = { seed: seedRef.current, rev: revRef.current, qidsHash: hashIds(questions.map(q => q.id)) };
+    savePendingClose(scopedKey, closing);
+    void closeServerProgress(apiFetch, { topicId: context.topicId, lang, mode: effectiveMode, ...closing }).then(ok => {
+      const pending = readPendingClose(scopedKey);
+      if (ok && pending?.seed === closing.seed && pending.rev === closing.rev) clearPendingClose(scopedKey);
+    });
+  }
   completedRef.current = false;
   resultAttemptIdRef.current = null;
   setFinishError(null);
@@ -2605,6 +2842,13 @@ const submitAssessmentReport = async () => {
   completedTrackedRef.current = false;
   setReportSubmitted(false);
   setReportMessage(null);
+
+  // Assessment: ogni prova e' una serie nuova firmata dal server (una sola correzione per serie).
+  if (effectiveMode === 'assessment') {
+    poolTokenRef.current = null;
+    setLoadGeneration(n => n + 1);
+    return;
+  }
 
   if (pinTopicPool && finished && effectiveMode === 'training') {
     // Quiz concluso: la sessione e' chiusa (tombstone). Ricominciare = NUOVA sessione, quindi nuovo pool dall'intero pool eleggibile.
@@ -3394,6 +3638,21 @@ const submitFeedback = async () => {
 
 const chosen = marked[q.id];
 
+// Conferma solo se c'e' qualcosa da perdere (risposte o domande segnate).
+const requestRestart = () => {
+  setActionsOpen(false);
+  if (answeredCount === 0 && reviewLater.size === 0) {
+    void restart();
+    return;
+  }
+  // Browser senza <dialog> modale (iOS precedenti a 15.4): conferma nativa.
+  if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) {
+    if (window.confirm(`${CHECK_COPY.restartTitle[lang]}\n${CHECK_COPY.restartBody[lang]}`)) void restart();
+    return;
+  }
+  setConfirmRestart(true);
+};
+
 const reviewTotal = reviewPositions.length;
 const reviewIndex = reviewMode ? Math.max(0, reviewPositions.indexOf(idx)) + 1 : 0;
 const blockReviewIndex = blockReview ? blockReview.cursor + 1 : 0;
@@ -3468,6 +3727,19 @@ const canGoNext =
 const serverResult = resultOf(q.id);
 const serverExplanation = serverResult?.explanation ?? null;
 const explainText = serverExplanation ? stripExplainPrefix(serverExplanation) : '';
+
+// ------------------------------------------------------------------
+// GATE 0 — Sessione scaduta: non si prosegue da ospite senza rifare l'accesso
+// ------------------------------------------------------------------
+if (!isLoggedIn && sessionExpired && !isAssessment) {
+  return (
+    <div className={`min-h-[100dvh] ${gradient}`}>
+      <div className="mobile-safe-top max-w-5xl mx-auto px-4 pt-20 pb-28">
+        <SessionExpiredNotice lang={lang} />
+      </div>
+    </div>
+  );
+}
 
 // ------------------------------------------------------------------
 // GATE 1 — Registrazione (guest, non assessment)
@@ -3587,7 +3859,7 @@ return (
         {effectiveMode === 'exam' &&
           typeof remaining === 'number' &&
           typeof examDurationSec === 'number' && (
-            <div className="mb-2">
+            <div ref={examTimerRef} className="mb-2">
               <div className="mx-auto w-fit rounded-full border border-slate-200 bg-white/90 px-2 py-1 text-xs sm:text-sm font-semibold shadow-sm backdrop-blur">
 
                 <span className="opacity-80">⏱️</span>{' '}
@@ -3682,11 +3954,14 @@ return (
       </div>
 
       {/* ===================== MIDDLE (solo qui scroll) ===================== */}
-     <div className="max-w-5xl mx-auto w-full px-3 sm:px-4 flex-1 min-h-0 overflow-y-auto pb-24 sm:pb-16">
+     <div
+        className="max-w-5xl mx-auto w-full px-3 sm:px-4 flex-1 min-h-0 overflow-y-auto pb-[var(--quiz-bar-space,6rem)] sm:pb-16"
+        style={barHeight ? ({ '--quiz-bar-space': `${barHeight + 24}px` } as React.CSSProperties) : undefined}
+      >
 
 
         {/* domanda + exhibit realmente necessario per gli item pratici */}
-        <div className="bg-white text-gray-900 rounded-2xl shadow-lg p-5 mb-4 min-h-32">
+        <div ref={questionCardRef} className="bg-white text-gray-900 rounded-2xl shadow-lg p-5 mb-4 min-h-32">
           {q.exhibit?.content && (
             <figure className="mb-5 overflow-hidden rounded-xl border border-slate-300 bg-slate-950 text-slate-100">
               <figcaption className="border-b border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold uppercase tracking-wide text-slate-300">
@@ -3793,7 +4068,7 @@ return (
               if (!showFeedback) {
                 if (isChosen) {
                   btnClasses =
-                    'bg-emerald-500 text-white border-2 border-white shadow-[0_0_10px_rgba(255,255,255,0.5)] ring-2 ring-white/70';
+                    'bg-blue-600 text-white border-2 border-white shadow-[0_0_10px_rgba(255,255,255,0.5)] ring-2 ring-white/70';
                 }
               } else {
                 if (isRight) {
@@ -3815,6 +4090,9 @@ return (
                 className={`w-full text-left rounded-2xl px-4 py-3 min-h-[56px] leading-snug whitespace-normal transition border-2 ${btnClasses} ${blockReview ? 'cursor-default' : ''}`}
               >
                 {a.text}
+                {!isTestLike && isChosen && !serverResult && checkState[String(q.id)] === 'pending' && (
+                  <DelayedSpinner label={CHECK_COPY.pending[lang]} />
+                )}
                 {showFeedback && (
                   <span className="ml-2 text-xs opacity-80">
                     {isRight ? '✓' : isChosen ? '✗' : ''}
@@ -3824,6 +4102,26 @@ return (
             );
           })}
         </div>
+
+ {/* verifica non riuscita: la scelta resta, si puo' riprovare */}
+  {!isTestLike && !blockReview && chosen != null && !serverResult && checkState[String(q.id)] === 'failed' && (
+    <div
+      role="alert"
+      data-testid="answer-check-error"
+      ref={answerErrorRef}
+      style={barHeight ? { scrollMarginBottom: barHeight + 24 } : undefined}
+      className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-amber-300/60 bg-amber-500/20 p-3 text-sm"
+    >
+      <span>{CHECK_COPY.failed[lang]}</span>
+      <button
+        type="button"
+        className="min-h-11 shrink-0 rounded-lg bg-white px-4 text-sm font-semibold text-gray-900"
+        onClick={() => retryCheck(q)}
+      >
+        {CHECK_COPY.retry[lang]}
+      </button>
+    </div>
+  )}
 
  {/* spiegazione (training) — gate errori free */}
   {!isTestLike && chosen != null && serverResult && (() => {
@@ -3978,7 +4276,7 @@ return (
   )}
       </div>
 {/* ===================== BOTTOM (fixed) + PROGRESS (attached) ===================== */}
-<div className="fixed inset-x-0 bottom-0 z-30">
+<div ref={setBarElement} data-quiz-action-bar className="fixed inset-x-0 bottom-0 z-30">
   <div className="mx-auto max-w-5xl px-3 sm:px-4 pb-[env(safe-area-inset-bottom)] relative">
 
     {/* PROGRESS BAR (WOW) — sempre sopra la barra, mai sopra i bottoni */}
@@ -4008,7 +4306,15 @@ return (
         className="mb-3 rounded-xl border border-amber-300/60 bg-amber-500/20 p-3 text-sm flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
       >
         <span>
-          {lang === 'it'
+          {finishError.rejected
+            ? lang === 'it'
+              ? 'Questa prova non può più essere corretta. Avviane una nuova.'
+              : lang === 'fr'
+              ? 'Cet essai ne peut plus être corrigé. Lancez-en un nouveau.'
+              : lang === 'es'
+              ? 'Este intento ya no se puede corregir. Empieza uno nuevo.'
+              : 'This attempt can no longer be scored. Please start a new one.'
+            : lang === 'it'
             ? 'Non siamo riusciti a calcolare il risultato. Le tue risposte sono state conservate: riprova.'
             : lang === 'fr'
             ? "Impossible de calculer le résultat. Vos réponses sont conservées : réessayez."
@@ -4020,31 +4326,42 @@ return (
           type="button"
           className="px-3 py-2 rounded-lg bg-white text-gray-900 text-sm font-semibold disabled:opacity-60"
           disabled={finishing}
-          onClick={() => doFinish(finishError.expired)}
+          onClick={() => (finishError.rejected ? restart() : doFinish(finishError.expired))}
         >
-          {lang === 'it' ? 'Riprova' : lang === 'fr' ? 'Réessayer' : lang === 'es' ? 'Reintentar' : 'Try again'}
+          {finishError.rejected
+            ? lang === 'it' ? 'Nuova prova' : lang === 'fr' ? 'Nouvel essai' : lang === 'es' ? 'Nuevo intento' : 'New attempt'
+            : lang === 'it' ? 'Riprova' : lang === 'fr' ? 'Réessayer' : lang === 'es' ? 'Reintentar' : 'Try again'}
         </button>
       </div>
     )}
 
-    {/* NAV BAR */}
-    <div className="rounded-xl bg-black/20 backdrop-blur border border-white/10 p-2">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    {/* NAV BAR
+        Mobile: una sola riga (opaca) con le azioni principali; le altre in "Altro".
+        Da sm in su: stessa disposizione di sempre. I pulsanti esistono una volta sola. */}
+    <div
+      data-testid="quiz-nav-bar"
+      className="rounded-xl bg-slate-900 border border-white/10 p-2 mb-1 sm:mb-0 sm:bg-black/20 sm:backdrop-blur"
+      onKeyDown={(event) => { if (event.key === 'Escape') setActionsOpen(false); }}
+    >
+      <div className="flex flex-wrap items-stretch gap-2 sm:flex-nowrap sm:items-center sm:justify-between">
 
         {/* ROW 1 */}
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-2">
+        <div className="contents sm:flex sm:gap-2">
           <button
             type="button"
-            className="w-full px-3 py-2 rounded-lg bg-white/10 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            aria-label={`‹ ${label('back', lang)}`}
+            className="order-1 min-h-11 min-w-11 px-3 py-2 rounded-lg bg-white/10 text-sm disabled:opacity-40 disabled:cursor-not-allowed sm:order-none sm:min-h-0 sm:min-w-[auto] sm:w-full"
             onClick={prev}
             disabled={blockReview ? blockReview.cursor === 0 : idx === 0}
           >
-            ‹ {label('back', lang)}
+            ‹<span className="hidden sm:inline"> {label('back', lang)}</span>
           </button>
 
           <button
             type="button"
-            className="w-full px-4 py-2 rounded-lg bg-emerald-500 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed"
+            className={`order-3 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 leading-tight rounded-lg bg-emerald-500 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed sm:order-none sm:min-h-0 sm:min-w-[auto] sm:w-full sm:flex-initial sm:px-4 sm:py-2 sm:leading-normal ${
+              !canGoNext && (isTestLike || idx === questions.length - 1) ? 'hidden sm:block' : ''
+            }`}
             onClick={next}
             disabled={!canGoNext}
           >
@@ -4052,100 +4369,152 @@ return (
           </button>
         </div>
 
-{/* ROW 2 */}
-<div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:justify-end">
+        {/* ROW 2 */}
+        <div className="contents sm:flex sm:flex-nowrap sm:items-center sm:justify-end sm:gap-2">
 
-  {/* ✅ Segnala (solo se onFeedback esiste) */}
-  {onFeedback && (
-    <button
-      type="button"
-      className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-white/10 text-sm"
-      onClick={openFeedback}
-    >
-      {lang === "it"
-        ? "Segnala"
-        : lang === "fr"
-        ? "Signaler"
-        : lang === "es"
-        ? "Reportar"
-        : "Report"}
-    </button>
-  )}
+          {/* ✅ Segnala (solo se onFeedback esiste) */}
+          {onFeedback && (
+            <button
+              type="button"
+              className={`${actionsOpen ? 'order-first basis-full min-h-11' : 'hidden'} px-3 py-2 rounded-lg bg-white/10 text-sm sm:order-none sm:block sm:basis-auto sm:min-h-0`}
+              onClick={openFeedback}
+            >
+              {lang === "it"
+                ? "Segnala"
+                : lang === "fr"
+                ? "Signaler"
+                : lang === "es"
+                ? "Reportar"
+                : "Report"}
+            </button>
+          )}
 
-  {!blockReview && <button
-    type="button"
-    className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-white/10 text-sm"
-    onClick={() => toggleReviewLater(q.id)}
-  >
-    {label('review', lang)} {reviewLater.has(q.id) ? '★' : '☆'}
-  </button>}
+          {/* Rivedi dopo: stella in barra durante l'allenamento, voce in "Altro" nelle prove */}
+          {!blockReview && <button
+            type="button"
+            aria-label={`${label('review', lang)} ${reviewLater.has(q.id) ? '★' : '☆'}`}
+            aria-pressed={reviewLater.has(q.id)}
+            className={`${
+              isTestLike
+                ? actionsOpen ? 'order-first basis-full min-h-11' : 'hidden'
+                : 'order-2 min-h-11 min-w-11'
+            } px-3 py-2 rounded-lg bg-white/10 text-sm sm:order-none sm:block sm:basis-auto sm:min-h-0 sm:min-w-0`}
+            onClick={() => toggleReviewLater(q.id)}
+          >
+            <span className={isTestLike ? '' : 'hidden sm:inline'}>{label('review', lang)} </span>
+            {reviewLater.has(q.id) ? '★' : '☆'}
+          </button>}
 
-  {!blockReview && <button
-    type="button"
-    className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-white/10 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
-    onClick={goToFirstUnanswered}
-    disabled={!hasUnanswered && reviewUnansweredPositions.length === 0}
-  >
-    <span className="sm:hidden">{label('gotoUnShort', lang)}</span>
-    <span className="hidden sm:inline">{label('gotoUn', lang)}</span>
-  </button>}
+          {!blockReview && <button
+            type="button"
+            className={`${actionsOpen ? 'order-first basis-full min-h-11' : 'hidden'} px-3 py-2 rounded-lg bg-white/10 text-sm disabled:opacity-40 disabled:cursor-not-allowed sm:order-none sm:block sm:basis-auto sm:min-h-0`}
+            onClick={goToFirstUnanswered}
+            disabled={!hasUnanswered && reviewUnansweredPositions.length === 0}
+          >
+            <span className="sm:hidden">{label('gotoUnShort', lang)}</span>
+            <span className="hidden sm:inline">{label('gotoUn', lang)}</span>
+          </button>}
 
-  {blockReview && (
-    <button
-      type="button"
-      className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-white/10 text-sm"
-      onClick={exitBlockReview}
-    >
-      {lang === 'it' ? 'Torna al riepilogo' : lang === 'fr' ? 'Retour au récapitulatif' : lang === 'es' ? 'Volver al resumen' : 'Back to summary'}
-    </button>
-  )}
+          {blockReview && (
+            <button
+              type="button"
+              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-white/10 text-sm leading-tight sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
+              onClick={exitBlockReview}
+            >
+              {lang === 'it' ? 'Torna al riepilogo' : lang === 'fr' ? 'Retour au récapitulatif' : lang === 'es' ? 'Volver al resumen' : 'Back to summary'}
+            </button>
+          )}
 
-  {blockReview ? null : isTestLike ? (
-  <button
-    type="button"
-    className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-red-500 text-sm font-semibold"
-    onClick={() => doFinish(false)}
-  >
-    {isAssessment
-      ? lang === "it"
-        ? "Vedi risultato"
-        : lang === "fr"
-        ? "Voir le résultat"
-        : lang === "es"
-        ? "Ver resultado"
-        : "See result"
-      : label("finish", lang)}
-  </button>
-) : idx === questions.length - 1 ? (
-  <button
-    type="button"
-    className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-emerald-500 text-sm font-semibold text-white"
-    onClick={() => doFinish(false)}
-  >
-    {lang === "it"
-      ? "Vedi risultato"
-      : lang === "fr"
-      ? "Voir le résultat"
-      : lang === "es"
-      ? "Ver resultado"
-      : "See result"}
-  </button>
-) : (
-  <button
-    type="button"
-    className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-white/10 text-sm"
-    onClick={restart}
-  >
-    {label("restart", lang)}
-  </button>
-)}
-</div>
+          {blockReview ? null : isTestLike ? (
+            <button
+              type="button"
+              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-red-500 text-sm font-semibold leading-tight sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
+              onClick={() => doFinish(false)}
+            >
+              {isAssessment
+                ? lang === "it"
+                  ? "Vedi risultato"
+                  : lang === "fr"
+                  ? "Voir le résultat"
+                  : lang === "es"
+                  ? "Ver resultado"
+                  : "See result"
+                : label("finish", lang)}
+            </button>
+          ) : idx === questions.length - 1 ? (
+            <button
+              type="button"
+              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-emerald-500 text-sm font-semibold leading-tight text-white sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
+              onClick={() => doFinish(false)}
+            >
+              {lang === "it"
+                ? "Vedi risultato"
+                : lang === "fr"
+                ? "Voir le résultat"
+                : lang === "es"
+                ? "Ver resultado"
+                : "See result"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`${actionsOpen ? 'order-first basis-full min-h-11' : 'hidden'} px-3 py-2 rounded-lg bg-white/10 text-sm sm:order-none sm:block sm:basis-auto sm:min-h-0`}
+              onClick={requestRestart}
+            >
+              {label("restart", lang)}
+            </button>
+          )}
+
+          {(onFeedback || !blockReview) && (
+            <button
+              type="button"
+              data-testid="quiz-more-actions"
+              aria-label={CHECK_COPY.more[lang]}
+              aria-expanded={actionsOpen}
+              className="order-5 min-h-11 min-w-11 rounded-lg bg-white/10 text-lg leading-none sm:hidden"
+              onClick={() => setActionsOpen((open) => !open)}
+            >
+              ⋯
+            </button>
+          )}
+        </div>
 
       </div>
     </div>
 
   </div>
 </div>
+
+{confirmRestart && (
+  <dialog
+    ref={restartDialogRef}
+    data-testid="restart-dialog"
+    aria-labelledby="quiz-restart-title"
+    onClose={() => setConfirmRestart(false)}
+    className="m-auto w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white p-5 text-gray-900 shadow-2xl backdrop:bg-black/50"
+  >
+    <h2 id="quiz-restart-title" className="text-base font-semibold">{CHECK_COPY.restartTitle[lang]}</h2>
+    <p className="mt-1 text-sm text-gray-600">{CHECK_COPY.restartBody[lang]}</p>
+    <div className="mt-4 flex justify-end gap-2">
+      <button
+        type="button"
+        autoFocus
+        className="min-h-11 rounded-lg border border-gray-300 px-4 text-sm font-medium"
+        onClick={() => setConfirmRestart(false)}
+      >
+        {CHECK_COPY.cancel[lang]}
+      </button>
+      <button
+        type="button"
+        data-testid="restart-confirm"
+        className="min-h-11 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white"
+        onClick={() => { setConfirmRestart(false); void restart(); }}
+      >
+        {label('restart', lang)}
+      </button>
+    </div>
+  </dialog>
+)}
     </div>
   );
 } 

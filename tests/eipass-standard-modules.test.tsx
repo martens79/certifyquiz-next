@@ -113,7 +113,7 @@ test("available module 2: one link to its topic, one 'Disponibile', six disabled
   const links = r.root.findAllByType("a");
   assert.equal(links.length, 1);
   assert.equal(links[0].props.href, "/it/quiz/topic/570");
-  assert.match(JSON.stringify(links[0].children), /Inizia l'esercitazione breve/);
+  assert.match(JSON.stringify(links[0].children), /Inizia l'esercitazione/);
   const text = flat(r);
   assert.equal((text.match(/Disponibile/g) ?? []).length, 1);
   assert.equal((text.match(/Prossimamente/g) ?? []).length, 6);
@@ -122,7 +122,7 @@ test("available module 2: one link to its topic, one 'Disponibile', six disabled
   assert.ok(buttons.every((b) => b.props.disabled === true));
   const available = r.root.findAllByType("li").filter((li) => li.props["data-status"] === "available");
   assert.deepEqual(available.map((li) => li.props["data-module"]), [2]);
-  assert.match(text, /brevi e indicate modulo per modulo/);
+  assert.match(text, /quiz e spiegazioni/);
   assert.doesNotMatch(text, /simulazione|garantit|superare l'esame|ufficial[ei] CERTIPASS|partner/i);
 });
 
@@ -142,7 +142,7 @@ test("tripwire: the visible copy always follows the module availability", async 
   assert.equal(registry.description.it, copy.description);
   assert.equal(registry.metaTitle?.it, copy.metaTitle);
   assert.equal(registry.metaDescription?.it, copy.metaDescription);
-  assert.equal(registry.level?.it, copy.statusLabel);
+  assert.equal(registry.level?.it, "Base", "same level label as EIPASS 7 Moduli User; no status badge");
   const text = JSON.stringify(registry);
   if (copy.partial) assert.doesNotMatch(text, /non sono ancora disponibili quiz|sono in arrivo|Quiz di preparazione in arrivo/, "an available module must not be described as 'in arrivo'");
   else assert.match(text, /in arrivo/);

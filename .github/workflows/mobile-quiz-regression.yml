@@ -1,0 +1,91 @@
+name: Mobile quiz regression (isolated)
+on:
+  pull_request:
+    paths:
+      - 'src/components/quiz/**'
+      - 'src/lib/apiClient.ts'
+      - 'src/lib/with-timeout.ts'
+      - 'tests/quiz-*.spec.ts'
+      - 'tests/with-timeout.test.tsx'
+      - '.github/workflows/mobile-quiz-regression.yml'
+permissions:
+  contents: read
+jobs:
+  mobile-quiz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, candidate]
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      API_BASE_URL: http://127.0.0.1:9/api
+      API_BASE_URL_DEV: http://127.0.0.1:9/api
+      NEXT_PUBLIC_SITE_URL: http://localhost:3138
+      NEXT_PUBLIC_SANITY_PROJECT_ID: e2edummy
+      NEXT_PUBLIC_SANITY_DATASET: test
+      NEXT_PUBLIC_GA_ID: ''
+      NEXT_PUBLIC_META_PIXEL_ID: ''
+      NEXT_PUBLIC_CCST_VERSIONED_TRAINING: '0'
+      NEXT_PUBLIC_CCST_VERSIONED_TRAINING_READ: '1'
+      SANITY_READ_TOKEN: ''
+      INTERNAL_SERVER_TOKEN: ''
+      E2E_BASE_URL: http://localhost:3138
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.variant == 'baseline' && github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Isolate production-mode API rewrites
+        run: |
+          node -e "require('fs').writeFileSync(process.env.RUNNER_TEMP + '/cq-mobile.json', JSON.stringify({testRunId:'ccst-r02-mobilequiz20261208',backendOrigin:'http://127.0.0.1:9'}))"
+          echo "CCST_E2E_CONFIG=$RUNNER_TEMP/cq-mobile.json" >> "$GITHUB_ENV"
+      - name: Build (includes typecheck)
+        id: build
+        run: npm run build
+      - name: Start isolated Next.js
+        id: server
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3138 > mobile-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3138/robots.txt >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat mobile-server.log
+          exit 1
+      - name: Timeout helper tests
+        if: always() && steps.server.outcome == 'success' && matrix.variant == 'candidate'
+        run: node --import tsx --test tests/with-timeout.test.tsx
+        env:
+          TSX_TSCONFIG_PATH: tsconfig.test.json
+      - name: Mobile P1 and restart races
+        if: always() && steps.server.outcome == 'success' && matrix.variant == 'candidate'
+        run: npx playwright test tests/quiz-mobile-p1.spec.ts --workers=2 --retries=0 --timeout=90000 --reporter=line
+      - name: Existing quiz regression suite
+        if: always() && steps.server.outcome == 'success'
+        run: >-
+          npx playwright test tests/quiz-block-summary.spec.ts
+          tests/quiz-finish-reliability.spec.ts tests/quiz-session-persistence.spec.ts
+          tests/quiz-session-remediation.spec.ts tests/quiz-session-stability.spec.ts
+          --workers=2 --retries=0 --timeout=90000 --reporter=line
+      - name: Full unit suite (record known baseline failures separately)
+        if: always() && steps.build.outcome == 'success'
+        run: npm run test:unit
+        env:
+          # These unit assertions check canonical URLs, not a network request.
+          NEXT_PUBLIC_SITE_URL: https://www.certifyquiz.com
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-quiz-evidence-${{ matrix.variant }}
+          path: |
+            mobile-server.log
+            test-results/
+          if-no-files-found: ignore

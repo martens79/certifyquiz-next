@@ -107,7 +107,6 @@ export default function AdminOrganizationsClient() {
 
   const [newMemberEmail, setNewMemberEmail] = useState("");
   const [newMemberIsAdmin, setNewMemberIsAdmin] = useState(false);
-  const [newMemberPremium, setNewMemberPremium] = useState(true);
   const [addingMember, setAddingMember] = useState(false);
   const [memberError, setMemberError] = useState<string | null>(null);
 
@@ -254,7 +253,8 @@ export default function AdminOrganizationsClient() {
         body: JSON.stringify({
           email,
           is_org_admin: newMemberIsAdmin,
-          grant_premium: newMemberPremium,
+          // Esplicito: un backend precedente concedeva Premium se il campo mancava.
+          grant_premium: false,
         }),
       });
       const json = await res.json();
@@ -266,7 +266,6 @@ export default function AdminOrganizationsClient() {
       }
       setNewMemberEmail("");
       setNewMemberIsAdmin(false);
-      setNewMemberPremium(true);
       await loadDetail(detailOrg.id);
       await loadOrgs();
     } catch (e: any) {
@@ -276,17 +275,16 @@ export default function AdminOrganizationsClient() {
     }
   }
 
-  async function removeMember(userId: number, revoke = false) {
+  async function removeMember(userId: number) {
     if (!token || !detailOrg) return;
     const confirmed = window.confirm(
-      revoke
-        ? "Rimuovere questa persona dall'azienda e disattivare il suo Premium? Procedi solo dopo aver verificato che non abbia un abbonamento personale."
-        : "Rimuovere questa persona dall'azienda mantenendo il suo Premium attivo?"
+      "Rimuovere questa persona dall'azienda? Premium, abbonamento e acquisti personali non vengono modificati."
     );
     if (!confirmed) return;
     try {
       const res = await fetch(
-        `/api/backend/admin/organizations/${detailOrg.id}/members/${userId}?revokePremium=${revoke ? "true" : "false"}`,
+        // revokePremium=false resta esplicito: un backend precedente revocava se il parametro mancava.
+        `/api/backend/admin/organizations/${detailOrg.id}/members/${userId}?revokePremium=false`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },
@@ -579,10 +577,7 @@ export default function AdminOrganizationsClient() {
                           </td>
                           <td style={S.td}>
                             <button onClick={() => removeMember(m.id)} style={S.dangerLink}>
-                              Rimuovi (mantieni Premium)
-                            </button>
-                            <button onClick={() => removeMember(m.id, true)} style={S.dangerLink}>
-                              Rimuovi e revoca Premium
+                              Rimuovi dall’azienda
                             </button>
                           </td>
                         </tr>
@@ -613,14 +608,6 @@ export default function AdminOrganizationsClient() {
                     />
                     È il referente
                   </label>
-                  <label style={S.checkboxLabel}>
-                    <input
-                      type="checkbox"
-                      checked={newMemberPremium}
-                      onChange={(e) => setNewMemberPremium(e.target.checked)}
-                    />
-                    Attiva Premium
-                  </label>
                   <button onClick={addMember} disabled={addingMember} style={S.primaryButton}>
                     {addingMember ? "Aggiungo..." : "Aggiungi membro"}
                   </button>
@@ -628,7 +615,7 @@ export default function AdminOrganizationsClient() {
                 {memberError && <div style={S.errorBox}>{memberError}</div>}
                 <p style={S.hint}>
                   La persona deve essersi già registrata normalmente sul sito con questa email — qui la colleghi
-                  all’azienda e (facoltativo) le attivi Premium.
+                  all’azienda. Il suo Premium e i suoi acquisti personali non vengono modificati.
                 </p>
               </div>
             </>

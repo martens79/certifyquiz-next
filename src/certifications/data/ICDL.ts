@@ -303,10 +303,6 @@ const ICDL: CertificationData = {
           a: "Dipende dal bando. Per le GPS 2026/28 il Ministero valuta solo certificazioni di enti accreditati Accredia e conformi a DigComp 2.2 o DigCompEdu (una per framework). Per le graduatorie ATA la CIAD è richiesta come titolo di accesso, tranne che per i collaboratori scolastici. AICA propone come CIAD la certificazione “DigComp 2.2 per utente qualificato di computer”: chi ha una ICDL Full Standard valida può ottenerla con un test di conformità, mentre la sola ICDL Full Standard non è presentata da AICA come CIAD. Controlla il bando e la banca dati Accredia.",
         },
         {
-          q: "CertifyQuiz rilascia la certificazione ICDL ufficiale?",
-          a: "No. CertifyQuiz offre quiz ed esercitazioni di preparazione indipendente. L’esame ufficiale va sostenuto tramite AICA e i test center autorizzati.",
-        },
-        {
           q: "Conviene prepararsi con i quiz?",
           a: "Sì. I quiz aiutano a verificare la preparazione reale, individuare lacune e allenarsi sulle domande prima dell’esame.",
         },
@@ -319,10 +315,6 @@ const ICDL: CertificationData = {
         {
           q: "Is ICDL useful for work and study?",
           a: "Yes. It validates essential digital skills useful for education, work and professional development.",
-        },
-        {
-          q: "Does CertifyQuiz issue the official ICDL certification?",
-          a: "No. CertifyQuiz provides quizzes and preparation materials. The official exam must be taken through authorized providers.",
         },
         {
           q: "Are quizzes useful for preparation?",
@@ -339,10 +331,6 @@ const ICDL: CertificationData = {
           a: "Oui. Elle valide des compétences numériques essentielles utiles pour les études, le travail et l’évolution professionnelle.",
         },
         {
-          q: "CertifyQuiz délivre-t-il la certification officielle ICDL ?",
-          a: "Non. CertifyQuiz propose des quiz et du matériel de préparation. L’examen officiel doit être passé auprès d’organismes autorisés.",
-        },
-        {
           q: "Les quiz sont-ils utiles pour se préparer ?",
           a: "Oui. Les quiz aident à vérifier la préparation réelle, repérer les points faibles et s’entraîner avant l’examen.",
         },
@@ -355,10 +343,6 @@ const ICDL: CertificationData = {
         {
           q: "¿ICDL es útil para estudiar y trabajar?",
           a: "Sí. Valida competencias digitales esenciales útiles para estudios, trabajo y desarrollo profesional.",
-        },
-        {
-          q: "¿CertifyQuiz emite la certificación oficial ICDL?",
-          a: "No. CertifyQuiz ofrece quizzes y materiales de preparación. El examen oficial debe realizarse mediante proveedores autorizados.",
         },
         {
           q: "¿Los quizzes son útiles para prepararse?",

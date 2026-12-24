@@ -7,8 +7,7 @@
 // one contextual link from the Italian EIPASS 7 Moduli User landing. No DB id on purpose: the landing and the
 // catalogue entry come from this registry alone and never read the certification row.
 //
-// The copy is original, independent and never says the preparation is available: it states that the
-// quizzes are in preparation. No coverage, equivalence, ranking or "valid for competitions" claim.
+// The copy is original and independent: no coverage, equivalence, ranking or "valid for competitions" claim.
 // The other-language strings repeat the Italian text only to satisfy LocalizedText and are never rendered
 // (those routes are 404, see launchScope).
 
@@ -23,7 +22,7 @@ import {
 } from "@/lib/eipass-standard";
 
 const IT_TITLE = "EIPASS Standard";
-// Copy follows the module availability (lib/eipass-standard.ts): "in arrivo" while no module is available.
+// Copy follows the module availability (lib/eipass-standard.ts).
 const COPY = eipassStandardCopy();
 
 const GUIDE_IT = [
@@ -31,7 +30,7 @@ const GUIDE_IT = [
     title: "Che cos'è EIPASS Standard",
     paragraphs: [
       "EIPASS Standard è la certificazione di competenze digitali di CERTIPASS costruita sul DigComp 2.2. Si consegue superando sette esami, uno per ciascun modulo: dai fondamenti dell'ICT alla ricerca di informazioni sul Web, dalla comunicazione e collaborazione in Rete alla sicurezza informatica, fino alla creazione di documenti, fogli di lavoro e presentazioni.",
-      "Le condizioni di iscrizione, la struttura degli esami e i livelli sono stabiliti dall'ente certificatore: per i dettagli ufficiali usa sempre la pagina indicata qui sotto.",
+      "Le condizioni di iscrizione, la struttura degli esami e i livelli sono stabiliti dall'ente certificatore: per i dettagli ufficiali usa sempre la pagina CERTIPASS indicata nella sezione «Esami ufficiali di riferimento».",
     ],
   },
   {
@@ -64,10 +63,6 @@ const FAQ_IT = [
     a: COPY.faqAnswer,
   },
   {
-    q: "CertifyQuiz rilascia la certificazione EIPASS Standard?",
-    a: "No. CertifyQuiz offrirà preparazione indipendente. L'esame e la certificazione sono erogati da CERTIPASS.",
-  },
-  {
     q: "Che differenza c'è tra EIPASS Standard ed EIPASS 7 Moduli User?",
     a: "Sono due percorsi distinti, con programmi ed esami propri. EIPASS Standard fa riferimento al DigComp 2.2; EIPASS 7 Moduli User ha un programma proprio. Su CertifyQuiz hanno pagine separate.",
   },
@@ -87,12 +82,8 @@ const EipassStandard: CertificationData = {
   officialUrl: EIPASS_STANDARD_OFFICIAL_URL,
 
   title: { it: IT_TITLE, en: IT_TITLE, fr: IT_TITLE, es: IT_TITLE },
-  level: {
-    it: COPY.statusLabel,
-    en: COPY.statusLabel,
-    fr: COPY.statusLabel,
-    es: COPY.statusLabel,
-  },
+  // Same level label as the sibling EIPASS 7 Moduli User landing.
+  level: { it: "Base", en: "Beginner", fr: "Débutant", es: "Principiante" },
   description: { it: COPY.description, en: COPY.description, fr: COPY.description, es: COPY.description },
   metaTitle: { it: COPY.metaTitle, en: COPY.metaTitle, fr: COPY.metaTitle, es: COPY.metaTitle },
   metaDescription: { it: COPY.metaDescription, en: COPY.metaDescription, fr: COPY.metaDescription, es: COPY.metaDescription },
@@ -112,6 +103,13 @@ const EipassStandard: CertificationData = {
     },
     guideSections: { it: GUIDE_IT, en: GUIDE_IT, fr: GUIDE_IT, es: GUIDE_IT },
     faq: { it: FAQ_IT, en: FAQ_IT, fr: FAQ_IT, es: FAQ_IT },
+    // The official CERTIPASS page (formerly only linked from the removed status panel).
+    examReference: {
+      it: [{ text: "EIPASS Standard — pagina ufficiale CERTIPASS", url: EIPASS_STANDARD_OFFICIAL_URL }],
+      en: [{ text: "EIPASS Standard — pagina ufficiale CERTIPASS", url: EIPASS_STANDARD_OFFICIAL_URL }],
+      fr: [{ text: "EIPASS Standard — pagina ufficiale CERTIPASS", url: EIPASS_STANDARD_OFFICIAL_URL }],
+      es: [{ text: "EIPASS Standard — pagina ufficiale CERTIPASS", url: EIPASS_STANDARD_OFFICIAL_URL }],
+    },
   },
 
   // Nothing is reachable at these routes (404); they only satisfy the registry contract.

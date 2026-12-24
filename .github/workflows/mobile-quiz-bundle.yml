@@ -1,0 +1,124 @@
+name: Mobile quiz bundle comparison (isolated)
+on:
+  pull_request:
+    paths:
+      - 'src/lib/cert-ids.ts'
+      - 'tests/cert-ids.test.tsx'
+      - 'tests/quiz-cert-ids.spec.ts'
+      - '.github/workflows/mobile-quiz-bundle.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      API_BASE_URL: http://127.0.0.1:9/api
+      API_BASE_URL_DEV: http://127.0.0.1:9/api
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_SANITY_PROJECT_ID: e2edummy
+      NEXT_PUBLIC_SANITY_DATASET: test
+      NEXT_PUBLIC_GA_ID: ''
+      NEXT_PUBLIC_META_PIXEL_ID: ''
+      NEXT_PUBLIC_CCST_VERSIONED_TRAINING: '0'
+      NEXT_PUBLIC_CCST_VERSIONED_TRAINING_READ: '0'
+      SANITY_READ_TOKEN: ''
+      INTERNAL_SERVER_TOKEN: ''
+      E2E_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: candidate/package-lock.json
+      - name: Set loopback-only production rewrite
+        run: |
+          node -e "require('fs').writeFileSync(process.env.RUNNER_TEMP + '/cq-bundle.json', JSON.stringify({testRunId:'ccst-r02-mobilebundle20261208',backendOrigin:'http://127.0.0.1:9'}))"
+          echo "CCST_E2E_CONFIG=$RUNNER_TEMP/cq-bundle.json" >> "$GITHUB_ENV"
+      - name: Candidate dependencies
+        working-directory: candidate
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Registry equivalence and import contracts
+        working-directory: candidate
+        run: node --import tsx --test tests/cert-ids.test.tsx
+        env:
+          TSX_TSCONFIG_PATH: tsconfig.test.json
+      - name: Candidate build
+        working-directory: candidate
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log
+          test -s .next/BUILD_ID
+      - name: Baseline dependencies
+        working-directory: baseline
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Baseline build
+        working-directory: baseline
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log
+          test -s .next/BUILD_ID
+      - name: Compare quiz First Load JS
+        run: |
+          python - <<'PY' | tee quiz-bundle-comparison.txt
+          import re
+          from pathlib import Path
+          routes = ['/quiz/[slug]/mixed', '/quiz/[slug]/mock-exam', '/quiz/topic/[topicId]']
+          def metrics(root):
+              source = re.sub(r'\x1b\[[0-9;]*m', '', Path(root, 'build.log').read_text())
+              result = {}
+              for route in routes:
+                  lines = [line for line in source.splitlines() if re.search(re.escape(route) + r'\s', line)]
+                  matches = [re.findall(r'(\d+(?:\.\d+)?)\s*(kB|MB|B)\b', line) for line in lines]
+                  matches = [m for m in matches if m]
+                  if len(matches) != 1:
+                      raise SystemExit(f'Cannot identify unique route measurement: {root}: {route}: {lines}')
+                  n, unit = matches[0][-1]
+                  result[route] = float(n) * {'kB': 1, 'MB': 1000, 'B': .001}[unit]
+              return result
+          a, b = metrics('baseline'), metrics('candidate')
+          print('Same runner and build environment; displayed Next.js First Load JS, kB')
+          failed = []
+          for route in routes:
+              pct = 100 * (1 - b[route]/a[route])
+              print(f'{route}: {a[route]:.2f} -> {b[route]:.2f} kB; reduction {pct:.1f}%')
+              if b[route] >= a[route]:
+                  failed.append(route)
+          if failed:
+              raise SystemExit('No reduction: ' + ', '.join(failed))
+          PY
+          test "${PIPESTATUS[0]}" = 0
+      - name: Install Chromium
+        working-directory: candidate
+        run: npx playwright install --with-deps chromium
+      - name: Browser fixture across four languages
+        working-directory: candidate
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 > mobile-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/robots.txt >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:3000/robots.txt >/dev/null
+          npx playwright test tests/quiz-cert-ids.spec.ts --workers=2 --retries=0 --timeout=90000 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-bundle-evidence
+          path: |
+            baseline/build.log
+            candidate/build.log
+            quiz-bundle-comparison.txt
+            candidate/mobile-server.log
+            candidate/test-results/
+          if-no-files-found: ignore

@@ -6,7 +6,7 @@ on:
       - 'src/components/quiz/QuizEngine.tsx'
       - 'src/lib/apiClient.ts'
       - 'src/lib/quiz-storage.ts'
-      - 'src/app/[[]lang]/quiz/topic/**'
+      - 'src/app/\[lang\]/quiz/topic/**'
       - 'tests/topic-pool-pinning.test.tsx'
       - '.github/workflows/topic-pool-pinning.yml'
   workflow_dispatch:

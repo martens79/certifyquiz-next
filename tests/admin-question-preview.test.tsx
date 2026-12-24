@@ -76,3 +76,9 @@ test("anteprima: gli eventi quiz del motore passano dalla guardia (nessun GA4 in
   // nel corpo del componente nessuna chiamata diretta alla versione reale
   assert.doesNotMatch(comp.replace(/trackAnalyticsEvent: trackAnalyticsEventReal/g, ""), /trackAnalyticsEventReal\(/);
 });
+
+test('organization study suppresses telemetry without disabling persistence or answer checks; personal defaults unchanged',async()=>{
+ const {previewMode}=await engine;const personal=previewMode(undefined),organization=previewMode(undefined,true);fetchCalls.length=0;
+ for(const name of ['trackEventOnce','trackFunnelEvent','trackFunnelEventOnce','trackAnalyticsEvent','trackMetaPixel'] as const){assert.equal((organization[name] as any)('synthetic',{}),undefined);assert.notEqual(organization[name],personal[name]);}
+ assert.equal(organization.saveProgress,personal.saveProgress);assert.equal(organization.checkAnswer,personal.checkAnswer);assert.equal(organization.apiFetch,personal.apiFetch);assert.deepEqual(fetchCalls,[]);
+});

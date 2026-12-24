@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { contentBadgeLabels } from "@/lib/content-update-badges";
+import { getContentUpdates } from "@/lib/server/content-updates";
 import { getMapCards } from "@/lib/server/maps";
+import { MAPS_DESCRIPTION, mapsOnSale, pickMapsCopy } from "@/lib/map-overview-copy";
 import MapOverviewGrid from "@/components/maps/MapOverviewGrid";
 
 const ALTERNATES = {
@@ -9,10 +12,8 @@ const ALTERNATES = {
   es: "https://www.certifyquiz.com/es/mapas",
 };
 
-export const metadata: Metadata = {
+const METADATA: Metadata = {
   title: "Cartes conceptuelles PDF | CertifyQuiz",
-  description:
-    "Cartes conceptuelles en PDF pour les certifications IT. Aperçu gratuit, version complète incluse dans Premium.",
   alternates: {
     canonical: ALTERNATES.fr,
     languages: ALTERNATES,
@@ -28,8 +29,13 @@ export const metadata: Metadata = {
   },
 };
 
+// Stessi dati (e stessa cache) della pagina: la description nomina l'acquisto singolo solo a vendita aperta.
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...METADATA, description: pickMapsCopy(MAPS_DESCRIPTION.fr, mapsOnSale(await getMapCards("fr"))) };
+}
+
 export default async function CartesFrPage() {
   const maps = await getMapCards("fr");
 
-  return <MapOverviewGrid lang="fr" items={maps} />;
+  return <MapOverviewGrid lang="fr" items={maps} updateLabels={contentBadgeLabels("fr", "maps", await getContentUpdates())} />;
 }

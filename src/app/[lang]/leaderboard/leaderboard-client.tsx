@@ -69,12 +69,6 @@ const LBL = {
     fr: "Mondial",
     es: "Global",
   },
-  scopeTeam: {
-    it: "Team",
-    en: "Team",
-    fr: "Équipe",
-    es: "Equipo",
-  },
   scopeFriends: {
     it: "Amici",
     en: "Friends",
@@ -86,18 +80,6 @@ const LBL = {
     en: "All certifications",
     fr: "Toutes les certifications",
     es: "Todas las certificaciones",
-  },
-  noOrg: {
-    it: "La classifica Team è riservata ai piani aziendali.",
-    en: "The Team leaderboard is available on Team plans.",
-    fr: "Le classement Équipe est réservé aux offres entreprise.",
-    es: "La clasificación de Equipo está reservada a los planes de empresa.",
-  },
-  discoverTeam: {
-    it: "Scopri il piano Team",
-    en: "Discover the Team plan",
-    fr: "Découvrir l'offre Équipe",
-    es: "Descubre el plan Equipo",
   },
   noFriendsYet: {
     it: "Non hai ancora amici in classifica.",
@@ -113,14 +95,7 @@ const LBL = {
   },
 };
 
-type Scope = "global" | "team" | "friends";
-
-const BUSINESS_PATH: Record<Locale, string> = {
-  it: "/it/aziende",
-  en: "/business",
-  fr: "/fr/entreprises",
-  es: "/es/empresas",
-};
+type Scope = "global" | "friends";
 
 // ─────────────────── tipi locali ───────────────────
 type LeaderboardRow = {
@@ -235,7 +210,6 @@ const LeaderboardClient: FC<{ lang: Locale }> = ({ lang }) => {
   const [scope, setScope] = useState<Scope>("global");
   const [certOptions, setCertOptions] = useState<CertOption[]>([]);
   const [certFilter, setCertFilter] = useState<string>("");
-  const [noOrg, setNoOrg] = useState(false);
 
   // inizializza hasToken in modo safe
   useEffect(() => {
@@ -294,7 +268,6 @@ const LeaderboardClient: FC<{ lang: Locale }> = ({ lang }) => {
     let alive = true;
     (async () => {
       setLoading(true);
-      setNoOrg(false);
 
       const qs = new URLSearchParams();
       qs.set("scope", scope);
@@ -302,13 +275,6 @@ const LeaderboardClient: FC<{ lang: Locale }> = ({ lang }) => {
 
       const raw = await tryJson<any>(`/leaderboard?${qs.toString()}`);
       if (!alive) return;
-
-      if (scope === "team" && raw?.error === "NO_ORG") {
-        setNoOrg(true);
-        setRows([]);
-        setLoading(false);
-        return;
-      }
 
       const normalized = normalizeRaw(raw)
         .map(normalizeRow)
@@ -342,11 +308,8 @@ const LeaderboardClient: FC<{ lang: Locale }> = ({ lang }) => {
   const tNoData = getLabel(LBL.noData, lang);
   const tBackProfile = getLabel(LBL.backProfile, lang);
   const tScopeGlobal = getLabel(LBL.scopeGlobal, lang);
-  const tScopeTeam = getLabel(LBL.scopeTeam, lang);
   const tScopeFriends = getLabel(LBL.scopeFriends, lang);
   const tAllCerts = getLabel(LBL.allCerts, lang);
-  const tNoOrg = getLabel(LBL.noOrg, lang);
-  const tDiscoverTeam = getLabel(LBL.discoverTeam, lang);
   const tNoFriendsYet = getLabel(LBL.noFriendsYet, lang);
   const tManageFriends = getLabel(LBL.manageFriends, lang);
 
@@ -383,15 +346,6 @@ const LeaderboardClient: FC<{ lang: Locale }> = ({ lang }) => {
           >
             {tScopeGlobal}
           </button>
-          {hasToken && (
-            <button
-              type="button"
-              className={tabBtnClass(scope === "team")}
-              onClick={() => setScope("team")}
-            >
-              {tScopeTeam}
-            </button>
-          )}
           {hasToken && (
             <button
               type="button"
@@ -437,16 +391,6 @@ const LeaderboardClient: FC<{ lang: Locale }> = ({ lang }) => {
               <div className="h-16 bg-slate-100 rounded-xl" />
             </div>
           </div>
-        </div>
-      ) : scope === "team" && noOrg ? (
-        <div className="rounded-2xl bg-white shadow ring-1 ring-black/5 p-6 text-sm text-slate-600">
-          <p>{tNoOrg}</p>
-          <Link
-            href={BUSINESS_PATH[lang]}
-            className="mt-3 inline-block rounded-full bg-slate-900 px-4 py-2 text-xs md:text-sm font-medium text-white hover:bg-slate-800"
-          >
-            {tDiscoverTeam}
-          </Link>
         </div>
       ) : !rows.length ? (
         <div className="rounded-2xl bg-white shadow ring-1 ring-black/5 p-6 text-sm text-slate-600">

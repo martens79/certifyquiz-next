@@ -77,19 +77,11 @@ const EIPASS = {
     faq: {
   "it": [
     {
-      "q": "CertifyQuiz rilascia la certificazione?",
-      "a": "No. Offre quiz di preparazione indipendenti. Il titolo si consegue presso il certificatore secondo le sue procedure."
-    },
-    {
       "q": "7 Moduli User equivale a Standard / CIAD?",
       "a": "No. Sono percorsi distinti. Requisiti e punteggi dipendono dal bando e dal profilo; verifica le fonti ufficiali."
     }
   ],
   "en": [
-    {
-      "q": "Does CertifyQuiz issue the certification?",
-      "a": "No. It offers independent practice quizzes. The certification is obtained through the certifier’s own procedures."
-    },
     {
       "q": "Is 7 Moduli User equivalent to Standard / CIAD?",
       "a": "No. These are separate paths. Eligibility and points depend on the specific call and role; check official sources."
@@ -97,19 +89,11 @@ const EIPASS = {
   ],
   "fr": [
     {
-      "q": "CertifyQuiz délivre-t-il la certification ?",
-      "a": "Non. Il propose des quiz de préparation indépendants. Le titre s’obtient selon les procédures du certificateur."
-    },
-    {
       "q": "7 Moduli User équivaut-il à Standard / CIAD ?",
       "a": "Non. Ce sont des parcours distincts. Les conditions et points dépendent du concours et du profil ; consultez les sources officielles."
     }
   ],
   "es": [
-    {
-      "q": "¿CertifyQuiz emite la certificación?",
-      "a": "No. Ofrece quizzes de preparación independientes. El título se obtiene según los procedimientos del certificador."
-    },
     {
       "q": "¿7 Moduli User equivale a Standard / CIAD?",
       "a": "No. Son itinerarios distintos. Los requisitos y puntos dependen de la convocatoria y del perfil; consulta las fuentes oficiales."

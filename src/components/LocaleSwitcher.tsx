@@ -12,6 +12,11 @@ import {
   PRICING_SLUG_BY_LANG,
   GAMES_SLUG_BY_LANG,
   RECOMMENDED_RESOURCES_SLUG_BY_LANG,
+  WITHDRAW_SLUG_BY_LANG,
+  CHRISTMAS_SLUG_BY_LANG,
+  christmasPath,
+  END_OF_YEAR_SLUG_BY_LANG,
+  endOfYearPath,
   recommendedResourcesPath,
 } from "@/lib/paths";
 
@@ -57,6 +62,15 @@ const GUIDES_DETAIL_RE = sectionDetailRe(GUIDES_SLUG_BY_LANG);
 
 /** ✅ Mappe concettuali — solo lista, nessuna route di dettaglio con slug */
 const MAPS_LIST_RE = sectionListRe(MAPS_SLUG_BY_LANG);
+
+/** ✅ Pagina del recesso: slug tradotto per lingua */
+const WITHDRAW_RE = sectionListRe(WITHDRAW_SLUG_BY_LANG);
+
+/** ✅ Landing Christmas Pack: slug tradotto per lingua (noindex) */
+const CHRISTMAS_RE = sectionListRe(CHRISTMAS_SLUG_BY_LANG);
+
+/** ✅ Landing Speciale Fine Anno: slug tradotto per lingua (noindex) */
+const END_OF_YEAR_RE = sectionListRe(END_OF_YEAR_SLUG_BY_LANG);
 
 /** ✅ Ripassi — lista e dettaglio per certificazione (slug cert invariante) */
 const REVIEWS_LIST_RE = sectionListRe(REVIEWS_SLUG_BY_LANG);
@@ -374,6 +388,24 @@ export default function LocaleSwitcher({ current }: { current: Locale }) {
     // Solo lista: nessuna route di dettaglio con slug al momento.
     if (MAPS_LIST_RE.test(pathname)) {
       router.push(qs(sectionRoot(next, MAPS_SLUG_BY_LANG), query));
+      return;
+    }
+
+    /* ------------------ CHRISTMAS PACK ------------------- */
+    if (CHRISTMAS_RE.test(pathname)) {
+      router.push(qs(christmasPath(next), query));
+      return;
+    }
+
+    /* ---------------- SPECIALE FINE ANNO ----------------- */
+    if (END_OF_YEAR_RE.test(pathname)) {
+      router.push(qs(endOfYearPath(next), query));
+      return;
+    }
+
+    /* --------------------- WITHDRAWAL -------------------- */
+    if (WITHDRAW_RE.test(pathname)) {
+      router.push(qs(sectionRoot(next, WITHDRAW_SLUG_BY_LANG), query));
       return;
     }
 
