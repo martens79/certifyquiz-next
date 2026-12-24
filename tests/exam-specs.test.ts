@@ -21,8 +21,8 @@ test("the spec is no longer registered under the non-existent id 12", () => {
   assert.equal(EXAM_SPECS_BY_CERT_ID[12], undefined);
 });
 
-test("CCST Networking (id 33) keeps its spec", () => {
-  assert.deepEqual(getExamSpecForCert(33, 300), { questions: 50, durationSec: 3600 });
+test("CCST Networking (id 33): 50 questions in the 50 minutes published by Cisco", () => {
+  assert.deepEqual(getExamSpecForCert(33, 300), { questions: 50, durationSec: 3000 });
 });
 
 test("an unknown certification still falls back to at most 60 questions, 60 seconds each", () => {
@@ -34,7 +34,7 @@ test("an unknown certification still falls back to at most 60 questions, 60 seco
 // Stessa tabella nel backend: test/questionDelivery.test.js ("specifiche verificate il 24/12/2026").
 // Se cambia un valore qui, va cambiato anche la', nello stesso rilascio.
 const VERIFIED_20261224: [number, number, number][] = [
-  [1, 70, 60], [7, 100, 180], [16, 40, 45], [22, 60, 135], [26, 53, 75],
+  [1, 70, 60], [7, 100, 180], [16, 40, 45], [22, 60, 135], [26, 53, 75], [33, 50, 50],
   [32, 65, 90], [36, 65, 90], [41, 60, 90], [51, 60, 100], [53, 80, 60], [71, 65, 130], [77, 90, 165],
 ];
 

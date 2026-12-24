@@ -46,8 +46,9 @@ export const EXAM_SPECS_BY_CERT_ID: Record<number, ExamSpec> = {
   // 10 — CCNA
   10: { questions: 100, durationSec: 120 * 60 },
 
-  // 33 — Cisco CCST – Networking
-  33: { questions: 50, durationSec: 60 * 60 },
+  // 33 — Cisco CCST – Networking: 50 minuti (learningnetwork.cisco.com, verificato 24/12/2026).
+  // Cisco non dichiara il numero di domande: 50 e' una scelta di prodotto.
+  33: { questions: 50, durationSec: 50 * 60 },
 
   // 34 — Cisco CCST – Cybersecurity (era erroneamente mappato su id 12,
   // certification_id inesistente: la mock-exam cadeva sul fallback generico).
