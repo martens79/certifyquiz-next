@@ -9,8 +9,8 @@ const DP900AzureDataFundamentals = {
   officialUrl:
     "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/",
 
-  // Verificato il 2026-12-13 su learn.microsoft.com (Study Guide ufficiale Microsoft).
-  examBlueprint: { Programma in vigore dal 15/01/2027: domini e pesi invariati.
+  // Verificato il 2026-12-24 su learn.microsoft.com (Study Guide ufficiale Microsoft, in vigore dal 15/01/2027: domini e pesi invariati).
+  examBlueprint: {
     provider: "Microsoft",
     examCode: "DP-900",
     officialSourceName:
