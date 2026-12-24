@@ -3,7 +3,7 @@
 // on the Offensive Security Path URL.
 
 import type { Metadata } from "next";
-import { offensiveSecurityPath, toHreflang, type Locale } from "@/lib/paths";
+import { offensiveSecurityPath, toHreflang, toOgLocale, type Locale } from "@/lib/paths";
 import { PATH_COPY } from "./copy";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.certifyquiz.com").replace(/\/+$/, "");
@@ -23,6 +23,6 @@ export function buildOffensivePathMetadata(lang: Locale): Metadata {
     description,
     robots: { index: true, follow: true },
     alternates: { canonical, languages },
-    openGraph: { type: "website", title, description, url: canonical, siteName: "CertifyQuiz", locale: toHreflang(lang) },
+    openGraph: { type: "website", title, description, url: canonical, siteName: "CertifyQuiz", locale: toOgLocale(lang) },
   };
 }

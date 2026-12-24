@@ -342,7 +342,7 @@ const ogLocale = (lang: Locale) =>
 function hreflangMap(key: CategoryKey) {
   const out: Record<string, string> = {};
   for (const l of LOCALES) {
-    out[ogLocale(l)] = `${SITE_URL}${localizedCategoryPath(l, key)}`;
+    out[l] = `${SITE_URL}${localizedCategoryPath(l, key)}`;
   }
   out["x-default"] = `${SITE_URL}${localizedCategoryPath("en", key)}`;
   return out;

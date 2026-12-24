@@ -9,7 +9,7 @@ import { locales, type Locale, isLocale } from "@/lib/i18n";
 import { CERTS_BY_SLUG, CERT_SLUGS } from "@/certifications/registry";
 import { getAllCertSlugs, getCertBySlug } from "@/lib/data";
 import { CertificationDetailView } from "@/app/_views/CertificationDetailView";
-import { enRootDetailPath, localizedDetailPath, toHreflang } from "@/lib/paths";
+import { enRootDetailPath, localizedDetailPath, toHreflang, toOgLocale } from "@/lib/paths";
 import { isCertificationIndexable } from "@/lib/seo/certification-indexability";
 import { eipassStandardMetadata } from "@/lib/seo/eipass-standard-metadata";
 import { isEipassStandardSlug } from "@/lib/eipass-standard";
@@ -167,7 +167,7 @@ export async function generateMetadata({ params }: MetaProps): Promise<Metadata>
       url: canonical,
       siteName: "CertifyQuiz",
       images: ogAbs ? [{ url: ogAbs }] : undefined,
-      locale: toHreflang(L),
+      locale: toOgLocale(L),
     },
   };
 }

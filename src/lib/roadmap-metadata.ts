@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { roadmapPath, toHreflang, type Locale, type RoadmapArea } from "@/lib/paths";
+import { roadmapPath, toHreflang, toOgLocale, type Locale, type RoadmapArea } from "@/lib/paths";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.certifyquiz.com").replace(/\/+$/, "");
 const locales: readonly Locale[] = ["it", "en", "fr", "es"];
@@ -22,6 +22,6 @@ export function buildRoadmapMetadata({ lang, area, title, description }: {
     description,
     robots: { index: true, follow: true },
     alternates: { canonical, languages },
-    openGraph: { type: "website", title, description, url: canonical, siteName: "CertifyQuiz", locale: toHreflang(lang) },
+    openGraph: { type: "website", title, description, url: canonical, siteName: "CertifyQuiz", locale: toOgLocale(lang) },
   };
 }

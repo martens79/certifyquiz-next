@@ -64,16 +64,7 @@ export async function generateMetadata({
   // hreflang map (EN sempre verso root ufficiale)
   const languages: Record<string, string> = {};
   for (const l of locales as readonly Locale[]) {
-    const hreflang =
-      l === "it"
-        ? "it-IT"
-        : l === "en"
-        ? "en-US"
-        : l === "fr"
-        ? "fr-FR"
-        : "es-ES";
-
-    languages[hreflang] =
+    languages[l] =
       l === "en"
         ? canonicalUrl(EN_ROOT_LIST_PATH)
         : canonicalUrl(listPathByLang[l]);

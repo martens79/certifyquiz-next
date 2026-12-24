@@ -112,7 +112,7 @@ export async function generateMetadata(
 
   // alternates/hreflang assoluti
   const languages = Object.fromEntries(
-    ALL.map((l) => [hreflang(l), `${SITE}${PATH_BY_LANG[l]}`])
+    ALL.map((l) => [l, `${SITE}${PATH_BY_LANG[l]}`])
   );
   if (!("x-default" in languages)) {
     (languages as Record<string, string>)["x-default"] = `${SITE}${PATH_BY_LANG.en}`;
