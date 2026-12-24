@@ -88,10 +88,10 @@ export async function generateMetadata(
   const canonical = `${siteUrl}/${lang}/${page}`;
 
   const languages: NonNullable<Metadata["alternates"]>["languages"] = {
-  "en-US": `${siteUrl}/${PAGES[key].en}`,   // 👈 ROOT = inglese
-  "it-IT": `${siteUrl}/it/${PAGES[key].it}`,
-  "es-ES": `${siteUrl}/es/${PAGES[key].es}`,
-  "fr-FR": `${siteUrl}/fr/${PAGES[key].fr}`,
+  en: `${siteUrl}/${PAGES[key].en}`,   // 👈 ROOT = inglese
+  it: `${siteUrl}/it/${PAGES[key].it}`,
+  es: `${siteUrl}/es/${PAGES[key].es}`,
+  fr: `${siteUrl}/fr/${PAGES[key].fr}`,
   "x-default": `${siteUrl}/${PAGES[key].en}`, // 👈 default = EN
 };
 

@@ -116,9 +116,7 @@ export async function generateReviewsCertificationMetadata({
 
   const languages: Record<string, string> = {};
   for (const loc of locales) {
-    const localeKey =
-      loc === "it" ? "it-IT" : loc === "en" ? "en-US" : loc === "fr" ? "fr-FR" : "es-ES";
-    languages[localeKey] = `${SITE}${reviewsCertPath(loc, certSlug)}`;
+    languages[loc] = `${SITE}${reviewsCertPath(loc, certSlug)}`;
   }
   languages["x-default"] = `${SITE}${reviewsCertPath("en", certSlug)}`;
 

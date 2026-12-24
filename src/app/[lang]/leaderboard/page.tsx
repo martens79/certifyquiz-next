@@ -17,11 +17,6 @@ const PATH_BY_LANG: Record<Lang, string> = {
   es: "/es/leaderboard",
 };
 
-const hreflang = (l: Lang) =>
-  l === "it" ? "it-IT" :
-  l === "en" ? "en-US" :
-  l === "fr" ? "fr-FR" : "es-ES";
-
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(
@@ -30,7 +25,7 @@ export async function generateMetadata(
   const { lang } = await props.params;
 
   const languages = Object.fromEntries(
-    ALL.map((l) => [hreflang(l), `${SITE}${PATH_BY_LANG[l]}`])
+    ALL.map((l) => [l, `${SITE}${PATH_BY_LANG[l]}`])
   );
   (languages as Record<string, string>)["x-default"] = `${SITE}${PATH_BY_LANG.it}`;
 

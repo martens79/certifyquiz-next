@@ -65,10 +65,10 @@ test("EN route keeps canonical, hreflang cluster and indexability unchanged", as
   const metadata = await generateMetadata({ params: Promise.resolve({ slug: "lfs101" }) });
   assert.equal(metadata.alternates?.canonical, `${SITE}/certifications/lfs101`);
   assert.deepEqual(metadata.alternates?.languages, {
-    "it-IT": `${SITE}/it/certificazioni/lfs101`,
-    "en-US": `${SITE}/certifications/lfs101`,
-    "fr-FR": `${SITE}/fr/certifications/lfs101`,
-    "es-ES": `${SITE}/es/certificaciones/lfs101`,
+    it: `${SITE}/it/certificazioni/lfs101`,
+    en: `${SITE}/certifications/lfs101`,
+    fr: `${SITE}/fr/certifications/lfs101`,
+    es: `${SITE}/es/certificaciones/lfs101`,
     "x-default": `${SITE}/certifications/lfs101`,
   });
   assert.equal(metadata.robots, undefined);

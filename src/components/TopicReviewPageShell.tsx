@@ -180,7 +180,7 @@ export async function generateTopicReviewMetadata({
     for (const localized of localizedReviews) {
       languages[toHreflang(localized.locale)] = absoluteUrl(localized.href);
     }
-    if (languages["en-US"]) languages["x-default"] = languages["en-US"];
+    if (languages["en"]) languages["x-default"] = languages["en"];
   }
 
   return {
