@@ -260,7 +260,7 @@ export default function ExamBlueprintCard({
 
       {blueprint.note && (
         <p className="mt-3 rounded-lg bg-blue-100/70 p-2.5 text-xs leading-5 text-blue-900">
-          {blueprint.note}
+          {typeof blueprint.note === "string" ? blueprint.note : blueprint.note[lang]}
         </p>
       )}
 

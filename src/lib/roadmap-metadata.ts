@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { roadmapPath, toHreflang, type Locale } from "@/lib/paths";
+import { roadmapPath, toHreflang, type Locale, type RoadmapArea } from "@/lib/paths";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.certifyquiz.com").replace(/\/+$/, "");
 const locales: readonly Locale[] = ["it", "en", "fr", "es"];
 
 export function buildRoadmapMetadata({ lang, area, title, description }: {
   lang: Locale;
-  area: "networking" | "cybersecurity";
+  area: RoadmapArea;
   title: string;
   description: string;
 }): Metadata {

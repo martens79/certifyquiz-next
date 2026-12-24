@@ -22,6 +22,7 @@ import SaveResultBanner from "@/components/quiz/SaveResultBanner";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getExamSpecForCert } from "@/lib/exam-specs";
+import { QUIZ_LOADING_COPY } from "@/lib/quiz-loading-copy";
 import { rethrowMockExamLoadError } from "@/lib/mock-exam-errors";
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from "@/lib/apple-device-support-release";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
@@ -101,7 +102,7 @@ export default function MockExamPage() {
       rules: "⏱️ Timer attivo · ❌ Nessun feedback immediato · 📄 Revisione finale",
       title: `Simulazione d'esame — ${certName}`,
       desc: "Simulazione d'esame: timer attivo, punteggio finale, nessun feedback immediato.",
-      note: "Questa simulazione replica le condizioni reali dell’esame ufficiale.",
+      note: "Domande e durata sono impostate da CertifyQuiz per l'allenamento: per il formato aggiornato dell'esame fa fede la pagina ufficiale dell'ente.",
       questions: "domande",
       backLabel: "← Torna alla certificazione",
     },
@@ -112,7 +113,7 @@ export default function MockExamPage() {
       rules: "⏱️ Active timer · ❌ No immediate feedback · 📄 Final review",
       title: `Mock Exam — ${certName}`,
       desc: "Mock exam: active timer, final score, no immediate feedback.",
-      note: "This simulation replicates the real conditions of the official exam.",
+      note: "Questions and duration are set by CertifyQuiz for practice: for the current exam format, refer to the provider's official page.",
       questions: "questions",
       backLabel: "← Back to certification",
     },
@@ -123,7 +124,7 @@ export default function MockExamPage() {
       rules: "⏱️ Chronomètre actif · ❌ Aucun retour immédiat · 📄 Révision finale",
       title: `Examen blanc — ${certName}`,
       desc: "Examen blanc : chronomètre actif, score final, aucun retour immédiat.",
-      note: "Cette simulation reproduit les conditions réelles de l’examen officiel.",
+      note: "Le nombre de questions et la durée sont définis par CertifyQuiz pour l'entraînement : pour le format actuel de l'examen, la page officielle de l'organisme fait foi.",
       questions: "questions",
       backLabel: "← Retour à la certification",
     },
@@ -134,7 +135,7 @@ export default function MockExamPage() {
       rules: "⏱️ Temporizador activo · ❌ Sin retroalimentación inmediata · 📄 Revisión final",
       title: `Simulación de examen — ${certName}`,
       desc: "Simulación de examen: temporizador activo, puntuación final, sin retroalimentación inmediata.",
-      note: "Esta simulación reproduce las condiciones reales del examen oficial.",
+      note: "CertifyQuiz define el número de preguntas y la duración para practicar: para el formato actual del examen, consulta la página oficial de la entidad.",
       questions: "preguntas",
       backLabel: "← Volver a la certificación",
     },
@@ -214,7 +215,7 @@ export default function MockExamPage() {
   }, [fetchExamQuestions, currentLang]);
 
   if (isResolvingCert) {
-    return <div className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">Caricamento quiz…</div>;
+    return <div role="status" className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">{QUIZ_LOADING_COPY[currentLang] ?? QUIZ_LOADING_COPY.en}</div>;
   }
 
   if (currentSlug === APPLE_DEVICE_SUPPORT_SLUG) {
@@ -270,7 +271,7 @@ export default function MockExamPage() {
       </div>
 
       {!poolTotalSettled || authLoading ? (
-        <div className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">Caricamento quiz…</div>
+        <div role="status" className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">{QUIZ_LOADING_COPY[currentLang] ?? QUIZ_LOADING_COPY.en}</div>
       ) : (
       <>
       <div className="mx-auto max-w-3xl px-4">

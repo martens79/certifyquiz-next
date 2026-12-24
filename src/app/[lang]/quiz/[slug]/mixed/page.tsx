@@ -28,6 +28,7 @@ import { recordQuizResult } from '@/lib/quiz-result-save';
 import SaveResultBanner from '@/components/quiz/SaveResultBanner';
 
 import { getExamSpecForCert } from '@/lib/exam-specs';
+import { QUIZ_LOADING_COPY } from '@/lib/quiz-loading-copy';
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from '@/lib/apple-device-support-release';
 
 /* --------------------------- normalize API → UI -------------------------- */
@@ -316,7 +317,7 @@ const isAuthenticated = !!getAccessToken(); // ✅ utente loggato (guest check)
   }, [fetchPool]);
 
   if (isResolvingCert) {
-    return <div className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">Caricamento quiz…</div>;
+    return <div role="status" className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">{QUIZ_LOADING_COPY[currentLang] ?? QUIZ_LOADING_COPY.en}</div>;
   }
 
   if (!certId) {
@@ -398,7 +399,7 @@ const isAuthenticated = !!getAccessToken(); // ✅ utente loggato (guest check)
       {/* Quiz (solo se NON coming soon) */}
       {!isComingSoon && !poolTotalSettled && (
         <div className="mx-auto max-w-5xl px-4 mt-6 pb-10 text-center text-sm text-slate-600">
-          Caricamento quiz…
+          {QUIZ_LOADING_COPY[currentLang] ?? QUIZ_LOADING_COPY.en}
         </div>
       )}
       {!isComingSoon && poolTotalSettled && (

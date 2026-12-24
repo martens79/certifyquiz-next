@@ -148,7 +148,7 @@ test("mock-exam metadata: AI-103 gets the neutral copy, other certifications are
 test("mock-exam page uses the AI-103 copy only for the AI-103 slug", () => {
   const src = readFileSync("src/app/[lang]/quiz/[slug]/mock-exam/page.tsx", "utf8");
   assert.match(src, /isAi103Slug\(currentSlug\) \? AI103_MOCK_COPY\[currentLang\]/);
-  assert.match(src, /note: "This simulation replicates the real conditions of the official exam\."/); // altre cert invariate
+  assert.match(src, /note: "Questions and duration are set by CertifyQuiz for practice/); // altre cert: nessuna promessa di condizioni reali
 });
 
 test("whyChoose and FAQ describe the exam and no longer say the bank 'covers' skills", () => {

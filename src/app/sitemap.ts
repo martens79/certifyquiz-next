@@ -8,7 +8,8 @@ import { isArticleIndexable } from "@/lib/seo/article-indexability";
 import { isCertificationIndexable } from "@/lib/seo/certification-indexability";
 import { isTopicIndexable } from "@/lib/seo/topic-indexability";
 import { EIPASS_STANDARD_LANDING_PATH, isEipassStandardSlug } from "@/lib/eipass-standard";
-import { pricingPath } from "@/lib/paths";
+import { guidesPath, mapsPath, pricingPath, quizHomePath, ROADMAP_AREAS, roadmapPath } from "@/lib/paths";
+import { HUBS } from "@/lib/seo/hub-metadata";
 
 export const revalidate = 3600;
 
@@ -347,16 +348,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: "monthly" as const,
             priority: 0.75,
           },
-          {
-            url: lang === "en" ? `${SITE}/roadmap-networking` : `${SITE}/${lang}/roadmap-networking`,
+          // Pagine indice indicizzabili e collegate da menu e footer, prima assenti dalla sitemap.
+          ...[HUBS.learningPaths.paths[lang], quizHomePath(lang), guidesPath(lang), mapsPath(lang)].map((path) => ({
+            url: `${SITE}${path}`,
             changeFrequency: "monthly" as const,
-            priority: 0.8,
-          },
-          {
-            url: lang === "en" ? `${SITE}/roadmap-cybersecurity` : `${SITE}/${lang}/roadmap-cybersecurity`,
+            priority: 0.7,
+          })),
+          // Tutte le roadmap: stesso elenco e stessi URL di canonical/hreflang (buildRoadmapMetadata).
+          ...ROADMAP_AREAS.map((area) => ({
+            url: `${SITE}${roadmapPath(lang, area)}`,
             changeFrequency: "monthly" as const,
-            priority: 0.8,
-          },
+            priority: area === "networking" || area === "cybersecurity" ? 0.8 : 0.7,
+          })),
           {
             url: lang === "en" ? `${SITE}/offensive-security` : `${SITE}/${lang}/offensive-security`,
             changeFrequency: "monthly" as const,
