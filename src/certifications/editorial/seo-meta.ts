@@ -178,4 +178,186 @@ export const SEO_META: Readonly<Record<string, SeoMeta>> = {
       es: "Prepara Professional Scrum Master I con preguntas explicadas sobre el marco Scrum, equipos, eventos, artefactos y gestión del producto. Empieza gratis.",
     },
   },
+  "microsoft-ai": {
+    metaTitle: {
+      it: "AI-901: quiz e simulazione Azure AI Fundamentals | CertifyQuiz",
+      en: "AI-901 Practice Test: Azure AI Fundamentals | CertifyQuiz",
+      fr: "AI-901 : quiz et examen blanc Azure AI | CertifyQuiz",
+      es: "AI-901: test y simulacro Azure AI Fundamentals | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Preparati all'esame Microsoft AI-901, che ha sostituito AI-900, con quiz spiegati su concetti AI, AI responsabile e AI generativa. Inizia gratis.",
+      en: "Prepare for Microsoft AI-901, the exam that replaced AI-900, with explained questions on AI concepts, responsible AI and generative AI. Start free.",
+      fr: "Préparez l'examen Microsoft AI-901, qui remplace l'AI-900 : quiz expliqués sur les concepts d'IA, l'IA responsable et l'IA générative. Essai gratuit.",
+      es: "Prepara el examen Microsoft AI-901, que sustituye a AI-900, con preguntas explicadas sobre conceptos de IA, IA responsable e IA generativa. Empieza gratis.",
+    },
+  },
+  "aws-ai-practitioner": {
+    metaTitle: {
+      it: "AWS AI Practitioner AIF-C01: quiz ed esame | CertifyQuiz",
+      en: "AWS AI Practitioner Practice Test (AIF-C01) | CertifyQuiz",
+      fr: "AWS AI Practitioner AIF-C01 : quiz et examen | CertifyQuiz",
+      es: "AWS AI Practitioner AIF-C01: test y simulacro | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Allenati per AWS Certified AI Practitioner AIF-C01 con quiz spiegati su AI, machine learning, AI generativa, Amazon Bedrock e sicurezza. Inizia gratis.",
+      en: "Practice for AWS Certified AI Practitioner AIF-C01 with explained questions on AI, ML, generative AI, Amazon Bedrock and security. Start free.",
+      fr: "Entraînez-vous pour AWS Certified AI Practitioner AIF-C01 : quiz expliqués sur l'IA, le machine learning, Amazon Bedrock et la sécurité. Essai gratuit.",
+      es: "Practica para AWS Certified AI Practitioner AIF-C01 con preguntas explicadas sobre IA, machine learning, Amazon Bedrock y seguridad. Empieza gratis.",
+    },
+  },
+  "aws-developer-associate": {
+    metaTitle: {
+      it: "AWS Developer Associate: quiz e simulazione | CertifyQuiz",
+      en: "AWS Developer Associate Practice Test | CertifyQuiz",
+      fr: "AWS Developer Associate : quiz et examen blanc | CertifyQuiz",
+      es: "AWS Developer Associate: test y simulacro | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Quiz spiegati per AWS Certified Developer – Associate: sviluppo, sicurezza, CI/CD e risoluzione dei problemi. Con le differenze tra DVA-C02 e DVA-C03.",
+      en: "Explained questions for AWS Certified Developer – Associate: development, security, CI/CD and troubleshooting. Includes what changed from DVA-C02 to DVA-C03.",
+      fr: "Quiz expliqués pour AWS Certified Developer – Associate : développement, sécurité, CI/CD et dépannage. Avec les différences entre DVA-C02 et DVA-C03.",
+      es: "Preguntas explicadas para AWS Certified Developer – Associate: desarrollo, seguridad, CI/CD y diagnóstico. Con las diferencias entre DVA-C02 y DVA-C03.",
+    },
+  },
+  ceh: {
+    metaTitle: {
+      it: "CEH 312-50: quiz e simulazione da 125 domande | CertifyQuiz",
+      en: "CEH Practice Exam: 312-50 Quiz and Simulation | CertifyQuiz",
+      fr: "CEH 312-50 : quiz et examen blanc de 125 questions | CertifyQuiz",
+      es: "CEH 312-50: test y simulacro de 125 preguntas | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Preparati al CEH con quiz spiegati e una simulazione a tempo: ricognizione, attacchi di rete e web, malware, cloud e contromisure. Inizia gratis.",
+      en: "Prepare for the CEH with explained questions and a timed simulation: recon, network and web attacks, malware, cloud and countermeasures. Start free.",
+      fr: "Préparez le CEH avec des quiz expliqués et un examen chronométré : reconnaissance, attaques réseau et web, malwares, cloud et défenses. Essai gratuit.",
+      es: "Prepara el CEH con preguntas explicadas y un simulacro con tiempo: reconocimiento, ataques de red y web, malware, cloud y defensas. Empieza gratis.",
+    },
+  },
+  "nvidia-generative-ai-llm": {
+    metaTitle: {
+      it: "NVIDIA NCA-GENL: quiz su AI generativa e LLM | CertifyQuiz",
+      en: "NVIDIA NCA-GENL Practice Test: Generative AI | CertifyQuiz",
+      fr: "NVIDIA NCA-GENL : quiz IA générative et LLM | CertifyQuiz",
+      es: "NVIDIA NCA-GENL: test de IA generativa y LLM | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Preparati all'esame NVIDIA NCA-GENL con quiz spiegati su modelli linguistici, prompt engineering, RAG, fine-tuning ed etica dell'AI. Inizia gratis.",
+      en: "Prepare for the NVIDIA NCA-GENL exam with explained questions on LLMs, prompt engineering, RAG, fine-tuning and AI ethics. Start free.",
+      fr: "Préparez l'examen NVIDIA NCA-GENL avec des quiz expliqués sur les LLM, le prompt engineering, le RAG, le fine-tuning et l'éthique de l'IA. Essai gratuit.",
+      es: "Prepara el examen NVIDIA NCA-GENL con preguntas explicadas sobre LLM, ingeniería de prompts, RAG, ajuste fino y ética de la IA. Empieza gratis.",
+    },
+  },
+  pmp: {
+    metaTitle: {
+      it: "Esame PMP: quiz spiegati e simulazione | CertifyQuiz",
+      en: "PMP Practice Test: Exam Questions Explained | CertifyQuiz",
+      fr: "Examen PMP : quiz expliqués et entraînement | CertifyQuiz",
+      es: "Examen PMP: test y preguntas en español | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Allenati per la certificazione PMP con quiz spiegati su persone, processi, ambiente di business, approcci agili e ibridi, rischi e governance.",
+      en: "Practice for the PMP certification with explained questions on people, process, business environment, agile and hybrid approaches, risk and governance.",
+      fr: "Entraînez-vous pour la certification PMP avec des quiz expliqués : personnes, processus, environnement métier, approches agiles, risques et gouvernance.",
+      es: "Prepara el examen PMP de PMI con preguntas explicadas en español: personas, procesos, entorno empresarial, enfoques ágiles e híbridos, riesgos y gobernanza.",
+    },
+  },
+  icdl: {
+    metaTitle: {
+      it: "ICDL (ex ECDL): quiz e simulazioni per modulo | CertifyQuiz",
+      en: "ICDL (ECDL) Practice Tests and Quizzes | CertifyQuiz",
+      fr: "ICDL (ex-PCIE) : tests et QCM gratuits | CertifyQuiz",
+      es: "ICDL (antes ECDL): tests y simulacros | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Preparati alla ICDL, l'ex ECDL, con quiz spiegati su computer, documenti, fogli di calcolo, presentazioni, collaborazione online e sicurezza. Inizia gratis.",
+      en: "Prepare for ICDL (formerly ECDL) with explained questions on computer basics, documents, spreadsheets, presentations and IT security. Start free.",
+      fr: "Préparez la certification ICDL (ex-PCIE) avec des QCM expliqués : traitement de texte, tableur, présentation, web et sécurité. Commencez gratuitement.",
+      es: "Prepara la certificación ICDL (antes ECDL) con preguntas explicadas sobre documentos, hojas de cálculo, presentaciones, web y seguridad. Empieza gratis.",
+    },
+  },
+  "cybersecurity-foundations": {
+    metaTitle: {
+      it: "Cybersecurity Foundations: basi e quiz | CertifyQuiz",
+      en: "Cybersecurity Foundations: Basics Quiz | CertifyQuiz",
+      fr: "Cybersecurity Foundations : bases et quiz | CertifyQuiz",
+      es: "Cybersecurity Foundations: bases y test | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Impara le basi della cybersecurity con quiz spiegati su phishing, malware, password, protezione dei dati e reti. Per chi parte da zero.",
+      en: "Learn cybersecurity basics with explained questions on phishing, malware, passwords, data protection and networks. For complete beginners. Start free.",
+      fr: "Apprenez les bases de la cybersécurité avec des quiz expliqués : phishing, malwares, mots de passe, données et réseaux. Pour débutants.",
+      es: "Aprende las bases de la ciberseguridad con preguntas explicadas sobre phishing, malware, contraseñas, datos y redes. Para empezar de cero.",
+    },
+  },
+  "networking-foundations": {
+    metaTitle: {
+      it: "Networking Foundations: basi e quiz | CertifyQuiz",
+      en: "Networking Foundations: Basics Quiz | CertifyQuiz",
+      fr: "Networking Foundations : bases et quiz | CertifyQuiz",
+      es: "Networking Foundations: bases y test | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Impara le basi delle reti con quiz spiegati su indirizzi IP, modello OSI, router, switch, Wi-Fi e diagnosi. Per chi parte da zero.",
+      en: "Learn networking basics with explained questions on IP addressing, the OSI model, routers, switches and Wi-Fi. For complete beginners. Start free.",
+      fr: "Apprenez les bases des réseaux avec des quiz expliqués : adressage IP, modèle OSI, routeurs, commutateurs et Wi-Fi. Pour débutants.",
+      es: "Aprende las bases de las redes con preguntas explicadas sobre direcciones IP, modelo OSI, routers, switches y Wi-Fi. Para empezar de cero.",
+    },
+  },
+  "virtualization-foundations": {
+    metaTitle: {
+      it: "Virtualization Foundations: basi e quiz | CertifyQuiz",
+      en: "Virtualization Foundations: Basics Quiz | CertifyQuiz",
+      fr: "Virtualization Foundations : bases et quiz | CertifyQuiz",
+      es: "Virtualization Foundations: bases y test | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Impara le basi della virtualizzazione con quiz spiegati su macchine virtuali, hypervisor, snapshot e storage. Per chi parte da zero.",
+      en: "Learn virtualization basics with explained questions on virtual machines, hypervisors, snapshots and storage. For complete beginners. Start free.",
+      fr: "Apprenez les bases de la virtualisation avec des quiz expliqués : machines virtuelles, hyperviseurs, snapshots et stockage. Pour débutants.",
+      es: "Aprende las bases de la virtualización con preguntas explicadas sobre máquinas virtuales, hipervisores, snapshots y almacenamiento. Para empezar de cero.",
+    },
+  },
+  "data-analytics-foundations": {
+    metaTitle: {
+      it: "Data Analytics Foundations: basi e quiz | CertifyQuiz",
+      en: "Data Analytics Foundations: Basics Quiz | CertifyQuiz",
+      fr: "Data Analytics Foundations : bases et quiz | CertifyQuiz",
+      es: "Data Analytics Foundations: bases y test | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Impara le basi dell'analisi dei dati con quiz spiegati su KPI, dashboard, SQL, Power BI e visualizzazione. Per chi parte da zero.",
+      en: "Learn data analytics basics with explained questions on KPIs, dashboards, SQL, Power BI and visualization. For complete beginners. Start free.",
+      fr: "Apprenez les bases de l'analyse de données avec des quiz expliqués : KPI, tableaux de bord, SQL, Power BI et visualisation. Pour débutants.",
+      es: "Aprende las bases del análisis de datos con preguntas explicadas sobre KPI, dashboards, SQL, Power BI y visualización. Para empezar de cero.",
+    },
+  },
+  "programming-foundations": {
+    metaTitle: {
+      it: "Programming Foundations: basi e quiz | CertifyQuiz",
+      en: "Programming Foundations: Basics Quiz | CertifyQuiz",
+      fr: "Programming Foundations : bases et quiz | CertifyQuiz",
+      es: "Programming Foundations: bases y test | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Impara le basi della programmazione con quiz spiegati su variabili, condizioni, cicli, funzioni e logica. Per chi parte da zero.",
+      en: "Learn programming basics with explained questions on variables, conditions, loops, functions and logic. For complete beginners. Start free.",
+      fr: "Apprenez les bases de la programmation avec des quiz expliqués : variables, conditions, boucles, fonctions et logique. Pour débutants.",
+      es: "Aprende las bases de la programación con preguntas explicadas sobre variables, condiciones, bucles, funciones y lógica. Para empezar de cero.",
+    },
+  },
+  "project-management-foundations": {
+    metaTitle: {
+      it: "Project Management Foundations: quiz | CertifyQuiz",
+      en: "Project Management Foundations: Quiz Basics | CertifyQuiz",
+      fr: "Project Management Foundations : quiz de base | CertifyQuiz",
+      es: "Project Management Foundations: test básico | CertifyQuiz",
+    },
+    metaDescription: {
+      it: "Impara le basi del project management con quiz spiegati su ambito, tempi, costi, rischi, stakeholder e Agile. Per chi parte da zero.",
+      en: "Learn project management basics with explained questions on scope, time, cost, risk, stakeholders and Agile. For complete beginners. Start free.",
+      fr: "Apprenez les bases de la gestion de projet avec des quiz expliqués : périmètre, délais, coûts, risques et Agile. Pour débutants.",
+      es: "Aprende las bases de la gestión de proyectos con preguntas explicadas sobre alcance, plazos, costes, riesgos y Agile. Para empezar de cero.",
+    },
+  },
 };

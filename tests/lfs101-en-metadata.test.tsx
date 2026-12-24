@@ -3,7 +3,7 @@ import Module from "node:module";
 import path from "node:path";
 import test from "node:test";
 import LFS101 from "../src/certifications/data/lfs101.ts";
-import PMP from "../src/certifications/data/PMP.ts";
+import { CERTS_BY_SLUG } from "../src/certifications/data";
 
 // Exercise the real EN route metadata function; isolate only backend I/O and
 // the page view (whose rendering is unrelated to generateMetadata).
@@ -92,8 +92,8 @@ test("a certification without an EN override uses the reviewed registry copy, li
   const metadata = await generateMetadata({ params: Promise.resolve({ slug: "pmp" }) });
   assert.equal(
     metadata.title,
-    PMP.metaTitle?.en,
+    CERTS_BY_SLUG["pmp"].metaTitle?.en,
   );
-  assert.equal(metadata.description, PMP.metaDescription?.en);
+  assert.equal(metadata.description, CERTS_BY_SLUG["pmp"].metaDescription?.en);
   assert.notEqual(metadata.description, backendCopy.pmp.description_en);
 });
