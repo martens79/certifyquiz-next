@@ -15,6 +15,7 @@ import { getQuizCertId, resolveQuizCertSlug } from '@/lib/cert-ids';
 
 import ComingSoonBox from '@/components/ui/ComingSoonBox';
 
+import { rethrowMockExamLoadError } from "@/lib/mock-exam-errors";
 import {
   getMixedQuestions,
   getAssessmentQuestions,
@@ -311,9 +312,10 @@ const isAuthenticated = !!getAccessToken(); // ✅ utente loggato (guest check)
     try {
       return await fetchPool();
     } catch (e: any) {
+      if (mode === 'exam') rethrowMockExamLoadError(e, currentLang);
       throw e;
     }
-  }, [fetchPool]);
+  }, [fetchPool, mode, currentLang]);
 
   if (isResolvingCert) {
     return <div className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">Caricamento quiz…</div>;

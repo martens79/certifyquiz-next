@@ -90,6 +90,13 @@ test("getMockExamQuestions: dedicated route, only lang (no limit/exam/mode/shuff
   assert.deepEqual([...url.searchParams.keys()], ["lang"]);
 });
 
+test("getMockExamQuestions: `phase` is sent only when a phase exam is requested", async () => {
+  const { getMockExamQuestions } = await apiClientModule;
+  fetchCalls.length = 0;
+  await getMockExamQuestions(5, "it", "f2");
+  assert.equal(urlOf(fetchCalls[0]).search, "?lang=it&phase=f2");
+});
+
 test("evaluateMockExam: dedicated evaluation route scoped by certification", async () => {
   const { evaluateMockExam } = await apiClientModule;
   fetchCalls.length = 0;

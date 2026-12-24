@@ -2,8 +2,8 @@
 "use client";
 
 import { AI103_DISPLAY_NAME, AI103_ENGINE_CERT_NAME, AI103_ENGINE_LABELS, AI103_MOCK_COPY, isAi103Slug } from "@/lib/ai103-public-copy";
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { useParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 
 import QuizEngine from "@/components/quiz/QuizEngine";
 import type { Locale, Question as UiQuestion } from "@/lib/quiz-types";
@@ -22,6 +22,7 @@ import SaveResultBanner from "@/components/quiz/SaveResultBanner";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getExamSpecForCert } from "@/lib/exam-specs";
+import { PHASE_EXAM_COPY, getPhaseExamConfig } from "@/lib/phase-exam-specs";
 import { rethrowMockExamLoadError } from "@/lib/mock-exam-errors";
 import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from "@/lib/apple-device-support-release";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
@@ -44,7 +45,21 @@ function normalizeMixedQuestion(q: ApiQuestion): UiQuestion {
 }
 
 export default function MockExamPage() {
+  // useSearchParams richiede un confine Suspense (build statico).
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">Caricamento quiz…</div>}>
+      <MockExamPageInner />
+    </Suspense>
+  );
+}
+
+function MockExamPageInner() {
   const { lang, slug } = useParams<{ lang: Locale; slug: string }>();
+  const searchParams = useSearchParams();
+  const phaseParam = (searchParams?.get("phase") ?? "").toLowerCase();
+  // topic della fase, comunicato dal server (spec.phase.topicId): distingue le
+  // simulazioni per fase dalle vecchie simulazioni di certificazione (topic NULL).
+  const phaseTopicIdRef = useRef<number | null>(null);
 
   const currentLang = (lang ?? "it") as Locale;
   const currentSlug = slug ?? "";
@@ -181,23 +196,28 @@ export default function MockExamPage() {
     return Math.min(poolTotal, 5000);
   }, [poolTotal]);
 
+  const phaseConfig = getPhaseExamConfig(certId);
+  const activePhase = phaseConfig?.phases.find((p) => p.phaseKey === phaseParam) ?? null;
+
   const examSpec = useMemo(() => {
+    if (activePhase) return { questions: activePhase.questions, durationSec: activePhase.durationSec };
     return getExamSpecForCert(certId ?? 0, poolSize);
-  }, [certId, poolSize]);
+  }, [certId, poolSize, activePhase]);
 
   const fetchExamQuestions = useCallback(async (): Promise<UiQuestion[]> => {
     if (!certId) return [];
     // Route dedicata al mock exam: spec, conteggio, blueprint e selezione li
     // decide il server (Paywall Phase 1, Opzione A). Nessun limit/exam/mode
     // dal client: `examSpec` (tabella locale) resta solo per timer e UI.
-    const res = await getMockExamQuestions(certId, currentLang);
+    const res = await getMockExamQuestions(certId, currentLang, activePhase?.phaseKey);
+    phaseTopicIdRef.current = (res as any)?.spec?.phase?.topicId ?? null;
 
     const raw: ApiQuestion[] = Array.isArray(res)
       ? (res as any)
       : (res as any).questions ?? [];
 
     return raw.map(normalizeMixedQuestion);
-  }, [certId, currentLang]);
+  }, [certId, currentLang, activePhase]);
 
   // Identita' stabile (vedi mixed/page.tsx): il motore rifa' il fetch ogni
   // volta che cambia, e per il mock ogni fetch e' un esame casuale diverso.
@@ -230,6 +250,34 @@ export default function MockExamPage() {
     );
   }
 
+  if (phaseConfig && !activePhase) {
+    // Scelta della fase: ogni fase e' una simulazione indipendente.
+    const pc = PHASE_EXAM_COPY[currentLang] ?? PHASE_EXAM_COPY.en;
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8">
+        <h1 className="text-xl font-semibold md:text-2xl">{pc.title} — {phaseConfig.label}</h1>
+        <p className="mt-2 text-sm text-slate-700">
+          {pc.intro(phaseConfig.phases[0].questions, Math.round(phaseConfig.phases[0].durationSec / 60), phaseConfig.passPct)}
+        </p>
+        <p className="mt-2 text-xs text-slate-600">{pc.typesNote}</p>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          {phaseConfig.phases.map((p, i) => (
+            <li key={p.phaseKey}>
+              <a
+                className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-orange-400"
+                href={`${withLang(currentLang, `/quiz/${currentSlug}/mock-exam`)}?phase=${p.phaseKey}`}
+              >
+                <span className="text-xs font-semibold uppercase text-slate-500">{pc.phase} {i + 1}</span>
+                <span className="mt-1 block font-semibold">{p.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a className="mt-6 inline-block text-sm underline" href={withLang(currentLang, `/quiz/${currentSlug}`)}>{t.backLabel}</a>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen">
       <div className="mx-auto max-w-5xl px-4 pt-6">
@@ -243,14 +291,19 @@ export default function MockExamPage() {
           </div>
 
           <h1 className="mt-3 text-xl font-semibold md:text-2xl">
-            {t.title}
+            {activePhase ? `${t.title} — ${activePhase.name}` : t.title}
           </h1>
+          {activePhase && phaseConfig && (
+            <p className="mt-2 text-sm text-slate-600">
+              {(PHASE_EXAM_COPY[currentLang] ?? PHASE_EXAM_COPY.en).threshold(phaseConfig.passPct)} {(PHASE_EXAM_COPY[currentLang] ?? PHASE_EXAM_COPY.en).typesNote}
+            </p>
+          )}
 
           <p className="mt-2 text-sm text-slate-700 md:text-base">
             {t.desc}
           </p>
 
-          <p className="mt-2 text-sm text-slate-600">{t.note}</p>
+          {!activePhase && <p className="mt-2 text-sm text-slate-600">{t.note}</p>}
 
           <div className="mt-3 text-xs uppercase tracking-wide text-slate-500">
             Pool{" "}
@@ -277,9 +330,9 @@ export default function MockExamPage() {
         <SaveResultBanner lang={currentLang} userId={user?.id} leftover />
       </div>
       <QuizEngine
-        key={`mock:${currentSlug}:${currentLang}`}
+        key={`mock:${currentSlug}:${currentLang}:${activePhase?.phaseKey ?? "all"}`}
         lang={currentLang}
-        storageScope={`mock-exam:${currentSlug}:${currentLang}`}
+        storageScope={`mock-exam:${currentSlug}:${currentLang}${activePhase ? `:${activePhase.phaseKey}` : ""}`}
         categoryColor="from-orange-900 to-orange-700"
         initialMode="exam"
         hideModeSwitch
@@ -310,9 +363,10 @@ export default function MockExamPage() {
           // SaveResultBanner li mostra nella schermata finale.
           await recordQuizResult({
             userId: user?.id,
-            scope: `mock-exam:${currentSlug}:${currentLang}`,
+            scope: `mock-exam:${currentSlug}:${currentLang}${activePhase ? `:${activePhase.phaseKey}` : ""}`,
             summary: s,
             certificationId: certId,
+            ...(activePhase && phaseTopicIdRef.current != null ? { topicId: phaseTopicIdRef.current } : {}),
             isExam: true,
           });
         }}

@@ -597,7 +597,11 @@ export type PurposeQuestionsResponse = {
   questions: Question[];
   purpose?: "assessment" | "mock_exam";
   /** Solo mock exam: spec decisa dal server (durationSec in secondi). */
-  spec?: { questions: number; served: number; durationSec: number };
+  spec?: {
+    questions: number; served: number; durationSec: number;
+    /** Solo simulazioni per fase (es. PEKIT). */
+    phase?: { key: string; name: string; topicId: number | null; passPct: number; questionTypesNote?: string };
+  };
   /** Serie firmata dal server: serve a correggerla (vedi lib/score-tokens). */
   scoreToken?: string;
 };
@@ -618,8 +622,9 @@ export const getTopicAssessmentQuestions = (topicId: number | string, lang: Loca
   apiGet<PurposeQuestionsResponse>(`/assessment/topics/${topicId}/questions?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("assessment"));
 
 // MOCK EXAM: spec, conteggio, blueprint e selezione li decide il server.
-export const getMockExamQuestions = (certificationId: number | string, lang: Locale = "it") =>
-  apiGet<PurposeQuestionsResponse>(`/mock-exam/questions/${certificationId}?lang=${lang}`, false).then(validateQuestionPayload).then(keepScoreToken("mock_exam"));
+// `phase` solo per le certificazioni con simulazioni per fase (src/lib/phase-exam-specs.ts).
+export const getMockExamQuestions = (certificationId: number | string, lang: Locale = "it", phase?: string) =>
+  apiGet<PurposeQuestionsResponse>(`/mock-exam/questions/${certificationId}?lang=${lang}${phase ? `&phase=${encodeURIComponent(phase)}` : ""}`, false).then(validateQuestionPayload).then(keepScoreToken("mock_exam"));
 
 // Solo conteggio (nessun contenuto): sostituisce le "sonde" limit=1 sulle
 // route del question bank.
