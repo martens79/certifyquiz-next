@@ -24,6 +24,7 @@
       "feat/eipass-standard-landing-v1-20261027": false,
       "integration/ccst-w1-frontend-20261028": false,
       "feat/admin-analytics-dashboard-fe-20261029": false,
+      "audit/editoriale-2027-20261224": false,
       "fix/failed-payment-recovery-ui-20261030": false,
       "fix/admin-default-funnel-events-20261101": false,
       "codex/premium-weekly-20261105": false,
@@ -47,8 +48,7 @@
       "fix/content-updates-opt-in": false,
       "feat/end-of-year-sale-2026": false,
       "release/dp900": false,
-      "release/ai103": false,
-      "audit/editoriale-2027-20261224": false
+      "release/ai103": false
     }
   }
 }
