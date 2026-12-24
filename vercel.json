@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "fix/roadmap-title-emoji-20261130": false,
       "feat/gcdl-frontend-20261223": false,
       "feat/business-s1b5-admin-20261203": false,
       "fix/google-callback-session-20261130": false,
