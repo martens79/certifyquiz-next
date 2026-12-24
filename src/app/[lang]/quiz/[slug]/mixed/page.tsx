@@ -28,7 +28,7 @@ import { recordQuizResult } from '@/lib/quiz-result-save';
 import SaveResultBanner from '@/components/quiz/SaveResultBanner';
 
 import { getExamSpecForCert } from '@/lib/exam-specs';
-import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from '@/lib/apple-device-support-release';
+import { APPLE_DEVICE_SUPPORT_SLUG } from '@/lib/apple-device-support-release';
 
 /* --------------------------- normalize API → UI -------------------------- */
 function normalizeMixedQuestion(q: ApiQuestion): UiQuestion {
@@ -381,7 +381,6 @@ const isAuthenticated = !!getAccessToken(); // ✅ utente loggato (guest check)
         </div>
       </div>
 
-      {currentSlug === APPLE_DEVICE_SUPPORT_SLUG && <p className="mx-auto max-w-5xl px-4 mt-4 text-sm text-slate-600">{APPLE_DEVICE_SUPPORT_MOCK_NOTICE[currentLang]}</p>}
       {/* Coming soon (no pool in this language) */}
       {isComingSoon && (
         <div className="mx-auto max-w-5xl px-4 mt-6">
