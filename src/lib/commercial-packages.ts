@@ -158,7 +158,7 @@ const positive = (v: number | null | undefined) => (Number.isFinite(Number(v)) &
  *   Complete: quiz, explanation, exam_mode, review, mistake_review, mock_review,
  *             scenario, lab, guide, map
  *   Study:    quiz, explanation, review, guide, map (niente lab/mock review/
- *             ripasso errori/simulazioni). Le spiegazioni illimitate sono nel
+ *             simulazioni; il ripasso errori solo se l'offerta lo include). Le spiegazioni illimitate sono nel
  *             pacchetto base per decisione del product owner (13/10/2026).
  */
 export function packageFeatures(
@@ -185,6 +185,8 @@ export function packageFeatures(
   } else {
     if (kind === "study") out.push(t.explanations);
     if (has("review")) out.push(t.reviews);
+    // Fuori dallo standard Study: solo se l'offerta lo include davvero (oggi Dolphin PEKIT).
+    if (kind === "study" && included?.includes("mistake_review")) out.push(t.mistakes);
   }
   const guidePages = has("guide") ? positive(counts.guidePages) : 0;
   const mapPages = has("map") ? positive(counts.mapPages) : 0;
