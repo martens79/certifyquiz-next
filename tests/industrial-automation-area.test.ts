@@ -121,8 +121,10 @@ test("landing content: honest, EN/IT, consistent with the 68 free / 206 premium 
   const reg = CERTS_BY_SLUG[INDUSTRIAL_AUTOMATION_CERT_SLUG];
   const faq = reg.extraContent?.faq;
   assert.ok(faq && faq.en.length === 4 && faq.it.length === 4);
-  assert.match(faq.en[0].a, /^No\./);
-  assert.match(faq.it[0].a, /^No\./);
+  // #264 (07/12/2026) ha tolto il "No." iniziale: la risposta deve comunque dire che e' un percorso CertifyQuiz.
+  assert.match(faq.en[0].a, /CertifyQuiz Technical Skills path, vendor-neutral/);
+  assert.match(faq.it[0].a, /CertifyQuiz/);
+  assert.doesNotMatch(`${faq.en[0].a} ${faq.it[0].a}`, /official certification|certificazione ufficiale/i);
   assert.match(faq.en[1].a, /68 questions/);
   assert.match(faq.en[1].a, /206 questions/);
   assert.match(faq.it[1].a, /68 domande/);
@@ -139,6 +141,8 @@ test("home 'coming soon' card: EN/IT only, shown only while the area is not publ
   const block = home.slice(start, home.indexOf("</div>\n    )}", start) + 20);
   assert.match(block, /safeLang === "it" \|\| safeLang === "en"/);
   assert.doesNotMatch(block, /<Link|href=/, "must not link to the hidden landing or category");
-  assert.match(block, /Non è una certificazione ufficiale/);
-  assert.match(block, /not an official certification/);
+  // #264: avvertenza tolta. La scheda parla di percorso formativo e non deve presentarsi come certificazione.
+  assert.match(block, /Percorso formativo/);
+  assert.match(block, /Training in PLCs/);
+  assert.doesNotMatch(block, /certificazion|certification/i);
 });

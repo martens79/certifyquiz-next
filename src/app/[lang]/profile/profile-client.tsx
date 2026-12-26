@@ -737,10 +737,7 @@ useEffect(() => {
   (async () => {
     const data =
       (await tryJsonMulti<any>([
-        "/user/user-history",
-        "/quiz-results",
-        "/api/backend/user-history",
-        "/api/backend/quiz-results",
+        "/user/user-history", // unica rotta esistente: le altre tre rispondevano sempre 404
       ])) ?? [];
 
     const rows = normalizeHistory(data);

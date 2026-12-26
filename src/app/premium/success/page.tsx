@@ -1,26 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useAuth } from "@/components/auth/AuthProvider"; // <-- se il path è diverso, adattalo
+import { usePremiumSync } from "@/hooks/usePremiumSync";
 
 export default function PremiumSuccessPage() {
-  const { refreshMe } = useAuth();
-  const [sync, setSync] = useState<"idle" | "ok" | "fail">("idle");
-
-  useEffect(() => {
-    (async () => {
-      try {
-        setSync("idle");
-        await refreshMe(); // ✅ ricalcola user.premium subito
-        setSync("ok");
-      } catch {
-        setSync("fail");
-      }
-    })();
-  }, [refreshMe]);
-
-
+  const sync = usePremiumSync();
 
   return (
     <div className="max-w-2xl mx-auto py-20 px-6 text-center">
@@ -35,7 +19,7 @@ export default function PremiumSuccessPage() {
       <p className="mb-10 text-sm text-gray-500">
         {sync === "idle" && "Syncing your Premium status..."}
         {sync === "ok" && "Premium status synced ✅"}
-        {sync === "fail" && "Could not sync automatically. Try reloading the page."}
+        {sync === "fail" && "Activation is still in progress. Reload this page in a moment."}
       </p>
 
       <div className="flex flex-col gap-4">
