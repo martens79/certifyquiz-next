@@ -42,6 +42,7 @@ import SessionExpiredNotice, { useSessionExpired } from '@/components/auth/Sessi
 import {
   claimPostGateQuestionConsumption,
   isPostGateHardLocked,
+  resolvePostGateLock,
   shouldSendLegacyPostGateReport,
   shouldReportPostGateAnswer,
   isPostGateLimitError,
@@ -633,7 +634,10 @@ useEffect(() => {
       if (typeof data.limit === "number") setWrongExpLimit(data.limit);
       if (data.experimentVariant) setExperimentVariant(data.experimentVariant);
       if (data.postGate) {
-        setPostGateHardLocked(!!data.postGate.hardLocked);
+        // Senza certificazione lo stato e' quello generale dell'account: non puo'
+        // chiudere il quiz, perche' alcune certificazioni (PEKIT Expert) hanno le
+        // domande sempre gratuite. Se il limite vale davvero, il server risponde 403.
+        setPostGateHardLocked(resolvePostGateLock(data.postGate, context?.certificationId));
         if (typeof data.postGate.used === "number") setPostGateUsed(data.postGate.used);
         if (typeof data.postGate.limit === "number") setPostGateLimit(data.postGate.limit);
       }
