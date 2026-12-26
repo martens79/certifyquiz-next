@@ -44,7 +44,9 @@ test("Apple landing copy keeps the official names, no exam code and the independ
     assert.match(exam, /Apple Device Support Exam|Apple Device Support/);
     assert.match(exam, /Apple Certified Support Professional/);
     assert.doesNotMatch(exam, /9L0-3023/);
-    assert.match(exam, /dump/i);
+    // #264 (07/12/2026) ha tolto la frase sui dump. Resta la dichiarazione di indipendenza, e nessun vanto di domande reali.
+    assert.match(exam, /independent|indipendente|indépendant|independiente/i, `${lang}: independence statement`);
+    assert.doesNotMatch(exam, /real exam questions|domande reali|vraies questions|preguntas reales/i);
   }
   assert.equal(Apple.examBlueprint?.lastVerifiedAt, "2026-11-15");
   assert.match(Apple.examBlueprint?.officialSourceUrl ?? "", /^https:\/\/it-training\.apple\.com\/support\/tutorials\/course\/sup020\/$/);

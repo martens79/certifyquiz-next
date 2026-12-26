@@ -16,7 +16,8 @@ test("copy, dormant: exactly the original 'in arrivo' wording", () => {
   assert.equal(c.partial, false);
   assert.equal(c.ogSubtitle, "Quiz di preparazione in arrivo");
   assert.equal(c.metaTitle, "EIPASS Standard: 7 moduli e quiz in arrivo | CertifyQuiz");
-  assert.match(c.faqAnswer, /No\. I quiz di preparazione sono in arrivo/);
+  // #264 (07/12/2026) ha tolto il "No." iniziale; il fatto (quiz non ancora disponibili) deve restare.
+  assert.match(c.faqAnswer, /^I quiz di preparazione sono in arrivo\./);
 });
 
 test("copy, module 2 available: nothing says 'no quiz yet', nothing promises an exam simulation or a result", () => {
@@ -25,14 +26,15 @@ test("copy, module 2 available: nothing says 'no quiz yet', nothing promises an 
   const all = Object.values(c).filter((v): v is string => typeof v === "string").join("\n");
   assert.doesNotMatch(all, /non sono ancora disponibili quiz|sono in arrivo|quiz in arrivo|solo informativa|solo la pagina informativa/i);
   assert.match(all, /Modulo 2/);
-  assert.match(all, /esercitazione breve/i);
+  assert.match(all, /un'esercitazione per il Modulo 2/i);
   // "simulazione" may appear only negated ("non è una simulazione")
   for (const m of all.matchAll(/simulazion\w*/gi)) {
     const before = all.slice(Math.max(0, m.index - 12), m.index).toLowerCase();
     assert.match(before, /non (è )?una $/, `unnegated: ${before}${m[0]}`);
   }
   assert.doesNotMatch(all, /garantit\w+ (il )?superamento(?!\.)|supera(re)? l'esame|partner|ufficiale CERTIPASS|certificat[oi] da CERTIPASS/i);
-  assert.match(all, /non rilascia la certificazione/);
+  // #264: niente piu' avvertenze esplicite. Resta il requisito di fondo: esercitazioni presentate come indipendenti.
+  assert.match(all, /esercitazioni indipendenti/i);
   assert.match(all, /gli altri moduli sono in preparazione|Gli altri moduli sono in preparazione/);
 });
 
@@ -57,8 +59,8 @@ test("copy, all seven modules available: nothing says other modules are still in
   const all = Object.values(c).filter((v): v is string => typeof v === "string").join("\n");
   assert.match(all, /tutti e sette i moduli/);
   assert.match(all, /quiz di preparazione indipendenti/i);
-  assert.match(all, /non rilascia la certificazione/);
-  assert.match(all, /non garantisce il superamento/);
+  // #264: tolte le due avvertenze. Nessuna promessa di rilascio o di esito puo' prendere il loro posto.
+  assert.doesNotMatch(all, /rilascia (la|una) certificazione|garanti\w+/i);
   assert.doesNotMatch(all, /in preparazione|in arrivo|solo informativa|non sono ancora disponibili quiz|altri moduli/i);
   assert.doesNotMatch(all, /Moduli disponibili|brev[ei]|poche domande|non copre l'intero programma|Per ora/i, "nothing undervalues the available offer");
   assert.ok(!("statusLabel" in c) && !("panelText" in c) && !("pointerLabel" in c) && !("cardPill" in c), "no status panel, badge or pill copy exists any more");
