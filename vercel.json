@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "rilascio/lotto2-sito-20261226": false,
+      "rilascio/lotto1-sito-20261226": false,
       "feat/pekit-domande-gratuite-20261226": false,
       "fix/roadmap-title-emoji-20261130": false,
       "feat/gcdl-frontend-20261223": false,
