@@ -11,6 +11,7 @@ import { acceptLoginToken, backendUrl } from '@/lib/auth';
 import { authGeneration, assertAuthGeneration } from '@/lib/auth-session';
 import { trackEvent, trackEventOnce, trackFunnelEventOnce } from '@/lib/analytics';
 import { readConversionContext, withConversionContext } from '@/lib/conversion-context';
+import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 import { CHECKOUT_SOURCE, checkoutAuthBanner } from '@/lib/checkout-intent';
 
 type FormDataState = {
@@ -110,11 +111,11 @@ export default function RegisterPageClient() {
     e.preventDefault();
 
     if (!formData.username.trim()) {
-      setError(String(getLabel({ it: 'Inserisci un username', en: 'Enter a username' }, lang)));
+      setError(String(getLabel({ it: 'Inserisci un username', en: 'Enter a username', fr: 'Saisissez un nom d’utilisateur', es: 'Introduce un nombre de usuario' }, lang)));
       return;
     }
     if (formData.password !== formData.confirmPassword) {
-      setError(String(getLabel({ it: 'Le password non corrispondono', en: 'Passwords do not match' }, lang)));
+      setError(String(getLabel({ it: 'Le password non corrispondono', en: 'Passwords do not match', fr: 'Les mots de passe ne correspondent pas', es: 'Las contraseñas no coinciden' }, lang)));
       return;
     }
     if (formData.password.length < 8 || !/[A-Za-z]/.test(formData.password) || !/\d/.test(formData.password)) {
@@ -124,6 +125,8 @@ export default function RegisterPageClient() {
             {
               it: 'La password deve contenere almeno 8 caratteri, una lettera e un numero.',
               en: 'The password must contain at least 8 characters, one letter, and one number.',
+              fr: 'Le mot de passe doit contenir au moins 8 caractères, une lettre et un chiffre.',
+              es: 'La contraseña debe tener al menos 8 caracteres, una letra y un número.',
             },
             lang
           )
@@ -140,6 +143,8 @@ export default function RegisterPageClient() {
             {
               it: 'Verifica anti-bot non riuscita.',
               en: 'Anti-bot verification failed.',
+              fr: 'La vérification anti-robot a échoué.',
+              es: 'La verificación antibots ha fallado.',
             },
             lang
           )
@@ -156,6 +161,8 @@ export default function RegisterPageClient() {
             {
               it: 'Protezione anti-bot non configurata. Riprova più tardi.',
               en: 'Anti-bot protection is not configured. Please try again later.',
+              fr: 'La protection anti-robot n’est pas configurée. Réessayez plus tard.',
+              es: 'La protección antibots no está configurada. Inténtalo más tarde.',
             },
             lang
           )
@@ -168,7 +175,7 @@ export default function RegisterPageClient() {
       setError(
         String(
           getLabel(
-            { it: 'Completa la verifica anti-bot.', en: 'Complete the anti-bot verification.' },
+            { it: 'Completa la verifica anti-bot.', en: 'Complete the anti-bot verification.', fr: 'Effectuez la vérification anti-robot.', es: 'Completa la verificación antibots.' },
             lang
           )
         )
@@ -203,21 +210,21 @@ export default function RegisterPageClient() {
 
         let friendly =
           backendErr ||
-          String(getLabel({ it: 'Errore nella registrazione', en: 'Registration error' }, lang));
+          String(getLabel({ it: 'Errore nella registrazione', en: 'Registration error', fr: 'Erreur lors de l’inscription', es: 'Error en el registro' }, lang));
 
         if (status === 409) {
           friendly =
             backendErr ||
             String(
               getLabel(
-                { it: 'Email o username già registrati.', en: 'Email or username already registered.' },
+                { it: 'Email o username già registrati.', en: 'Email or username already registered.', fr: 'Adresse e-mail ou nom d’utilisateur déjà utilisé.', es: 'El correo o el nombre de usuario ya están registrados.' },
                 lang
               )
             );
         } else if (status === 400) {
           friendly =
             backendErr ||
-            String(getLabel({ it: 'Dati mancanti o non validi.', en: 'Missing or invalid data.' }, lang));
+            String(getLabel({ it: 'Dati mancanti o non validi.', en: 'Missing or invalid data.', fr: 'Données manquantes ou non valides.', es: 'Faltan datos o no son válidos.' }, lang));
         }
 
         throw new Error(friendly);
@@ -245,7 +252,7 @@ export default function RegisterPageClient() {
 
       if (data?.success !== true) {
         throw new Error(
-          String(getLabel({ it: 'Errore nella registrazione', en: 'Registration error' }, lang))
+          String(getLabel({ it: 'Errore nella registrazione', en: 'Registration error', fr: 'Erreur lors de l’inscription', es: 'Error en el registro' }, lang))
         );
       }
 
@@ -256,6 +263,8 @@ export default function RegisterPageClient() {
             {
               it: 'Registrazione completata! Ora puoi accedere.',
               en: 'Registration successful! You can now log in.',
+              fr: 'Inscription réussie ! Vous pouvez maintenant vous connecter.',
+              es: '¡Registro completado! Ya puedes iniciar sesión.',
             },
             lang
           )
@@ -281,7 +290,7 @@ export default function RegisterPageClient() {
       setError(
         getErrorMessage(
           err,
-          String(getLabel({ it: 'Errore', en: 'Error' }, lang))
+          String(getLabel({ it: 'Errore', en: 'Error', fr: 'Erreur', es: 'Error' }, lang))
         )
       );
     } finally {
@@ -292,15 +301,28 @@ export default function RegisterPageClient() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-800 to-blue-600 px-4">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
-        <h2 className="text-2xl font-bold text-blue-600 flex items-center gap-2 mb-6">
-          🔐 {String(getLabel({ it: 'Registrati', en: 'Register' }, lang))}
-        </h2>
+        <h1 className="text-2xl font-bold text-blue-600 flex items-center gap-2 mb-6">
+          🔐 {String(getLabel({ it: 'Registrati', en: 'Register', fr: 'S’inscrire', es: 'Registrarse' }, lang))}
+        </h1>
 
         {conversion.source === CHECKOUT_SOURCE && (
           <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-testid="checkout-auth-banner">
             {checkoutAuthBanner(lang)}
           </p>
         )}
+
+        <GoogleSignInButton lang={lang} redirect={redirectParam} />
+
+        <div className="relative my-4" aria-hidden="true">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-200" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-white px-2 text-gray-600">
+              {String(getLabel({ it: 'oppure', en: 'or', fr: 'ou', es: 'o' }, lang))}
+            </span>
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {/* Honeypot anti-bot: non rimuovere. */}
@@ -322,7 +344,7 @@ export default function RegisterPageClient() {
 
           <div>
             <label htmlFor="username" className="block font-medium text-gray-700 mb-1">
-              📛 {String(getLabel({ it: 'Nome utente', en: 'Username' }, lang))}
+              📛 {String(getLabel({ it: 'Nome utente', en: 'Username', fr: 'Nom d’utilisateur', es: 'Nombre de usuario' }, lang))}
             </label>
             <input
               id="username"
@@ -352,7 +374,7 @@ export default function RegisterPageClient() {
 
           <div>
             <label htmlFor="password" className="block font-medium text-gray-700 mb-1">
-              🔒 {String(getLabel({ it: 'Password', en: 'Password' }, lang))}
+              🔒 {String(getLabel({ it: 'Password', en: 'Password', fr: 'Mot de passe', es: 'Contraseña' }, lang))}
             </label>
             <input
               id="password"
@@ -368,7 +390,7 @@ export default function RegisterPageClient() {
 
           <div>
             <label htmlFor="confirmPassword" className="block font-medium text-gray-700 mb-1">
-              🔁 {String(getLabel({ it: 'Conferma Password', en: 'Confirm Password' }, lang))}
+              🔁 {String(getLabel({ it: 'Conferma Password', en: 'Confirm Password', fr: 'Confirmer le mot de passe', es: 'Confirmar contraseña' }, lang))}
             </label>
             <input
               id="confirmPassword"
@@ -402,6 +424,8 @@ export default function RegisterPageClient() {
                     {
                       it: 'Turnstile non configurato: manca NEXT_PUBLIC_TURNSTILE_SITE_KEY.',
                       en: 'Turnstile is not configured: NEXT_PUBLIC_TURNSTILE_SITE_KEY is missing.',
+                      fr: 'Turnstile n’est pas configuré : NEXT_PUBLIC_TURNSTILE_SITE_KEY est manquante.',
+                      es: 'Turnstile no está configurado: falta NEXT_PUBLIC_TURNSTILE_SITE_KEY.',
                     },
                     lang
                   )
@@ -422,14 +446,14 @@ export default function RegisterPageClient() {
                 : 'bg-blue-600 hover:bg-blue-700'
             }`}
           >
-            {submitting ? '…' : '🚀'} {String(getLabel({ it: 'Registrati', en: 'Register' }, lang))}
+            {submitting ? '…' : '🚀'} {String(getLabel({ it: 'Registrati', en: 'Register', fr: 'S’inscrire', es: 'Registrarse' }, lang))}
           </button>
         </form>
 
         <p className="text-sm mt-4 text-center text-gray-700">
-          {String(getLabel({ it: 'Hai già un account?', en: 'Already have an account?' }, lang))}{' '}
+          {String(getLabel({ it: 'Hai già un account?', en: 'Already have an account?', fr: 'Vous avez déjà un compte ?', es: '¿Ya tienes una cuenta?' }, lang))}{' '}
           <Link href={withConversionContext(withLang(lang, '/login'), conversion)} className="text-blue-600 hover:underline font-semibold">
-            {String(getLabel({ it: 'Accedi', en: 'Login' }, lang))}
+            {String(getLabel({ it: 'Accedi', en: 'Login', fr: 'Se connecter', es: 'Iniciar sesión' }, lang))}
           </Link>
         </p>
       </div>

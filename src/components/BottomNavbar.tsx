@@ -66,10 +66,18 @@ type NavItem = {
   icon: string;
 };
 
+const LABELS: Record<Locale, Record<NavItem["key"], string> & { nav: string }> = {
+  it: { nav: "Navigazione principale", home: "Home", topics: "Argomenti", certs: "Certificazioni", profile: "Profilo" },
+  en: { nav: "Main navigation", home: "Home", topics: "Topics", certs: "Certifications", profile: "Profile" },
+  fr: { nav: "Navigation principale", home: "Accueil", topics: "Sujets", certs: "Certifications", profile: "Profil" },
+  es: { nav: "Navegación principal", home: "Inicio", topics: "Temas", certs: "Certificaciones", profile: "Perfil" },
+};
+
 export default function BottomNavbar() {
   const pathname = usePathname() || "/";
   const lang = getLocaleFromPath(pathname);
 
+  const labels = LABELS[lang];
   const quizCtx = getQuizContext(pathname);
 
   // ───────────────────────────────
@@ -80,16 +88,16 @@ export default function BottomNavbar() {
         {
           key: "topics",
           href: quizCtx.slug ? quizCertHref(lang, quizCtx.slug) : certsHref(lang),
-          label: "Topics",
+          label: labels.topics,
           icon: "⬅️",
         },
-        { key: "certs", href: certsHref(lang), label: "Certs", icon: "📜" },
-        { key: "profile", href: profileHref(lang), label: "Profile", icon: "👤" },
+        { key: "certs", href: certsHref(lang), label: labels.certs, icon: "📜" },
+        { key: "profile", href: profileHref(lang), label: labels.profile, icon: "👤" },
       ]
     : [
-        { key: "home", href: homeHref(lang), label: "Home", icon: "🏠" },
-        { key: "certs", href: certsHref(lang), label: "Certs", icon: "📜" },
-        { key: "profile", href: profileHref(lang), label: "Profile", icon: "👤" },
+        { key: "home", href: homeHref(lang), label: labels.home, icon: "🏠" },
+        { key: "certs", href: certsHref(lang), label: labels.certs, icon: "📜" },
+        { key: "profile", href: profileHref(lang), label: labels.profile, icon: "👤" },
       ];
 
   // ───────────────────────────────
@@ -116,7 +124,7 @@ export default function BottomNavbar() {
   };
 
   return (
-    <nav data-bottom-nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav data-bottom-nav aria-label={labels.nav} className="fixed bottom-0 left-0 right-0 z-50 border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       <div className="mx-auto flex max-w-screen-sm items-center justify-around px-2 py-2 text-xs">
         {items.map((it) => {
           const active = isActive(it.key);
@@ -140,7 +148,7 @@ export default function BottomNavbar() {
                   active ? "bg-gray-900" : "bg-transparent",
                 ].join(" ")}
               />
-              <span className="text-lg leading-none">{it.icon}</span>
+              <span aria-hidden="true" className="text-lg leading-none">{it.icon}</span>
               <span className="leading-none">{it.label}</span>
             </Link>
           );
