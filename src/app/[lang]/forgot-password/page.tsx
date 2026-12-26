@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
       setErr(
         String(
           getLabel(
-            { it: "Inserisci un'email valida", en: 'Please enter a valid email' },
+            { it: "Inserisci un'email valida", en: 'Please enter a valid email', fr: 'Saisissez une adresse e-mail valide', es: 'Introduce un correo electrónico válido' },
             lang
           )
         )
@@ -61,6 +61,8 @@ export default function ForgotPasswordPage() {
               {
                 it: 'Hai richiesto troppi reset in poco tempo. Riprova più tardi.',
                 en: 'Too many reset requests. Please try again later.',
+                fr: 'Trop de demandes de réinitialisation. Réessayez plus tard.',
+                es: 'Demasiadas solicitudes de restablecimiento. Inténtalo más tarde.',
               },
               lang
             )
@@ -81,7 +83,7 @@ export default function ForgotPasswordPage() {
       setErr(
         String(
           getLabel(
-            { it: 'Errore invio email. Riprova.', en: 'Failed to send email. Please try again.' },
+            { it: 'Errore invio email. Riprova.', en: 'Failed to send email. Please try again.', fr: 'L’e-mail n’a pas pu être envoyé. Réessayez.', es: 'No se pudo enviar el correo. Inténtalo de nuevo.' },
             lang
           )
         )
@@ -100,7 +102,7 @@ export default function ForgotPasswordPage() {
         className="bg-white p-6 rounded-xl shadow w-full max-w-md space-y-4"
       >
         <h1 className="text-xl font-semibold text-blue-700">
-          {String(getLabel({ it: 'Password dimenticata', en: 'Forgot password' }, lang))}
+          {String(getLabel({ it: 'Password dimenticata', en: 'Forgot password', fr: 'Mot de passe oublié', es: 'Contraseña olvidada' }, lang))}
         </h1>
 
         {googleOnly ? (
@@ -111,6 +113,8 @@ export default function ForgotPasswordPage() {
                   {
                     it: 'Questo account utilizza l’accesso con Google. Accedi con Google.',
                     en: 'This account uses Google sign-in. Please continue with Google.',
+                    fr: 'Ce compte utilise la connexion Google. Connectez-vous avec Google.',
+                    es: 'Esta cuenta usa el inicio de sesión con Google. Continúa con Google.',
                   },
                   lang
                 )
@@ -121,7 +125,7 @@ export default function ForgotPasswordPage() {
               href={withLang(lang, '/login')}
               className="inline-block mt-3 px-4 py-2 border rounded text-slate-700 hover:bg-slate-50"
             >
-              {String(getLabel({ it: 'Vai al login', en: 'Go to login' }, lang))}
+              {String(getLabel({ it: 'Vai al login', en: 'Go to login', fr: 'Aller à la connexion', es: 'Ir a iniciar sesión' }, lang))}
             </Link>
           </>
         ) : sent ? (
@@ -132,6 +136,8 @@ export default function ForgotPasswordPage() {
                   {
                     it: 'Se l’email esiste, riceverai un messaggio con le istruzioni entro pochi minuti.',
                     en: "If the email exists, you'll receive reset instructions shortly.",
+                    fr: 'Si l’adresse existe, vous recevrez les instructions d’ici quelques minutes.',
+                    es: 'Si el correo existe, recibirás las instrucciones en unos minutos.',
                   },
                   lang
                 )
@@ -141,7 +147,7 @@ export default function ForgotPasswordPage() {
               href={withLang(lang, '/login')}
               className="inline-block mt-3 px-4 py-2 border rounded text-slate-700 hover:bg-slate-50"
             >
-              {String(getLabel({ it: 'Torna al login', en: 'Back to login' }, lang))}
+              {String(getLabel({ it: 'Torna al login', en: 'Back to login', fr: 'Retour à la connexion', es: 'Volver a iniciar sesión' }, lang))}
             </Link>
           </>
         ) : (
@@ -149,7 +155,7 @@ export default function ForgotPasswordPage() {
             {err && <p className="text-sm text-red-600">{err}</p>}
 
             <label className="block text-sm font-medium mb-1">
-              {String(getLabel({ it: 'Email', en: 'Email' }, lang))}
+              {String(getLabel({ it: 'Email', en: 'Email', fr: 'E-mail', es: 'Correo electrónico' }, lang))}
             </label>
             <input
               type="email"
@@ -170,6 +176,8 @@ export default function ForgotPasswordPage() {
                   {
                     it: 'Ti invieremo un link per reimpostare la password.',
                     en: "We'll send you a link to reset your password.",
+                    fr: 'Nous vous enverrons un lien pour réinitialiser votre mot de passe.',
+                    es: 'Te enviaremos un enlace para restablecer tu contraseña.',
                   },
                   lang
                 )
@@ -181,8 +189,8 @@ export default function ForgotPasswordPage() {
               disabled={loading || !emailValid}
             >
               {loading
-                ? String(getLabel({ it: 'Invio…', en: 'Sending…' }, lang))
-                : String(getLabel({ it: 'Invia link di reset', en: 'Send reset link' }, lang))}
+                ? String(getLabel({ it: 'Invio…', en: 'Sending…', fr: 'Envoi…', es: 'Enviando…' }, lang))
+                : String(getLabel({ it: 'Invia link di reset', en: 'Send reset link', fr: 'Envoyer le lien', es: 'Enviar enlace' }, lang))}
             </button>
 
             <div className="text-center">
@@ -190,7 +198,7 @@ export default function ForgotPasswordPage() {
                 href={withLang(lang, '/login')}
                 className="inline-block mt-3 text-sm text-slate-600 hover:underline"
               >
-                {String(getLabel({ it: 'Ricordi la password? Accedi', en: 'Remember it? Log in' }, lang))}
+                {String(getLabel({ it: 'Ricordi la password? Accedi', en: 'Remember it? Log in', fr: 'Vous vous en souvenez ? Connectez-vous', es: '¿La recuerdas? Inicia sesión' }, lang))}
               </Link>
             </div>
           </>
