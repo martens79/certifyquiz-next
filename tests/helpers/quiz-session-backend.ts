@@ -27,6 +27,8 @@ export type BackendOptions = {
   freeExplanations?: number | "unlimited";
   /** il server rifiuta il batch Training con POST_GATE_QUIZ_LIMIT_REACHED */
   hardLocked?: boolean;
+  /** Il server conserva il progresso (PUT/GET /me/quiz-progress), come in produzione. */
+  serverProgress?: boolean;
   /** il server rifiuta il mock exam (MOCK_EXAM_ACCESS_REQUIRED) */
   mockDenied?: boolean;
 };
@@ -67,6 +69,8 @@ export class FakeBackend {
   inbox200 = 0;
   mockEvaluations = 0;
   saveExamCalls = 0;
+  /** Riga quiz_progress dell'utente, solo con options.serverProgress. */
+  progressRow: { rev: number; currentIndex: number; state: { blockPaused?: boolean }; [key: string]: unknown } | null = null;
 
   private validToken = "tok-0";
   private rotation = 0;
@@ -233,7 +237,15 @@ export class FakeBackend {
       });
     });
 
-    await page.route("**/api/backend/answers/evaluate", (route) => json(route, 200, { results: [], summary: { total: 0, correct: 0 } }));
+    await page.route("**/api/backend/answers/evaluate", (route) => {
+      // Come il server vero: un esito per ogni risposta inviata (corretta = opzione 1).
+      const { answers = [] } = JSON.parse(route.request().postData() || "{}");
+      const results = answers.map((a: { question_id: number; answer_id: number }) => {
+        const correctId = Number(a.question_id) * 10 + 1;
+        return { question_id: Number(a.question_id), answerId: Number(a.answer_id), correct: Number(a.answer_id) === correctId, correct_answer_id: correctId, explanation: null };
+      });
+      return json(route, 200, { results, summary: { total: results.length, correct: results.filter((x: { correct: boolean }) => x.correct).length } });
+    });
     await page.route("**/api/backend/mock-exam/evaluate/**", (route) => {
       this.mockEvaluations++;
       return json(route, 200, {
@@ -257,9 +269,16 @@ export class FakeBackend {
         postGate: { hardLocked: !!this.options.hardLocked, used: this.options.hardLocked ? 5 : 0, limit: 5 },
       });
     });
-    await page.route("**/api/backend/me/quiz-progress/**", (route) =>
-      route.request().method() === "GET" ? json(route, 200, { row: null }) : json(route, 200, { row: { rev: 1 } })
-    );
+    await page.route("**/api/backend/me/quiz-progress/**", (route) => {
+      if (!this.options.serverProgress) {
+        return route.request().method() === "GET" ? json(route, 200, { row: null }) : json(route, 200, { row: { rev: 1 } });
+      }
+      if (route.request().method() === "PUT") {
+        const body = JSON.parse(route.request().postData() || "{}");
+        if (!this.progressRow || body.rev >= this.progressRow.rev) this.progressRow = { ...body, completed: false };
+      }
+      return json(route, 200, { row: this.progressRow });
+    });
 
     // ---- auth --------------------------------------------------------------
     await page.route("**/api/backend/auth/me", (route) => {
