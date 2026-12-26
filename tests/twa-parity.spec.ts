@@ -5,6 +5,8 @@ import { expect, test, type Browser, type Page, type Route } from "@playwright/t
  * robustezza del parametro cq_twa. Backend interamente simulato (page.route):
  * nessuna chiamata di scrittura verso /api/backend reale, nessun pagamento.
  * Complementare a tests/twa-mode.spec.ts.
+ * Guide e ripassi sono resi dal server: con una build isolata avviare anche
+ * `node tests/helpers/twa-ssr-backend.mjs` e puntare API_BASE_URL a http://127.0.0.1:4310/api.
  */
 
 const TWA_REFERRER = "android-app://com.certifyquiz.app/";
@@ -212,6 +214,11 @@ test.describe("web: i percorsi di acquisto restano attivi (controllo positivo)",
     await page.goto("/guide/ccna", { waitUntil: "domcontentloaded" });
     const buy = page.getByRole("button", { name: /Buy this guide/i });
     await expect(buy).toBeVisible({ timeout: 20_000 });
+    // Senza il consenso sul recesso (30/11/2026) l'acquisto non deve partire.
+    await buy.click();
+    await page.waitForTimeout(500);
+    expect(purchaseCalls(mock)).toEqual([]);
+    await page.locator("#guide-withdrawal-consent").check();
     await buy.click();
     await expect.poll(() => purchaseCalls(mock).some((c) => /guides\/.*\/checkout/.test(c)), { timeout: 15_000 }).toBe(true);
   });
