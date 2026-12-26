@@ -194,14 +194,22 @@ test("training without a reload does not call the batch evaluation (nothing to r
 
 test("training: batch evaluation fails after a reload, answers are kept, retry succeeds", async ({ page, context }) => {
   const { captured } = await setup(page, context);
-  captured.batchFailuresLeft = 1;
   await openQuiz(page, MIXED_URL);
   const total = (await readHeader(page))!.total;
-  await answerQuestions(page, 3);
+  // La ricarica avviene nell'ultimo blocco: nessun riepilogo intermedio recupera gli esiti,
+  // quindi la valutazione finale deve davvero chiederli al server.
+  while ((await readHeader(page))!.index < total - 3) {
+    await answerQuestions(page, 1);
+    const cont = page.getByRole("button", { name: /Continue with the next/i });
+    if (await cont.count()) { await cont.first().click(); await page.waitForTimeout(60); }
+  }
   await page.reload({ waitUntil: "domcontentloaded" });
   await waitForQuiz(page);
+  expect(captured.batchCalls, "nessuna valutazione in blocco prima del risultato").toBe(0);
+  captured.batchFailuresLeft = 1;
   await answerToEnd(page);
   await expect(page.getByTestId("finish-error")).toBeVisible();
+  expect(captured.batchFailuresLeft, "il guasto simulato e' avvenuto davvero").toBe(0);
   expect(captured.saveExam.length).toBe(0);
   expect(await quizKeys(page)).not.toEqual([]);
   expect(await bodyText(page)).not.toMatch(/Score\s*0%/);
@@ -209,6 +217,22 @@ test("training: batch evaluation fails after a reload, answers are kept, retry s
   await expect.poll(() => captured.saveExam.length).toBe(1);
   expect(captured.saveExam[0].correctAnswers).toBe(total);
   await expect(page.getByTestId("finish-error")).toHaveCount(0);
+});
+
+test("training: evaluation fails on the block summary, it says so, retry shows the score", async ({ page, context }) => {
+  const { captured } = await setup(page, context);
+  await openQuiz(page, MIXED_URL);
+  await answerQuestions(page, 3);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await waitForQuiz(page);
+  captured.batchFailuresLeft = 1;
+  for (let i = 3; i < 10; i++) { await answerCurrent(page, 1); await clickNext(page); await page.waitForTimeout(60); }
+  await expect(page.getByText(/Could not check answers/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Continue with the next/i })).toHaveCount(0);
+  expect(captured.saveExam.length).toBe(0);
+  await page.getByRole("button", { name: /Try again/i }).click();
+  await expect(page.getByRole("button", { name: /Continue with the next/i })).toBeVisible();
+  expect(await bodyText(page)).toMatch(/10\s*\/\s*10/);
 });
 
 test("mock exam completed normally: score from the server, saved once", async ({ page, context }) => {

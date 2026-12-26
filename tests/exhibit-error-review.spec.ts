@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// In una build di produzione il service worker aggira page.route alla seconda apertura.
+test.use({ serviceWorkers: "block" });
+
 // Error review (ripasso errori): il client invia `lang`, conserva l'`exhibit`
 // normalizzato dal backend e QuizEngine lo mostra.
 //
@@ -144,12 +147,13 @@ test("error review shows the exhibit whatever the question_type is (independent 
   await expect(page.locator("figure pre")).toHaveCount(1);
 });
 
-test("localized error-review URLs are redirected to the EN-root page (why only /review/errors is exercised here)", async ({
-  request,
-}) => {
-  for (const lang of ["it", "en", "fr", "es"]) {
+test("error review keeps the chosen language: it/fr/es have their own page, /en goes to the root", async ({ request }) => {
+  for (const lang of ["it", "fr", "es"]) {
     const res = await request.get(`/${lang}/review/errors`, { maxRedirects: 0 });
-    expect(res.status(), lang).toBe(301);
-    expect(new URL(res.headers()["location"], "http://localhost").pathname, lang).toBe("/review/errors");
+    expect(res.status(), lang).toBe(200);
+    expect(await res.text(), lang).toMatch(new RegExp(`<html[^>]*\\slang="${lang}"`));
   }
+  const en = await request.get("/en/review/errors", { maxRedirects: 0 });
+  expect(en.status()).toBe(301);
+  expect(new URL(en.headers()["location"], "http://localhost").pathname).toBe("/review/errors");
 });

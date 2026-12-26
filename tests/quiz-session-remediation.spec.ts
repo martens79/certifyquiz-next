@@ -7,6 +7,8 @@ import {
   readTimerSec, simulateBackgroundAndReturn,
 } from './helpers/quiz-session-backend';
 
+// Il proxy del test PWA inoltra allo stesso server degli altri test.
+const APP = new URL(process.env.E2E_BASE_URL || 'http://localhost:3138');
 test.use({ serviceWorkers: 'allow', viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
 test.describe.configure({ timeout: 120_000 });
 
@@ -214,7 +216,7 @@ test('real PWA update v3 to v4 removes old assets and preserves the current snap
     if (req.url === '/__qa-stale.js') {
       res.writeHead(200, { 'content-type': 'application/javascript' }); res.end('CURRENT_ASSET'); return;
     }
-    const upstream = httpRequest({ hostname: '127.0.0.1', port: 3138, method: req.method, path: req.url, headers: { ...req.headers, host: 'localhost:3138' } }, incoming => {
+    const upstream = httpRequest({ hostname: '127.0.0.1', port: Number(APP.port || 80), method: req.method, path: req.url, headers: { ...req.headers, host: APP.host } }, incoming => {
       res.writeHead(incoming.statusCode ?? 502, incoming.headers); incoming.pipe(res);
     });
     upstream.on('error', () => { res.writeHead(503); res.end(); }); req.pipe(upstream);
