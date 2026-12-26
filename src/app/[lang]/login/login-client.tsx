@@ -202,7 +202,7 @@ export default function LoginPageClient({ initialLang }: Props) {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-800 to-blue-600 p-4">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md space-y-6">
         <h1 className="text-2xl font-bold text-center text-blue-700">
-          🔑 {String(getLabel({ it: "Accedi", en: "Login" }, lang))}
+          🔑 {String(getLabel({ it: "Accedi", en: "Login", fr: "Se connecter", es: "Iniciar sesión" }, lang))}
         </h1>
 
         {conversion.source === CHECKOUT_SOURCE && (

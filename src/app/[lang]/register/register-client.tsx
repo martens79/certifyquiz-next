@@ -302,7 +302,7 @@ export default function RegisterPageClient() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-800 to-blue-600 px-4">
       <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
         <h1 className="text-2xl font-bold text-blue-600 flex items-center gap-2 mb-6">
-          🔐 {String(getLabel({ it: 'Registrati', en: 'Register' }, lang))}
+          🔐 {String(getLabel({ it: 'Registrati', en: 'Register', fr: 'S’inscrire', es: 'Registrarse' }, lang))}
         </h1>
 
         {conversion.source === CHECKOUT_SOURCE && (
