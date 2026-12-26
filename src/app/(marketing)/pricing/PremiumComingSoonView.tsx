@@ -668,9 +668,9 @@ function CtaBlock({
   const isMonthly = activePlan.id === "premium_monthly";
   return (
     <div className="mt-5">
-      {isMonthly && (
+      {isMonthly && isPromoLink && (
         <p className="mb-2 text-sm font-medium text-emerald-800">
-          🎁 {isPromoLink ? t.promoNote : t.trialNote}
+          🎁 {t.promoNote}
         </p>
       )}
       <button
@@ -746,8 +746,8 @@ function ComparisonTable({ lang, t, s, onCta, isLoading, activePlan, isPromoLink
         </table>
       </div>
       <div className="border-t border-gray-200 px-4 py-4 text-center sm:px-6">
-        {isMonthly && (
-          <p className="mb-2 text-sm font-medium text-emerald-800">🎁 {isPromoLink ? t.promoNote : t.trialNote}</p>
+        {isMonthly && isPromoLink && (
+          <p className="mb-2 text-sm font-medium text-emerald-800">🎁 {t.promoNote}</p>
         )}
         <button
           type="button"
@@ -757,9 +757,10 @@ function ComparisonTable({ lang, t, s, onCta, isLoading, activePlan, isPromoLink
         >
           {isLoading ? t.ctaLoading : t.cta}
         </button>
-        {activePlan.id === "premium_weekly" && <p className="mt-2 text-xs text-gray-600">{t.weeklyNote}</p>}
-        {isMonthly && !isPromoLink && (
-          <p className="mt-2 text-xs text-gray-600">{t.subCtaMonthly}</p>
+        {!(isMonthly && isPromoLink) && (
+          <p className="mt-2 text-xs text-gray-600">
+            {activePlan.id === "premium_weekly" ? t.weeklyNote : isMonthly ? t.subCtaMonthly : t.subCta}
+          </p>
         )}
         <PurchaseWithdrawalNotice lang={lang} kind="subscription" className="mx-auto mt-3 max-w-2xl" />
       </div>
@@ -772,7 +773,7 @@ function PriceClarity({ t, isPromoLink }: { t: CopyEntry; isPromoLink: boolean }
     <section className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6" aria-labelledby="premium-price-clarity">
       <h2 id="premium-price-clarity" className="text-lg font-bold text-emerald-950">{t.guaranteeTitle}</h2>
       {!isPromoLink && <p className="mt-1 text-sm text-emerald-900">{t.guaranteeDesc}</p>}
-      {WEEKLY_ENABLED && <p className="mt-2 text-sm text-emerald-900">{t.weeklyNote}</p>}
+      {WEEKLY_ENABLED && isPromoLink && <p className="mt-2 text-sm text-emerald-900">{t.weeklyNote}</p>}
     </section>
   );
 }
@@ -902,6 +903,7 @@ function StickyCtaBar({
     <div
       role="region"
       aria-label={s.stickyLabel}
+      data-sticky-cta
       className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur md:hidden"
     >
       <div className="mx-auto flex max-w-xl items-center gap-3">
@@ -1399,8 +1401,8 @@ function PremiumPricingView({ forceLang }: Props) {
             <p className="text-base font-semibold text-gray-900">{t.finalLine}</p>
             <PlanSelector plans={t.plans} selected={selectedPlan} onChange={selectPlan} popularLabel={t.popularLabel} />
             <div className="mt-5 flex flex-col items-center">
-              {isMonthly && (
-                <p className="mb-2 text-sm font-medium text-emerald-800">🎁 {isPromoLink ? t.promoNote : t.trialNote}</p>
+              {isMonthly && isPromoLink && (
+                <p className="mb-2 text-sm font-medium text-emerald-800">🎁 {t.promoNote}</p>
               )}
               <button
                 type="button"
