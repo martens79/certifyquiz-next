@@ -64,6 +64,7 @@ import DelayedSpinner from "./DelayedSpinner";
 import { withTimeout } from "@/lib/with-timeout";
 import { apiFetch as apiFetchReal } from "@/lib/auth";
 import {
+  resumesOnBlockSummary,
   adoptServerRev,
   chunk,
   clearPendingClose as clearPendingCloseReal,
@@ -1428,15 +1429,8 @@ const openFeedback = () => {
 
         // Checkpoint di blocco: ripristinato solo se l'indice e' davvero su un
         // confine di blocco (altrimenti il riepilogo non avrebbe senso).
-        const restoredIdx = canRestore && source?.kind === 'local' ? Number(source.data.idx ?? 0) : 0;
         const restoredBlockPaused =
-          canRestore &&
-          source?.kind === 'local' &&
-          effectiveMode === 'training' &&
-          !!blockSize &&
-          !!source.data.blockPaused &&
-          restoredIdx > 0 &&
-          restoredIdx % blockSize === 0;
+          canRestore && effectiveMode === 'training' && resumesOnBlockSummary(source, blockSize);
 
         setFinished(false);
         setLastSummary(null);
@@ -1960,6 +1954,9 @@ clearProgress(`${storageScope}:assessment`);
           marked,
           reviewLater: Array.from(reviewLater),
           ...(poolTokenRef.current ? { poolToken: poolTokenRef.current } : {}),
+          // Riepilogo di blocco aperto: senza, un utente registrato che ricarica
+          // riparte dalla domanda successiva e il riepilogo va perso.
+          ...(effectiveMode === 'training' && blockPaused ? { blockPaused: true } : {}),
         },
         rev: revRef.current,
       };
@@ -2026,7 +2023,7 @@ clearProgress(`${storageScope}:assessment`);
       document.removeEventListener('visibilitychange', onHideDb);
       window.removeEventListener('pagehide', flushDb);
     };
-  }, [questions, marked, reviewLater, effectiveMode, idx, scopedKey, isLoggedIn, context?.topicId, lang, effectiveDuration]);
+  }, [questions, marked, reviewLater, effectiveMode, idx, blockPaused, scopedKey, isLoggedIn, context?.topicId, lang, effectiveDuration]);
 
   // Smontaggio (navigazione client-side verso un'altra pagina): se c'e' una PUT
   // armata dal debounce la si invia ora, con keepalive. Le altre uscite (chiusura
