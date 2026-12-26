@@ -27,6 +27,19 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
   },
 
+  // L'indirizzo Vercel di produzione rispondeva 200 con una copia completa del sito, e Google lo visita.
+  // Solo quell'host, mai /api (il backend chiama /api/revalidate da li') ne' le anteprime dei rami.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/|_next/|\\.well-known/).*)",
+        has: [{ type: "host", value: "certifyquiz-next.vercel.app" }],
+        destination: "https://www.certifyquiz.com/:path",
+        permanent: true,
+      },
+    ];
+  },
+
   async rewrites() {
     const isProd = process.env.NODE_ENV === "production";
 
