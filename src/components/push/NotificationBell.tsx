@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/auth";
+import { startVisibleInterval } from "@/lib/visible-interval";
 import type { Locale } from "@/lib/i18n";
 
 type InboxItem = {
@@ -51,14 +52,11 @@ export default function NotificationBell({ lang }: { lang: Locale }) {
 
   useEffect(() => {
     load();
-    const timer = window.setInterval(load, 30000);
-    const onVisible = () => { if (document.visibilityState === "visible") load(); };
+    const stopPoll = startVisibleInterval(load, 30000);
     const onMessage = (event: MessageEvent) => { if (event.data?.type === "CQ_PUSH_RECEIVED") load(); };
-    document.addEventListener("visibilitychange", onVisible);
     navigator.serviceWorker?.addEventListener("message", onMessage);
     return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
+      stopPoll();
       navigator.serviceWorker?.removeEventListener("message", onMessage);
     };
   }, [load]);
