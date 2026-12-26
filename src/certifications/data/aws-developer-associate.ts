@@ -26,6 +26,12 @@ const AWSDeveloperAssociate = {
       "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-02/developer-associate-02.html",
     officialExamPageUrl: "https://aws.amazon.com/certification/certified-developer-associate/",
     lastVerifiedAt: "2026-08-19",
+    note: {
+      it: "Dal 1° dicembre 2026 l'esame in vigore è DVA-C03: DVA-C02 si poteva sostenere fino al 30 novembre 2026. I pesi qui sotto e i quiz seguono ancora DVA-C02. In DVA-C03 i domini pesano 30%, 26%, 22% e 22%, con nuovi obiettivi sulla sicurezza dell'AI.",
+      en: "Since December 1, 2026 the current exam is DVA-C03: DVA-C02 could be taken until November 30, 2026. The weights shown here and the quizzes still follow DVA-C02. In DVA-C03 the domains weigh 30%, 26%, 22% and 22%, with new objectives on AI security.",
+      fr: "Depuis le 1er décembre 2026, l'examen en vigueur est DVA-C03 : DVA-C02 pouvait être passé jusqu'au 30 novembre 2026. Les pondérations affichées ici et les quiz suivent encore DVA-C02. Dans DVA-C03, les domaines pèsent 30 %, 26 %, 22 % et 22 %, avec de nouveaux objectifs sur la sécurité de l'IA.",
+      es: "Desde el 1 de diciembre de 2026 el examen vigente es DVA-C03: DVA-C02 se pudo realizar hasta el 30 de noviembre de 2026. Los pesos que se muestran aquí y los cuestionarios siguen todavía DVA-C02. En DVA-C03 los dominios pesan 30 %, 26 %, 22 % y 22 %, con nuevos objetivos sobre seguridad de la IA.",
+    },
     domains: [
       { name: "Development with AWS Services", percentage: 32 },
       { name: "Security", percentage: 26 },

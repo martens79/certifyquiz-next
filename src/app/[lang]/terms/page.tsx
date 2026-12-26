@@ -176,7 +176,7 @@ export default async function TermsPage(
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
           <a className="underline" href={`/${lang}/privacy`}>Privacy Policy</a>
           <span>·</span>
-          <a className="underline" href={`/${lang}/cookie`}>Cookie Policy</a>
+          <a className="underline" href={lang === "en" ? "/cookies" : `/${lang}/cookie`}>Cookie Policy</a>
           <span>·</span>
           <a
   className="underline"

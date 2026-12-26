@@ -1,5 +1,8 @@
 import { isFeatureNew } from "@/lib/content-update-badges";
 import Link from "next/link";
+import { buildHubMetadata } from "@/lib/seo/hub-metadata";
+
+export const metadata = buildHubMetadata("learningPaths", "it");
 
 // Le etichette NEW scadono senza nuovo deploy.
 export const revalidate = 3600;

@@ -501,7 +501,7 @@ export default function Home({
 
         <div className="max-md:order-3 mt-3 flex flex-col sm:flex-row justify-center gap-2 sm:mt-4 sm:gap-3">
           <Link
-            href={`/${safeLang}/quiz-home`}
+            href={safeLang === "en" ? "/quiz-home" : `/${safeLang}/quiz-home`}
             onClick={() => trackEvent("homepage_primary_cta_clicked", {
               language: safeLang,
               user_state: isLoggedIn ? "free" : "anonymous",
@@ -854,7 +854,7 @@ export default function Home({
 </Link>
   <div className="text-center mt-5">
     <Link
-      href={withLang(safeLang, "/quiz-suggeriti")}
+      href={safeLang === "en" ? "/suggested" : withLang(safeLang, "/quiz-suggeriti")}
       className="text-blue-600 font-semibold hover:underline text-sm"
     >
       ⭐{" "}

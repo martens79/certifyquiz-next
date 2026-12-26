@@ -199,6 +199,9 @@ export default function CertificationOverviewGrid({
     );
   }
 
+  // Negli scenari l'H1 e' gia' quello di ScenarioIntro.
+  const HeroHeading = mode === "scenarios" ? "h2" : "h1";
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 md:py-8">
       {mode === "scenarios" && <ScenarioIntro lang={lang} />}
@@ -210,9 +213,9 @@ export default function CertificationOverviewGrid({
               {t.badge}
             </p>
 
-            <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
+            <HeroHeading className="text-3xl font-extrabold tracking-tight md:text-4xl">
               {t.title}
-            </h1>
+            </HeroHeading>
 
             <p className="mt-3 text-sm leading-6 text-slate-200 md:text-base">
               {t.subtitle}

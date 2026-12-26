@@ -54,7 +54,12 @@ const pentestPlus: Override = {
     officialSourceUrl: "https://www.comptia.org/en-us/certifications/pentest/",
     officialExamPageUrl: "https://www.comptia.org/en-us/certifications/pentest/",
     lastVerifiedAt: "2026-10-04",
-    note: "Official format: up to 90 questions (multiple-choice and performance-based), 165 minutes, passing score 750 on a 100-900 scale. CompTIA recommends 3-4 years of penetration-testing experience and Network+ and Security+ or equivalent knowledge.",
+    note: {
+      it: "Formato ufficiale: fino a 90 domande (a scelta multipla e pratiche), 165 minuti, punteggio minimo 750 su una scala 100-900. CompTIA consiglia 3-4 anni di esperienza nel penetration testing e conoscenze pari a Network+ e Security+.",
+      en: "Official format: up to 90 questions (multiple-choice and performance-based), 165 minutes, passing score 750 on a 100-900 scale. CompTIA recommends 3-4 years of penetration-testing experience and Network+ and Security+ or equivalent knowledge.",
+      fr: "Format officiel : jusqu'à 90 questions (à choix multiple et pratiques), 165 minutes, score minimum de 750 sur une échelle de 100 à 900. CompTIA recommande 3 à 4 ans d'expérience en tests d'intrusion et des connaissances équivalentes à Network+ et Security+.",
+      es: "Formato oficial: hasta 90 preguntas (de opción múltiple y prácticas), 165 minutos, puntuación mínima de 750 en una escala de 100 a 900. CompTIA recomienda 3-4 años de experiencia en pruebas de penetración y conocimientos equivalentes a Network+ y Security+.",
+    },
     domains: [
       { name: "Engagement Management", percentage: 13 },
       { name: "Reconnaissance and Enumeration", percentage: 21 },

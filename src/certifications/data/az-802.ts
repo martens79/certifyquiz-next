@@ -53,7 +53,12 @@ const AZ802: CertificationData = {
     officialSourceUrl: "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802",
     officialExamPageUrl: "https://learn.microsoft.com/en-us/credentials/certifications/exams/az-802/",
     lastVerifiedAt: "2026-07-06",
-    note: "AZ-802 is the single-exam path. Microsoft set September 30, 2026 as the retirement date for AZ-800 and AZ-801.",
+    note: {
+      it: "AZ-802 è il percorso a esame unico. Microsoft ha ritirato AZ-800 e AZ-801 il 30 settembre 2026.",
+      en: "AZ-802 is the single-exam path. Microsoft retired AZ-800 and AZ-801 on September 30, 2026.",
+      fr: "AZ-802 est le parcours à examen unique. Microsoft a retiré AZ-800 et AZ-801 le 30 septembre 2026.",
+      es: "AZ-802 es la ruta de examen único. Microsoft retiró AZ-800 y AZ-801 el 30 de septiembre de 2026.",
+    },
     domains: [
       { name: "Deploy and manage AD DS", percentageMin: 20, percentageMax: 25 },
       { name: "Manage Windows Server instances and workloads in a hybrid environment", percentageMin: 10, percentageMax: 15 },

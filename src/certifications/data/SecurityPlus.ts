@@ -16,6 +16,12 @@ const SecurityPlus = {
       "https://comptiacdn.azureedge.net/webcontent/docs/default-source/exam-objectives/comptia-security-sy0-701-exam-objectives-%285-0%29.pdf",
     officialExamPageUrl: "https://www.comptia.org/en-us/certifications/security/",
     lastVerifiedAt: "2026-08-04",
+    note: {
+      it: "CompTIA ha lanciato la nuova versione SY0-801 il 17 novembre 2026, per ora in inglese. I quiz di questa pagina seguono SY0-701: prima di prenotare, controlla sul sito CompTIA fino a quando è disponibile nella tua lingua.",
+      en: "CompTIA launched the new SY0-801 version on November 17, 2026, currently in English. The quizzes on this page follow SY0-701: before booking, check on the CompTIA website how long it remains available in your language.",
+      fr: "CompTIA a lancé la nouvelle version SY0-801 le 17 novembre 2026, pour l'instant en anglais. Les quiz de cette page suivent SY0-701 : avant de réserver, vérifiez sur le site de CompTIA jusqu'à quand il reste disponible dans votre langue.",
+      es: "CompTIA lanzó la nueva versión SY0-801 el 17 de noviembre de 2026, por ahora en inglés. Los cuestionarios de esta página siguen SY0-701: antes de reservar, comprueba en la web de CompTIA hasta cuándo está disponible en tu idioma.",
+    },
     domains: [
       { name: "General Security Concepts", percentage: 12 },
       { name: "Threats, Vulnerabilities, and Mitigations", percentage: 22 },

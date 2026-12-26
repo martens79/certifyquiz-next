@@ -59,6 +59,7 @@ export const certPath = (lang: Locale, slug: string): string => {
   // Public URLs differ from these registry/database keys.
   if (slug === "google-tensorflow") slug = "tensorflow";
   if (slug === "microsoft-csharp") slug = "csharp";
+  if (slug === "network-plus") slug = "comptia-network-plus";
   switch (lang) {
     case "it":
       return `/it/certificazioni/${slug}`;
@@ -369,7 +370,7 @@ export const blogPath = (lang: Locale, slug: string): string => {
 };
 
 export const blogIndexPath = (lang: Locale): string => {
-  return `/${lang}/blog`;
+  return lang === "en" ? "/blog" : `/${lang}/blog`;
 };
 
 /* ------------------------------------------------------------------ */
@@ -467,9 +468,24 @@ export const topicReviewPath = (
   return `${topicPath}/${reviewSegment}`;
 };
 
+/** Tutte le roadmap pubbliche: stessa lista per metadata (canonical/hreflang) e sitemap. */
+export const ROADMAP_AREAS = [
+  "networking",
+  "cybersecurity",
+  "cloud",
+  "ai",
+  "databases",
+  "data-analytics",
+  "programming",
+  "virtualization",
+  "management",
+  "fundamentals",
+] as const;
+export type RoadmapArea = (typeof ROADMAP_AREAS)[number];
+
 export const roadmapPath = (
   lang: Locale,
-  area: "networking" | "cybersecurity"
+  area: RoadmapArea
 ): string => (lang === "en" ? `/roadmap-${area}` : `/${lang}/roadmap-${area}`);
 
 export const SCENARIOS_SLUG_BY_LANG: Record<Locale, string> = {
@@ -571,7 +587,7 @@ export const hexBlitzPath = (lang: Locale): string =>
 /* ------------------------------------------------------------------ */
 
 export const quizHomePath = (lang: Locale): string =>
-  `/${lang}/quiz-home`;
+  lang === "en" ? "/quiz-home" : `/${lang}/quiz-home`;
 
 export const quizTopicPath = (
   lang: Locale,

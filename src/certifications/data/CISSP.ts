@@ -16,6 +16,12 @@ const CISSP = {
     officialExamPageUrl:
       "https://www.isc2.org/certifications/cissp/cissp-certification-exam-outline",
     lastVerifiedAt: "2026-08-04",
+    note: {
+      it: "L'esame reale è adattivo (CAT): da 100 a 150 domande in un massimo di 3 ore. Dal 15 aprile 2027 ISC2 applicherà un nuovo programma d'esame.",
+      en: "The real exam is adaptive (CAT): 100 to 150 questions in up to 3 hours. From April 15, 2027 ISC2 will apply a new exam outline.",
+      fr: "L'examen réel est adaptatif (CAT) : de 100 à 150 questions en 3 heures maximum. À partir du 15 avril 2027, l'ISC2 appliquera un nouveau programme d'examen.",
+      es: "El examen real es adaptativo (CAT): de 100 a 150 preguntas en un máximo de 3 horas. A partir del 15 de abril de 2027, ISC2 aplicará un nuevo temario.",
+    },
     domains: [
       { name: "Security and Risk Management", percentage: 16 },
       { name: "Asset Security", percentage: 10 },

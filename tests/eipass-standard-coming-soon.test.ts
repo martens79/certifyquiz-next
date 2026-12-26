@@ -55,7 +55,7 @@ test("registry: coming_soon (not planned), Italian-only, no DB id, in the Italia
   for (const c of Object.values(CERTS_BY_SLUG)) {
     if (!c || c.slug === SLUG) continue;
     for (const lang of ["it", "en", "fr", "es"]) {
-      assert.equal(isCatalogListed(c.slug, CERTS_BY_SLUG, lang), isPubliclyListed(c.slug, CERTS_BY_SLUG), `${c.slug}/${lang}: catalogue rule unchanged for every other certification`);
+      assert.equal(isCatalogListed(c.slug, CERTS_BY_SLUG, lang), isPubliclyListed(c.slug, CERTS_BY_SLUG) && (c.launchScope?.languages ?? ["it", "en", "fr", "es"]).includes(lang as "it"), `${c.slug}/${lang}: catalogue rule unchanged for every other certification`);
     }
   }
   const planned = Object.values(CERTS_BY_SLUG).filter((c) => c && isPlannedCertification(c)).map((c) => c.slug);

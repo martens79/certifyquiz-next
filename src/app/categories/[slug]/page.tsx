@@ -1,5 +1,8 @@
 // src/app/categories/[slug]/page.tsx
-import LangCategoryPage from "@/app/[lang]/categorie/[cat]/page";
+import type { Metadata } from "next";
+import LangCategoryPage, {
+  generateMetadata as generateLangCategoryMetadata,
+} from "@/app/[lang]/categorie/[cat]/page";
 
 const EN_TO_KEY: Record<string, string> = {
   fundamentals: "base",
@@ -16,6 +19,16 @@ const EN_TO_KEY: Record<string, string> = {
   "data-analytics": "data-analytics",
   "business-applications": "business-applications",
 };
+
+/** Stessi metadata (title, canonical, hreflang) della pagina [lang]: qui mancavano del tutto. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return generateLangCategoryMetadata({ params: Promise.resolve({ lang: "en", cat: EN_TO_KEY[slug] ?? slug }) });
+}
 
 export default async function Page({
   params,

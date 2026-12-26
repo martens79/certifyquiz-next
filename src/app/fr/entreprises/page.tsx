@@ -149,7 +149,7 @@ export default function TeamLandingPageFR() {
           <div className="mt-10 grid gap-10 sm:grid-cols-3">
             {STEPS.map((s) => (
               <div key={s.n}>
-                <span className="font-mono text-[13px] text-amber-500">{s.n}</span>
+                <span className="font-mono text-[13px] text-amber-700">{s.n}</span>
                 <h3 className="mt-2 text-[16px] font-semibold text-slate-900">{s.title}</h3>
                 <p className="mt-2 text-[14px] leading-relaxed text-slate-600">{s.body}</p>
               </div>
