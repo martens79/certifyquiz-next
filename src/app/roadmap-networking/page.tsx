@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import NetworkingRoadmapPage from "@/components/roadmaps/NetworkingRoadmapPage";
+import NetworkingPathPage from "@/features/paths/NetworkingPathPage";
 import { buildRoadmapMetadata } from "@/lib/roadmap-metadata";
 
 export const metadata: Metadata = buildRoadmapMetadata({
@@ -11,5 +11,5 @@ export const metadata: Metadata = buildRoadmapMetadata({
 });
 
 export default function Page() {
-  return <NetworkingRoadmapPage lang="en" />;
+  return <NetworkingPathPage lang="en" />;
 }
