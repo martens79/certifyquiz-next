@@ -10,6 +10,9 @@ export const PREMIUM_SYNC_DELAYS_MS = [0, 2000, 3000, 5000, 10000, 15000, 25000]
 export function usePremiumSync(): "idle" | "ok" | "fail" {
   const { refreshMe, isPremiumUser } = useAuth();
   const [gaveUp, setGaveUp] = useState(false);
+  // Al primo disegno lo stato e' quello del server: l'utente gia' Premium sta solo nella memoria del browser.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     if (isPremiumUser) return;
@@ -27,5 +30,6 @@ export function usePremiumSync(): "idle" | "ok" | "fail" {
     return () => { stopped = true; if (timer) clearTimeout(timer); };
   }, [isPremiumUser, refreshMe]);
 
+  if (!mounted) return "idle";
   return isPremiumUser ? "ok" : gaveUp ? "fail" : "idle";
 }

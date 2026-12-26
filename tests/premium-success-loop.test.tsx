@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { renderToString } from "react-dom/server";
 import { clientModule } from "./helpers/client-component";
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -28,13 +29,15 @@ async function open(lang: "en" | "it", premiumFrom: number, cachedPremium = fals
     "next/navigation": { useParams: () => ({ lang }), useSearchParams: () => new URLSearchParams("plan=premium_monthly") },
     "next/link": { __esModule: true, default: (p: any) => <a href={p.href}>{p.children}</a> },
   }).default;
+  // Primo disegno, come sul server e all'aggancio nel browser.
+  const first = renderToString(<auth.AuthProvider><Page /></auth.AuthProvider>);
   let view!: ReactTestRenderer;
   await act(async () => { view = create(<auth.AuthProvider><Page /></auth.AuthProvider>); });
   // Passi brevi: dentro un solo act() React applicherebbe gli aggiornamenti soltanto alla fine.
   for (let i = 0; i < 140; i++) await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
   const text = JSON.stringify(view.toJSON());
   await act(async () => { view.unmount(); });
-  return { calls, text };
+  return { calls, text, first };
 }
 
 for (const lang of ["en", "it"] as const) {
@@ -53,5 +56,6 @@ for (const lang of ["en", "it"] as const) {
   test(`conferma Premium (${lang}): pagina ricaricata da un account gia' Premium`, async () => {
     const r = await open(lang, 1, true);
     assert.match(r.text, /✅/); assert.equal(r.calls, 1);
+    assert.doesNotMatch(r.first, /✅/, "il primo disegno deve coincidere con quello del server");
   });
 }
