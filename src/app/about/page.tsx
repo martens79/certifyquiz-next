@@ -11,10 +11,10 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE}/about`,
     languages: {
-      "it-IT": `${SITE}/it/chi-sono`,
-      "en-US": `${SITE}/about`,
-      "fr-FR": `${SITE}/fr/a-propos`,
-      "es-ES": `${SITE}/es/sobre-mi`,
+      it: `${SITE}/it/chi-sono`,
+      en: `${SITE}/about`,
+      fr: `${SITE}/fr/a-propos`,
+      es: `${SITE}/es/sobre-mi`,
       "x-default": `${SITE}/it/chi-sono`,
     },
   },

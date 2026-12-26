@@ -7,7 +7,7 @@
 import type { Metadata } from "next";
 
 import { locales, type Locale } from "@/lib/i18n";
-import { certificationsPath, toHreflang } from "@/lib/paths";
+import { certificationsPath, toHreflang, toOgLocale } from "@/lib/paths";
 import { canonicalUrl } from "@/lib/seo";
 
 const SEO: Record<Locale, { title: string; description: string }> = {
@@ -54,7 +54,7 @@ export function certificationsListMetadata(lang: Locale): Metadata {
       url: canonical,
       siteName: "CertifyQuiz",
       type: "website",
-      locale: toHreflang(lang),
+      locale: toOgLocale(lang),
     },
     twitter: { card: "summary_large_image", title, description },
   };

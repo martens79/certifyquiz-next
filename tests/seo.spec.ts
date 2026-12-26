@@ -10,23 +10,23 @@ const PAGES = [
   // { path: "/it/quiz/aws-cloud-practitioner", type: "quiz" }, // client-only
 ];
 
-// hreflang attesi (locale completi)
-const ALT_EXPECT = ["it-IT", "es-ES", "en-US", "fr-FR", "x-default"] as const;
+// hreflang attesi (solo lingua)
+const ALT_EXPECT = ["it", "es", "en", "fr", "x-default"] as const;
 
 // Mappa hreflang → prefix del percorso atteso
 const HREFLANG_TO_PREFIX = {
-  "it-IT": "/it/certificazioni",
-  "en-US": "/en/certifications",
-  "fr-FR": "/fr/certifications",
-  "es-ES": "/es/certificaciones",
+  "it": "/it/certificazioni",
+  "en": "/en/certifications",
+  "fr": "/fr/certifications",
+  "es": "/es/certificaciones",
 } as const;
 
 // Mappa lingua → hreflang
 const HREFLANG_BY_LANG = {
-  it: "it-IT",
-  en: "en-US",
-  fr: "fr-FR",
-  es: "es-ES",
+  it: "it",
+  en: "en",
+  fr: "fr",
+  es: "es",
 } as const;
 const LANGS = ["it", "en", "fr", "es"] as const;
 
@@ -99,8 +99,8 @@ for (const { path, type } of PAGES) {
     const xdef = alts["x-default"]!;
     const xdPath: string = new URL(xdef).pathname;
     const okXDefaultList: string[] = [
-      HREFLANG_TO_PREFIX["it-IT"],
-      HREFLANG_TO_PREFIX["en-US"],
+      HREFLANG_TO_PREFIX["it"],
+      HREFLANG_TO_PREFIX["en"],
     ];
 
     // helper: rimuove il /{slug} finale se presente (senza usare replace overload)
@@ -116,8 +116,8 @@ for (const { path, type } of PAGES) {
       const base = stripSlug(xdPath, slug);
       expect(
         okXDefaultList.includes(base) ||
-        xdPath === `${HREFLANG_TO_PREFIX["it-IT"]}/${slug}` ||
-        xdPath === `${HREFLANG_TO_PREFIX["en-US"]}/${slug}`
+        xdPath === `${HREFLANG_TO_PREFIX["it"]}/${slug}` ||
+        xdPath === `${HREFLANG_TO_PREFIX["en"]}/${slug}`
       ).toBe(true);
     }
   });

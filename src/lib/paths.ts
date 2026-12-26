@@ -131,14 +131,16 @@ export const localizedDetailPath = (lang: Locale, slug: string): string =>
   `${HREFLANG_LIST_PATH_BY_LANG[lang]}/${slug}`;
 
 /** Converte un Locale nel codice hreflang esteso (it-IT, en-US, fr-FR, es-ES). */
-export const toHreflang = (lang: Locale): string =>
-  lang === "it"
-    ? "it-IT"
-    : lang === "en"
-    ? "en-US"
-    : lang === "fr"
-    ? "fr-FR"
-    : "es-ES";
+/**
+ * Codice hreflang: solo lingua, senza paese. Le pagine ES e FR sono scritte per
+ * chi parla la lingua, non per la sola Spagna o Francia (Search Console mostra
+ * molte ricerche da America Latina, Maghreb, Belgio).
+ */
+export const toHreflang = (lang: Locale): string => lang;
+
+/** Codice per og:locale, dove lingua e paese sono previsti dal formato. */
+export const toOgLocale = (lang: Locale): string =>
+  lang === "it" ? "it-IT" : lang === "en" ? "en-US" : lang === "fr" ? "fr-FR" : "es-ES";
 
 /* ------------------------------------------------------------------ */
 /* CATEGORIES (SEO)                                                     */
