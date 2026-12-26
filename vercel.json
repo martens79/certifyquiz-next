@@ -25,6 +25,7 @@
       "integration/ccst-w1-frontend-20261028": false,
       "feat/admin-analytics-dashboard-fe-20261029": false,
       "fix/failed-payment-recovery-ui-20261030": false,
+      "audit/prezzi-mobile-20261226": false,
       "fix/admin-default-funnel-events-20261101": false,
       "codex/premium-weekly-20261105": false,
       "feat/premium-quarterly-local-20261106": false,
