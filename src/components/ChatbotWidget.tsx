@@ -304,6 +304,9 @@ export default function ChatbotWidget() {
     pathname.endsWith("/cartes") ||
     pathname.endsWith("/mapas");
 
+  // Roadmap a mappa: su telefono il pulsante coprirebbe i nodi della colonna destra; su computer resta.
+  const hideOnPhoneMap = pathname.endsWith("/roadmap-networking");
+
   if (hideOnHighIntentPage) return null;
 
   return (
@@ -327,6 +330,8 @@ export default function ChatbotWidget() {
           right: 24px;
           z-index: 9998;
         }
+
+        ${hideOnPhoneMap ? "@media (max-width: 767px) { .cq-chat-btn { display: none !important; } }" : ""}
 
         @media (max-width: 767px) {
           .cq-chat-btn {

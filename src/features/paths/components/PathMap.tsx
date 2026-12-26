@@ -175,7 +175,7 @@ export default function PathMap({ model }: { model: MapModel }) {
                   {index > 0 ? <Branches edges={branches} nodes={nodes} /> : null}
                   <p
                     id={`band-${band.level}`}
-                    className="absolute left-0 top-1/2 z-10 !m-0 flex -translate-y-1/2 items-center gap-1.5 rounded-full border bg-slate-950 py-0.5 pl-0.5 pr-2.5 !text-[10px] !font-extrabold uppercase !leading-5 tracking-wider !text-white sm:!text-[11px]"
+                    className="absolute left-0 top-1/2 z-10 !m-0 flex -translate-y-1/2 items-center gap-1.5 rounded-full border bg-slate-950 py-0.5 pl-0.5 pr-2.5 !text-[11px] !font-extrabold uppercase !leading-5 tracking-normal !text-white sm:!text-[11px]"
                     style={{ borderColor: color }}
                   >
                     <span className="rounded-full px-1.5 text-slate-950" style={{ background: color }}>
@@ -301,7 +301,7 @@ export default function PathMap({ model }: { model: MapModel }) {
                 );
               })}
             </ul>
-            <ul className="!m-0 mt-2 flex !list-none flex-wrap gap-x-4 gap-y-2 !p-0">
+            <ul className="!m-0 !mt-3 flex !list-none flex-wrap gap-x-4 gap-y-2 !p-0">
               {(
                 [
                   ["suggested", model.copy.legendSuggested, "border-t-[3px] border-solid border-sky-400"],

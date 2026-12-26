@@ -95,7 +95,7 @@ export function Emblem({
           style={{ borderColor: color, color, filter: glow }}
         >
           <Icon size={22} />
-          <span className="mt-0.5 text-[9px] font-extrabold tracking-wide text-white">{node.code}</span>
+          <span className="mt-0.5 text-[10px] font-extrabold tracking-wide text-white">{node.code}</span>
         </span>
       </span>
     );
