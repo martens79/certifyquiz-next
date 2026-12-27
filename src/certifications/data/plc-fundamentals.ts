@@ -57,6 +57,8 @@ const topic = (it: string, en: string, slugIt: string, slugEn: string) => ({
 
 const PLCFundamentals: CertificationData = {
   slug: "plc-fundamentals",
+  // Landing solo IT/EN (CertificationDetailView: 404 in FR/ES): cosi' il catalogo non la elenca dove non esiste.
+  launchScope: { languages: ["it", "en"], countries: [] },
   imageUrl: "/images/certifications/plc-fundamentals.svg",
   officialUrl: "https://www.certifyquiz.com/certifications/plc-fundamentals",
 

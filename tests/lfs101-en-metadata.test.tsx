@@ -3,6 +3,7 @@ import Module from "node:module";
 import path from "node:path";
 import test from "node:test";
 import LFS101 from "../src/certifications/data/lfs101.ts";
+import { CERTS_BY_SLUG } from "../src/certifications/data";
 
 // Exercise the real EN route metadata function; isolate only backend I/O and
 // the page view (whose rendering is unrelated to generateMetadata).
@@ -64,10 +65,10 @@ test("EN route keeps canonical, hreflang cluster and indexability unchanged", as
   const metadata = await generateMetadata({ params: Promise.resolve({ slug: "lfs101" }) });
   assert.equal(metadata.alternates?.canonical, `${SITE}/certifications/lfs101`);
   assert.deepEqual(metadata.alternates?.languages, {
-    "it-IT": `${SITE}/it/certificazioni/lfs101`,
-    "en-US": `${SITE}/certifications/lfs101`,
-    "fr-FR": `${SITE}/fr/certifications/lfs101`,
-    "es-ES": `${SITE}/es/certificaciones/lfs101`,
+    it: `${SITE}/it/certificazioni/lfs101`,
+    en: `${SITE}/certifications/lfs101`,
+    fr: `${SITE}/fr/certifications/lfs101`,
+    es: `${SITE}/es/certificaciones/lfs101`,
     "x-default": `${SITE}/certifications/lfs101`,
   });
   assert.equal(metadata.robots, undefined);
@@ -86,12 +87,13 @@ test("EN metadata keeps the registry copy when the backend is unavailable", asyn
   }
 });
 
-test("scope guard: a certification without an EN override keeps the generic fallback", async () => {
+test("a certification without an EN override uses the reviewed registry copy, like IT/FR/ES", async () => {
   const { generateMetadata } = await import("../src/app/certifications/[slug]/page.tsx");
   const metadata = await generateMetadata({ params: Promise.resolve({ slug: "pmp" }) });
   assert.equal(
     metadata.title,
-    "PMP – Project Management Professional: practice exam and quiz preparation | CertifyQuiz",
+    CERTS_BY_SLUG["pmp"].metaTitle?.en,
   );
-  assert.equal(metadata.description, backendCopy.pmp.description_en);
+  assert.equal(metadata.description, CERTS_BY_SLUG["pmp"].metaDescription?.en);
+  assert.notEqual(metadata.description, backendCopy.pmp.description_en);
 });

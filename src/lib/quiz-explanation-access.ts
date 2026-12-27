@@ -73,6 +73,19 @@ export function isPostGateHardLocked({
 }
 
 /**
+ * Stato iniziale del blocco da GET /me/explanation-status. Vale solo se la
+ * richiesta era per una certificazione precisa: finche' la pagina non la conosce,
+ * la risposta e' lo stato generale dell'account e non deve mostrare il paywall su
+ * certificazioni con domande sempre gratuite. Decide comunque il server.
+ */
+export function resolvePostGateLock(
+  postGate: { hardLocked?: boolean } | null | undefined,
+  certificationId: number | string | null | undefined
+) {
+  return Boolean(certificationId) && postGate?.hardLocked === true;
+}
+
+/**
  * Una risposta post-gate va SEMPRE segnalata al server per un utente FREE
  * loggato: e' il server (POST /me/post-gate-question-seen) a decidere se la
  * domanda conta, rispondendo `applicable:false` finche' il gate delle

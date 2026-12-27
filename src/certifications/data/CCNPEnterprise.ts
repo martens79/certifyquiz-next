@@ -20,7 +20,12 @@ const CCNP_ENTERPRISE = {
     officialExamPageUrl:
       "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html",
     lastVerifiedAt: "2026-08-04",
-    note: "La certificazione CCNP Enterprise richiede anche il superamento di UN esame di concentrazione a scelta tra: ENARSI, ENSDWI, ENSLD, ENWLSD, ENWLSI, ENAUTO, ENCC, ENNA.",
+    note: {
+      it: "La certificazione CCNP Enterprise richiede anche il superamento di un esame di concentrazione a scelta tra ENARSI, ENSDWI, ENSLD, ENAUTO, ENCC ed ENNA. Gli esami wireless ENWLSD ed ENWLSI non fanno più parte del percorso.",
+      en: "CCNP Enterprise also requires one concentration exam of your choice: ENARSI, ENSDWI, ENSLD, ENAUTO, ENCC or ENNA. The wireless exams ENWLSD and ENWLSI are no longer part of this track.",
+      fr: "La certification CCNP Enterprise exige aussi un examen de concentration au choix : ENARSI, ENSDWI, ENSLD, ENAUTO, ENCC ou ENNA. Les examens sans fil ENWLSD et ENWLSI ne font plus partie de ce parcours.",
+      es: "La certificación CCNP Enterprise exige además un examen de concentración a elegir entre ENARSI, ENSDWI, ENSLD, ENAUTO, ENCC y ENNA. Los exámenes inalámbricos ENWLSD y ENWLSI ya no forman parte de esta ruta.",
+    },
     domains: [
       { name: "Architecture", percentage: 15 },
       { name: "Virtualization", percentage: 10 },

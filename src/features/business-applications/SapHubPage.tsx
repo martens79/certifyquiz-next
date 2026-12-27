@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/paths";
-import { certPath, categoryPath } from "@/lib/paths";
+import { certPath, categoryPath, toHreflang } from "@/lib/paths";
 import { getCertCardDesc } from "@/lib/cert-descriptions";
 import { getCertBySlug } from "@/lib/data";
 import { SAP_CERTIFICATIONS } from "./data";
@@ -57,11 +57,28 @@ export default async function SapHubPage({ lang }: { lang: Locale }) {
   );
 }
 
+const SAP_HUB_PATH: Record<Locale, string> = {
+  it: "/it/categorie/business-applications/sap",
+  en: "/categories/business-applications/sap",
+  fr: "/fr/categories/business-applications/sap",
+  es: "/es/categorias/business-applications/sap",
+};
+
+function sapHubAlternates(lang: Locale): Metadata["alternates"] {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.certifyquiz.com").replace(/\/+$/, "");
+  const languages: Record<string, string> = Object.fromEntries(
+    (Object.keys(SAP_HUB_PATH) as Locale[]).map((l) => [toHreflang(l), `${site}${SAP_HUB_PATH[l]}`])
+  );
+  languages["x-default"] = `${site}${SAP_HUB_PATH.en}`;
+  return { canonical: `${site}${SAP_HUB_PATH[lang]}`, languages };
+}
+
 export function sapHubMetadata(lang: Locale): Metadata {
   const t = copy[lang];
   return {
     title: `${t.title} | CertifyQuiz`,
     description: t.description,
     robots: { index: true, follow: true },
+    alternates: sapHubAlternates(lang),
   };
 }

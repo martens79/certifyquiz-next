@@ -48,15 +48,8 @@ export function buildMeta(opts: {
     for (const [k, v] of Object.entries(opts.alternates)) {
       if (!v) continue;
 
-      // 🔧 Mappa chiavi brevi a locale completo
-      const hreflang =
-        k === "it" ? "it-IT" :
-        k === "en" ? "en-US" :
-        k === "fr" ? "fr-FR" :
-        k === "es" ? "es-ES" :
-        k; // x-default o altro invariato
-
-      langs[hreflang] = canonicalUrl(v);
+      // Codici di sola lingua (it, en, fr, es, x-default)
+      langs[k] = canonicalUrl(v);
     }
 
     // Aggiunge x-default se manca

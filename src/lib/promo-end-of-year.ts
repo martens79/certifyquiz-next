@@ -73,8 +73,8 @@ export function endOfYearMetadata(lang: Locale) {
     alternates: {
       canonical: SITE + END_OF_YEAR_PATH[lang],
       languages: {
-        "en-US": SITE + END_OF_YEAR_PATH.en, "it-IT": SITE + END_OF_YEAR_PATH.it,
-        "fr-FR": SITE + END_OF_YEAR_PATH.fr, "es-ES": SITE + END_OF_YEAR_PATH.es, "x-default": SITE + END_OF_YEAR_PATH.en,
+        en: SITE + END_OF_YEAR_PATH.en, it: SITE + END_OF_YEAR_PATH.it,
+        fr: SITE + END_OF_YEAR_PATH.fr, es: SITE + END_OF_YEAR_PATH.es, "x-default": SITE + END_OF_YEAR_PATH.en,
       },
     },
   };

@@ -174,7 +174,7 @@ test("canonical and hreflang use the same segment in every locale", () => {
   assert.equal(offensiveSecurityPath("it"), "/it/offensive-security");
   assert.equal(offensiveSecurityPath("fr"), "/fr/offensive-security");
   assert.equal(offensiveSecurityPath("es"), "/es/offensive-security");
-  assert.deepEqual(LANGS.map(toHreflang), ["it-IT", "en-US", "fr-FR", "es-ES"]);
+  assert.deepEqual(LANGS.map(toHreflang), ["it", "en", "fr", "es"]);
 
   const meta = read("src/features/offensive-path/metadata.ts");
   assert.match(meta, /canonical = `\$\{SITE\}\$\{offensiveSecurityPath\(lang\)\}`/);

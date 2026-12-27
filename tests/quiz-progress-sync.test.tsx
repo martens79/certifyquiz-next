@@ -6,6 +6,7 @@ import {
   clearPendingClose,
   closeServerProgress,
   readPendingClose,
+  resumesOnBlockSummary,
   savePendingClose,
 } from '../src/lib/quiz-progress-sync';
 
@@ -23,6 +24,22 @@ test('chunk splits into server-sized batches', () => {
   assert.deepEqual(chunk([], 200), []);
   const big = Array.from({ length: 450 }, (_, i) => i);
   assert.deepEqual(chunk(big, 200).map((c) => c.length), [200, 200, 50]);
+});
+
+test('resumesOnBlockSummary reopens the summary from either source, only on a block boundary', () => {
+  const local = (idx: number, blockPaused?: boolean) => ({ kind: 'local' as const, data: { idx, blockPaused } });
+  const db = (currentIndex: number, blockPaused?: boolean) => ({ kind: 'db' as const, data: { currentIndex, state: { blockPaused } } });
+  for (const source of [local, db]) {
+    assert.equal(resumesOnBlockSummary(source(10, true), 10), true);
+    assert.equal(resumesOnBlockSummary(source(20, true), 10), true);
+    assert.equal(resumesOnBlockSummary(source(10, false), 10), false);
+    assert.equal(resumesOnBlockSummary(source(10), 10), false, 'rows saved before this field resume on the question');
+    assert.equal(resumesOnBlockSummary(source(7, true), 10), false);
+    assert.equal(resumesOnBlockSummary(source(0, true), 10), false);
+    assert.equal(resumesOnBlockSummary(source(10, true), undefined), false);
+  }
+  assert.equal(resumesOnBlockSummary(null, 10), false);
+  assert.equal(resumesOnBlockSummary({ kind: 'db', data: { currentIndex: 10 } }, 10), false);
 });
 
 const args = { topicId: 85, lang: 'it', mode: 'training', seed: 11, rev: 42, qidsHash: 7 };

@@ -10,13 +10,15 @@ import ChristmasCheckout from "./ChristmasCheckout";
 export default function ChristmasCertCard({ lang, slug, name }: { lang: Locale; slug: string; name: string }) {
   const { campaign } = usePromoCampaign();
   const [has, setHas] = useState(false);
+  // `campaign` e' un oggetto nuovo a ogni controllo (30 s): dipendere da lui rileggeva le offerte ogni volta.
+  const active = !!campaign;
   useEffect(() => {
-    if (!campaign) return;
+    if (!active) return;
     let alive = true;
     apiFetch("/promo/christmas-2026/offers", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (alive) setHas(!!j?.offers?.some((o: { certificationSlug: string }) => o.certificationSlug === slug)); }).catch(() => {});
     return () => { alive = false; };
-  }, [campaign, slug]);
+  }, [active, slug]);
   if (!campaign || !has) return null;
   const t = COPY[lang];
   return (

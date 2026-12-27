@@ -126,7 +126,7 @@ export default function PremiumResourcesCta({
               metadata: premiumClickMetadata("certification_card"),
             });
           }}
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-amber-600"
+          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-amber-400"
         >
           {t.cta}
         </Link>

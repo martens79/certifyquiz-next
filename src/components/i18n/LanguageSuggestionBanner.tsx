@@ -52,6 +52,8 @@ export default function LanguageSuggestionBanner() {
   // La lingua resta sempre modificabile dall'header.
   const isHighIntentPage =
     pathname.includes("/quiz/") ||
+    // Mappa interattiva: il riquadro coprirebbe i nodi e il dettaglio aperto.
+    pathname.endsWith("/roadmap-networking") ||
     pathname === "/pricing" ||
     pathname.endsWith("/prezzi") ||
     pathname.endsWith("/prix") ||

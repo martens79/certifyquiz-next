@@ -15,6 +15,23 @@ export function adoptServerRev(current: number, serverRev: unknown): number {
   return typeof serverRev === 'number' && Number.isFinite(serverRev) ? Math.max(current, serverRev) : current;
 }
 
+/**
+ * La sessione salvata era ferma sul riepilogo di blocco? Il segnale sta nel
+ * salvataggio locale (`blockPaused`) o in quello del server (`state.blockPaused`).
+ * Vale solo se l'indice e' davvero su un confine di blocco: altrove il riepilogo
+ * non avrebbe senso. Le righe salvate prima di questo campo riprendono dalla domanda.
+ */
+export function resumesOnBlockSummary(
+  source: { kind: 'local' | 'db'; data: any } | null | undefined,
+  blockSize: number | null | undefined
+): boolean {
+  if (!source || !blockSize) return false;
+  const local = source.kind === 'local';
+  const index = Number((local ? source.data?.idx : source.data?.currentIndex) ?? 0);
+  const paused = local ? source.data?.blockPaused : source.data?.state?.blockPaused;
+  return paused === true && index > 0 && index % blockSize === 0;
+}
+
 /** Spezza una lista in blocchi di al piu' `size` elementi (il server valuta max 200 risposte per chiamata). */
 export function chunk<T>(items: readonly T[], size: number): T[][] {
   const out: T[][] = [];

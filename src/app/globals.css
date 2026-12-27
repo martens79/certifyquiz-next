@@ -134,6 +134,14 @@ html[data-twa="1"] a[data-twa-hide="1"] {
   .cq-update-dot::after { animation: none; }
 }
 
+/* Pagina Premium su smartphone: l'avviso cookie copriva in parte il pulsante di acquisto della barra fissa.
+   Finche' la barra c'e', l'avviso sta sopra (la barra e' alta circa 7rem con l'informativa sul recesso). */
+@media (max-width: 767px) {
+  body:has([data-sticky-cta]) [data-cq-notice] {
+    bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* La barra azioni del quiz sta in fondo allo schermo: dove il quiz e' dentro una
    pagina con la navigazione mobile (ripasso errori, valutazione del Review
    Module) la navigazione la coprirebbe, quindi si ritira finche' la barra c'e'. */

@@ -1,6 +1,7 @@
 // src/certifications/data/index.ts
 import type { CertificationData } from "../types";
 import { P1_LANDING_OVERRIDES } from "../editorial/p1-landing-overrides";
+import { SEO_META } from "../editorial/seo-meta";
 import { IDS_BY_SLUG } from "@/lib/cert-ids";
 export { IDS_BY_SLUG } from "@/lib/cert-ids";
 
@@ -150,6 +151,7 @@ export const CERTS: ReadonlyArray<CertificationData> = RAW_CERTS.map((c) => ({
   ...c,
   // Revisione editoriale 2026-10-04: sostituisce i campi indicati (vedi l'overlay).
   ...(P1_LANDING_OVERRIDES[c.slug] ?? {}),
+  ...(SEO_META[c.slug] ?? {}),
   id: IDS_BY_SLUG[c.slug] ?? undefined,
 }));
 

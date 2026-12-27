@@ -485,6 +485,35 @@ test.describe("PR2 · sessione persistente", () => {
     expect(await readHeader(page)).toMatchObject({ index: 11, answered: 2 });
   });
 
+  test("11b · checkpoint di blocco da registrato: il riepilogo torna anche se fa fede il server", async ({ page, context }) => {
+    const be = new FakeBackend({ user: { id: 42 }, serverProgress: true });
+    await be.seedBrowserSession(context);
+    await be.install(page);
+    await openQuiz(page, TOPIC_URL);
+    await answerFirst(page, 2);
+    await advanceTo(page, 10);
+    await page.getByRole("button", { name: /^Next/ }).first().click();
+    const resume = page.getByRole("button", { name: /Continue with the next/i });
+    await expect(resume).toBeVisible();
+    await expect.poll(() => be.progressRow?.state.blockPaused, { timeout: 15_000 }).toBe(true);
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(resume).toBeVisible({ timeout: 60_000 });
+
+    // altro dispositivo: nessun salvataggio locale, solo quello del server
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("cq:quiz")).forEach((k) => localStorage.removeItem(k)));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(resume).toBeVisible({ timeout: 60_000 });
+
+    // una volta proseguito, la ricarica non deve riportare indietro al riepilogo
+    await resume.click();
+    expect(await readHeader(page)).toMatchObject({ index: 11, answered: 2 });
+    await expect.poll(() => be.progressRow?.state.blockPaused, { timeout: 15_000 }).toBeUndefined();
+    await reloadQuiz(page);
+    await expect(resume).toHaveCount(0);
+    expect(await readHeader(page)).toMatchObject({ index: 11, answered: 2 });
+  });
+
   test("background + ritorno + reload nello stesso giro (scenario telefono fermo)", async ({ page, context }) => {
     const be = new FakeBackend({ user: { id: 42 } });
     await be.seedBrowserSession(context);

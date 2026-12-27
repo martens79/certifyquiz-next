@@ -7,6 +7,7 @@ import {
   isPostGateHardLocked,
   isPostGateLimitError,
   isWrongExplanationLocked,
+  resolvePostGateLock,
   shouldReportPostGateAnswer,
   shouldSendLegacyPostGateReport,
   shouldShowPremiumUpsell,
@@ -197,4 +198,12 @@ test("segnalazione legacy: solo con backend precedente, anche senza coorte, mai 
   assert.equal(shouldSendLegacyPostGateReport({ checked: { ...old, post_gate: { applicable: true } }, questionId: 5, gateQuestionId: null }), false);
   assert.equal(shouldSendLegacyPostGateReport({ checked: { explanation_access: { reason: "free_quota", consumed: true } }, questionId: 8, gateQuestionId: null }), false);
   assert.equal(shouldSendLegacyPostGateReport({ checked: null, questionId: 5, gateQuestionId: null }), false);
+});
+
+test('lo stato generale dell account non chiude il quiz finche la certificazione non e nota', () => {
+  assert.equal(resolvePostGateLock({ hardLocked: true }, null), false);
+  assert.equal(resolvePostGateLock({ hardLocked: true }, undefined), false);
+  assert.equal(resolvePostGateLock({ hardLocked: true }, 10), true, 'certificazione con limite: invariato');
+  assert.equal(resolvePostGateLock({ hardLocked: false }, 5), false, 'domande sempre gratuite');
+  assert.equal(resolvePostGateLock(null, 10), false);
 });

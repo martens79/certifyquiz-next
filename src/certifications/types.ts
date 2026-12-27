@@ -50,11 +50,15 @@ export type ExamBlueprint = Readonly<{
   officialSourceUrl: string;
   /** Pagina riepilogativa dell'esame, distinta dal documento dei topic. */
   officialExamPageUrl?: string | null;
+  /** Programma gia' pubblicato della versione successiva, durante il periodo di passaggio. */
+  nextVersionSourceName?: string;
+  nextVersionSourceUrl?: string;
   /** Data ISO (YYYY-MM-DD) dell'ultima verifica della fonte ufficiale. */
   lastVerifiedAt?: string | null;
   /** Nota informativa breve (es. requisito di un secondo esame a scelta,
-   *  o un cambio di programma già annunciato dall'ente). */
-  note?: string | null;
+   *  o un cambio di programma già annunciato dall'ente). Va localizzata: una stringa
+   *  semplice viene mostrata identica in tutte le lingue. */
+  note?: string | LocalizedText | null;
   /** Articolo del blog CertifyQuiz collegato a questa certificazione (es. guida alle domande d'esame). */
   relatedArticleUrl?: string | null;
   relatedArticleTitle?: string | null;

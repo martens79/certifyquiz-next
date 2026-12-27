@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { useAuth } from "@/components/auth/AuthProvider"; // <-- adatta se serve
+import { usePremiumSync } from "@/hooks/usePremiumSync";
 
 const COPY: Record<string, any> = {
   it: {
@@ -13,6 +12,9 @@ const COPY: Record<string, any> = {
     annualDesc: "Checkout completato. Verifica nel profilo lo stato confermato, l’eventuale prova gratuita e la data del prossimo addebito.",
     quiz: "Vai ai quiz",
     home: "Torna alla home",
+    syncIdle: "Sincronizzazione Premium...",
+    syncOk: "Premium sincronizzato ✅",
+    syncFail: "Attivazione ancora in corso. Ricarica la pagina tra poco.",
   },
   fr: {
     weeklyDesc: "Checkout terminé. Vérifiez dans votre profil le statut confirmé, l’éventuel essai gratuit et la date du prochain débit.",
@@ -21,6 +23,9 @@ const COPY: Record<string, any> = {
     annualDesc: "Checkout terminé. Vérifiez dans votre profil le statut confirmé, l’éventuel essai gratuit et la date du prochain débit.",
     quiz: "Aller aux quiz",
     home: "Retour à l’accueil",
+    syncIdle: "Synchronisation Premium...",
+    syncOk: "Premium synchronisé ✅",
+    syncFail: "Activation encore en cours. Rechargez la page dans un instant.",
   },
   es: {
     weeklyDesc: "Checkout completado. Comprueba en tu perfil el estado confirmado, la posible prueba gratuita y la fecha del próximo cobro.",
@@ -29,6 +34,9 @@ const COPY: Record<string, any> = {
     annualDesc: "Checkout completado. Comprueba en tu perfil el estado confirmado, la posible prueba gratuita y la fecha del próximo cobro.",
     quiz: "Ir a los quiz",
     home: "Volver al inicio",
+    syncIdle: "Sincronizando Premium...",
+    syncOk: "Premium sincronizado ✅",
+    syncFail: "La activación sigue en curso. Recarga la página en un momento.",
   },
 };
 
@@ -39,22 +47,7 @@ export default function PremiumSuccessLangPage() {
   const isWeekly = searchParams.get("plan") === "premium_weekly";
   const t = COPY[lang] ?? COPY.it;
 
-  const { refreshMe } = useAuth();
-  const [sync, setSync] = useState<"idle" | "ok" | "fail">("idle");
-
-  useEffect(() => {
-    (async () => {
-      try {
-        setSync("idle");
-        await refreshMe();
-        setSync("ok");
-      } catch {
-        setSync("fail");
-      }
-    })();
-  }, [refreshMe]);
-
-
+  const sync = usePremiumSync();
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-16 text-center">
@@ -62,9 +55,9 @@ export default function PremiumSuccessLangPage() {
       <p className="mt-4 text-gray-600">{isWeekly ? t.weeklyDesc : isMonthly ? t.monthlyDesc : t.annualDesc}</p>
 
       <p className="mt-6 text-sm text-gray-500">
-        {sync === "idle" && "Sincronizzazione Premium..."}
-        {sync === "ok" && "Premium sincronizzato ✅"}
-        {sync === "fail" && "Sync fallito. Prova a ricaricare la pagina."}
+        {sync === "idle" && t.syncIdle}
+        {sync === "ok" && t.syncOk}
+        {sync === "fail" && t.syncFail}
       </p>
 
       <div className="mt-10 flex flex-col gap-3">

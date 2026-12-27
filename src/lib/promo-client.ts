@@ -3,6 +3,7 @@
 // il countdown usa remainingMs del server meno il tempo trascorso in locale (monotono), mai l'orario del dispositivo.
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/auth";
+import { startVisibleInterval } from "@/lib/visible-interval";
 import { CHRISTMAS_CAMPAIGN, parseChristmasStatus, parseOfferPrice, type ChristmasPriceInfo, type LandingPhase, type PromoCampaign } from "@/lib/promo-christmas";
 
 const POLL_MS = 30000;
@@ -26,9 +27,9 @@ export function usePromoCampaign(): { campaign: PromoCampaign | null; loaded: bo
       finally { if (alive) setLoaded(true); }
     };
     void load();
-    const poll = setInterval(() => void load(), POLL_MS);
+    const stopPoll = startVisibleInterval(() => void load(), POLL_MS);
     const t = setInterval(() => setTick((x) => x + 1), 1000);
-    return () => { alive = false; clearInterval(poll); clearInterval(t); };
+    return () => { alive = false; stopPoll(); clearInterval(t); };
   }, []);
   void tick;
   const remainingMs = campaign ? Math.max(0, campaign.remainingMs - (performance.now() - fetchedAt.current)) : 0;

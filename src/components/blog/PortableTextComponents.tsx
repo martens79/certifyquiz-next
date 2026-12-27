@@ -22,6 +22,12 @@ function MarkdownBlock({ value }: { value: { children?: unknown[] } }) {
 
 export const portableTextComponents: PortableTextComponents = {
   block: {
+    // Il titolo della pagina e' gia' l'unico H1: un "Heading 1" scritto nel corpo diventa H2.
+    h1: ({ children }) => (
+      <h2 className="mt-10 mb-4 text-2xl font-bold text-gray-900">
+        {children}
+      </h2>
+    ),
     h2: ({ children }) => (
       <h2 className="mt-10 mb-4 text-2xl font-bold text-gray-900">
         {children}

@@ -22,10 +22,10 @@ for (const lang of ["it", "en", "fr", "es"] as const) {
 
 test("hreflang reciproco: stesso cluster in tutte le lingue, x-default EN root", () => {
   const expected = {
-    "it-IT": LIST.it,
-    "en-US": LIST.en,
-    "fr-FR": LIST.fr,
-    "es-ES": LIST.es,
+    it: LIST.it,
+    en: LIST.en,
+    fr: LIST.fr,
+    es: LIST.es,
     "x-default": LIST.en,
   };
   for (const lang of ["it", "en", "fr", "es"] as const) {

@@ -293,7 +293,7 @@ export default function HomeFeatureCarousel({ lang = "it" }: Props) {
         ))}
       </div>
 
-      <div className="mt-4 flex justify-center gap-2">
+      <div className="mt-3 flex justify-center">
         {slides.map((_, index) => (
           <button
             key={index}
@@ -308,10 +308,16 @@ export default function HomeFeatureCarousel({ lang = "it" }: Props) {
               },
               lang
             )}
-            className={`h-2.5 rounded-full transition-all ${
-              active === index ? "w-8 bg-blue-600" : "w-2.5 bg-slate-300"
-            }`}
-          />
+            aria-current={active === index ? "true" : undefined}
+            className="flex h-6 min-w-6 items-center justify-center"
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2.5 rounded-full transition-all ${
+                active === index ? "w-8 bg-blue-600" : "w-2.5 bg-slate-500"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </section>

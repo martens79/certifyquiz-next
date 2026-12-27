@@ -42,6 +42,7 @@ import SessionExpiredNotice, { useSessionExpired } from '@/components/auth/Sessi
 import {
   claimPostGateQuestionConsumption,
   isPostGateHardLocked,
+  resolvePostGateLock,
   shouldSendLegacyPostGateReport,
   shouldReportPostGateAnswer,
   isPostGateLimitError,
@@ -64,6 +65,7 @@ import DelayedSpinner from "./DelayedSpinner";
 import { withTimeout } from "@/lib/with-timeout";
 import { apiFetch as apiFetchReal } from "@/lib/auth";
 import {
+  resumesOnBlockSummary,
   adoptServerRev,
   chunk,
   clearPendingClose as clearPendingCloseReal,
@@ -633,7 +635,10 @@ useEffect(() => {
       if (typeof data.limit === "number") setWrongExpLimit(data.limit);
       if (data.experimentVariant) setExperimentVariant(data.experimentVariant);
       if (data.postGate) {
-        setPostGateHardLocked(!!data.postGate.hardLocked);
+        // Senza certificazione lo stato e' quello generale dell'account: non puo'
+        // chiudere il quiz, perche' alcune certificazioni (PEKIT Expert) hanno le
+        // domande sempre gratuite. Se il limite vale davvero, il server risponde 403.
+        setPostGateHardLocked(resolvePostGateLock(data.postGate, context?.certificationId));
         if (typeof data.postGate.used === "number") setPostGateUsed(data.postGate.used);
         if (typeof data.postGate.limit === "number") setPostGateLimit(data.postGate.limit);
       }
@@ -1428,15 +1433,8 @@ const openFeedback = () => {
 
         // Checkpoint di blocco: ripristinato solo se l'indice e' davvero su un
         // confine di blocco (altrimenti il riepilogo non avrebbe senso).
-        const restoredIdx = canRestore && source?.kind === 'local' ? Number(source.data.idx ?? 0) : 0;
         const restoredBlockPaused =
-          canRestore &&
-          source?.kind === 'local' &&
-          effectiveMode === 'training' &&
-          !!blockSize &&
-          !!source.data.blockPaused &&
-          restoredIdx > 0 &&
-          restoredIdx % blockSize === 0;
+          canRestore && effectiveMode === 'training' && resumesOnBlockSummary(source, blockSize);
 
         setFinished(false);
         setLastSummary(null);
@@ -1960,6 +1958,9 @@ clearProgress(`${storageScope}:assessment`);
           marked,
           reviewLater: Array.from(reviewLater),
           ...(poolTokenRef.current ? { poolToken: poolTokenRef.current } : {}),
+          // Riepilogo di blocco aperto: senza, un utente registrato che ricarica
+          // riparte dalla domanda successiva e il riepilogo va perso.
+          ...(effectiveMode === 'training' && blockPaused ? { blockPaused: true } : {}),
         },
         rev: revRef.current,
       };
@@ -2026,7 +2027,7 @@ clearProgress(`${storageScope}:assessment`);
       document.removeEventListener('visibilitychange', onHideDb);
       window.removeEventListener('pagehide', flushDb);
     };
-  }, [questions, marked, reviewLater, effectiveMode, idx, scopedKey, isLoggedIn, context?.topicId, lang, effectiveDuration]);
+  }, [questions, marked, reviewLater, effectiveMode, idx, blockPaused, scopedKey, isLoggedIn, context?.topicId, lang, effectiveDuration]);
 
   // Smontaggio (navigazione client-side verso un'altra pagina): se c'e' una PUT
   // armata dal debounce la si invia ora, con keepalive. Le altre uscite (chiusura
@@ -4359,7 +4360,7 @@ return (
 
           <button
             type="button"
-            className={`order-3 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 leading-tight rounded-lg bg-emerald-500 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed sm:order-none sm:min-h-0 sm:min-w-[auto] sm:w-full sm:flex-initial sm:px-4 sm:py-2 sm:leading-normal ${
+            className={`order-3 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 leading-tight rounded-lg bg-emerald-700 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed sm:order-none sm:min-h-0 sm:min-w-[auto] sm:w-full sm:flex-initial sm:px-4 sm:py-2 sm:leading-normal ${
               !canGoNext && (isTestLike || idx === questions.length - 1) ? 'hidden sm:block' : ''
             }`}
             onClick={next}
@@ -4428,7 +4429,7 @@ return (
           {blockReview ? null : isTestLike ? (
             <button
               type="button"
-              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-red-500 text-sm font-semibold leading-tight sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
+              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-red-600 text-sm font-semibold leading-tight sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
               onClick={() => doFinish(false)}
             >
               {isAssessment
@@ -4444,7 +4445,7 @@ return (
           ) : idx === questions.length - 1 ? (
             <button
               type="button"
-              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-emerald-500 text-sm font-semibold leading-tight text-white sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
+              className="order-4 min-h-11 min-w-0 flex-1 basis-0 px-1 py-1 rounded-lg bg-emerald-700 text-sm font-semibold leading-tight text-white sm:order-none sm:min-h-0 sm:flex-none sm:basis-auto sm:px-3 sm:py-2 sm:leading-normal"
               onClick={() => doFinish(false)}
             >
               {lang === "it"

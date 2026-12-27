@@ -105,7 +105,7 @@ export async function generateMetadata(
   const lang: Lang = ALL.includes(raw) ? raw : "it";
 
   const languages = Object.fromEntries(
-    ALL.map((l) => [hreflang(l), `${SITE}${PATH_BY_LANG[l]}`])
+    ALL.map((l) => [l, `${SITE}${PATH_BY_LANG[l]}`])
   );
   if (!("x-default" in languages)) {
     (languages as Record<string, string>)["x-default"] = `${SITE}${PATH_BY_LANG.en}`;
@@ -176,7 +176,7 @@ export default async function TermsPage(
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
           <a className="underline" href={`/${lang}/privacy`}>Privacy Policy</a>
           <span>·</span>
-          <a className="underline" href={`/${lang}/cookie`}>Cookie Policy</a>
+          <a className="underline" href={lang === "en" ? "/cookies" : `/${lang}/cookie`}>Cookie Policy</a>
           <span>·</span>
           <a
   className="underline"

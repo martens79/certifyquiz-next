@@ -8,6 +8,9 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 
 const BASE = process.env.E2E_BASE_URL || "http://localhost:3105";
 const TOKEN = "test-token-not-real";
+// In una build di produzione il service worker intercetta le chiamate e aggira page.route:
+// qui si prova la pagina, non il service worker.
+test.use({ serviceWorkers: "block" });
 const USER = { id: 4242, username: "e2e", email: "e2e@example.test", role: "user", premium: false, trial: false };
 const STRIPE_URL = "https://checkout.stripe.test/c/pay/cs_test_stub";
 
@@ -91,6 +94,9 @@ async function setup(
       return json(route, 200, { url: STRIPE_URL, sessionId: "cs_test_stub" });
     }
     if (method === "GET" && path === "/packages/certifications") return json(route, 200, []);
+    // Banner promozionale e avvisi di aggiornamento: nessuno attivo.
+    if (method === "GET" && path === "/promo/active") return json(route, 200, { success: true, campaign: null, serverNow: Date.now() });
+    if (method === "GET" && path === "/content-updates") return json(route, 200, { items: [] });
     if (path === "/me/explanation-status") return json(route, 200, { used: 0, limit: 10, unlimited: false });
     if (method === "GET" && /^\/(notifications|push|analytics)/.test(path)) return json(route, 200, {});
     state.unmocked.push(`${method} ${path}`);

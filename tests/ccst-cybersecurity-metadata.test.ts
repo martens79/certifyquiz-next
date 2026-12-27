@@ -86,10 +86,10 @@ for (const lang of ["it", "fr", "es"] as const) {
     assert.equal(metadata.alternates?.canonical, `https://www.certifyquiz.com${canonicalPaths[lang]}`);
     assert.deepEqual(metadata.robots, { index: true, follow: true });
     assert.deepEqual(metadata.alternates?.languages, {
-      "it-IT": `https://www.certifyquiz.com${canonicalPaths.it}`,
-      "en-US": `https://www.certifyquiz.com${canonicalPaths.en}`,
-      "fr-FR": `https://www.certifyquiz.com${canonicalPaths.fr}`,
-      "es-ES": `https://www.certifyquiz.com${canonicalPaths.es}`,
+      it: `https://www.certifyquiz.com${canonicalPaths.it}`,
+      en: `https://www.certifyquiz.com${canonicalPaths.en}`,
+      fr: `https://www.certifyquiz.com${canonicalPaths.fr}`,
+      es: `https://www.certifyquiz.com${canonicalPaths.es}`,
       "x-default": `https://www.certifyquiz.com${canonicalPaths.en}`,
     });
   });

@@ -38,6 +38,13 @@ function tLabel(lang: Locale, key: ItemKey) {
  * ✅ Standard: tutte le pagine pubbliche sono sotto /{lang}/...
  * (EN incluso)
  */
+const NAV_LABEL: Record<Locale, string> = {
+  it: "Navigazione principale",
+  en: "Main navigation",
+  fr: "Navigation principale",
+  es: "Navegación principal",
+};
+
 function publicHref(lang: Locale, path: string) {
   return withLang(lang, path);
 }
@@ -189,7 +196,7 @@ export default function MobileBottomNav({
   return (
     <nav
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t bg-white/95 backdrop-blur supports-backdrop-filter:bg-white/80 pb-[env(safe-area-inset-bottom)]"
-      aria-label="Bottom navigation"
+      aria-label={NAV_LABEL[lang]}
     >
       <div className="mx-auto max-w-6xl px-2">
         <div className="flex h-14 items-center justify-around">

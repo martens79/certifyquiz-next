@@ -258,9 +258,9 @@ export default function ExamBlueprintCard({
         <DomainList domains={blueprint.domains} noWeightsLabel={t.noWeights} />
       )}
 
-      {blueprint.note && (
+      {(typeof blueprint.note === "string" ? blueprint.note : blueprint.note?.[lang]) && (
         <p className="mt-3 rounded-lg bg-blue-100/70 p-2.5 text-xs leading-5 text-blue-900">
-          {blueprint.note}
+          {typeof blueprint.note === "string" ? blueprint.note : blueprint.note?.[lang]}
         </p>
       )}
 
@@ -277,6 +277,19 @@ export default function ExamBlueprintCard({
             <span className="sr-only"> ({t.external})</span>
           </a>
         </p>
+        {blueprint.nextVersionSourceUrl && (
+          <p className="mt-1">
+            <a
+              href={blueprint.nextVersionSourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900"
+            >
+              {blueprint.nextVersionSourceName ?? blueprint.nextVersionSourceUrl} <span aria-hidden="true">↗</span>
+              <span className="sr-only"> ({t.external})</span>
+            </a>
+          </p>
+        )}
         {blueprint.officialExamPageUrl && (
           <p className="mt-1">
             <a

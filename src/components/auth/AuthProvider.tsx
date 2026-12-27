@@ -2,6 +2,7 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -78,7 +79,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const didInit = useRef(false);
   const refreshInFlight = useRef<Promise<void> | null>(null);
 
-  const refreshMe = async () => {
+  // Identita' stabile: usa solo ref, setter e funzioni di modulo. Se cambiasse a ogni aggiornamento dell'utente, chi la mette
+  // fra le dipendenze di un effetto (pagina di conferma Premium) richiamerebbe /auth/me senza fine, fino al 429.
+  const refreshMe = useCallback(async () => {
     if (refreshInFlight.current) return refreshInFlight.current;
 
     refreshInFlight.current = (async () => {
@@ -148,7 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })();
 
     return refreshInFlight.current;
-  };
+  }, []);
 
   // ✅ bootstrap una sola volta
   useEffect(() => onAuthBoundaryChange(() => {
@@ -237,7 +240,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       premiumLocked,
       refreshMe,
     };
-  }, [token, user, loading]);
+  }, [token, user, loading, refreshMe]);
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

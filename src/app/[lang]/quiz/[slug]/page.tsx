@@ -376,9 +376,7 @@ const { title, description } = priorityQuizSeo(L, resolvedSlug, certName);
 
   const languages: Record<string, string> = {};
   for (const loc of locales as readonly Locale[]) {
-    const localeKey =
-      loc === "it" ? "it-IT" : loc === "en" ? "en-US" : loc === "fr" ? "fr-FR" : "es-ES";
-    languages[localeKey] = `${SITE}${quizCertPath(loc as Locale, resolvedSlug)}`;
+    languages[loc] = `${SITE}${quizCertPath(loc as Locale, resolvedSlug)}`;
   }
   languages["x-default"] = `${SITE}${quizCertPath("en", resolvedSlug)}`;
 

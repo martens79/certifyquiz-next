@@ -1,3 +1,4 @@
+import { blogIndexPath, toHreflang } from "@/lib/paths";
 import { sanityClient } from "@/lib/sanity.client";
 import { articlesPageByLang, articlesCountByLang } from "@/lib/sanity.queries";
 import { notFound } from "next/navigation";
@@ -50,9 +51,17 @@ export async function generateMetadata({ params, searchParams }: {
   const page = getPage((await searchParams) ?? {});
   const base = lang === "en" ? `${SITE}/blog` : `${SITE}/${lang}/blog`;
   const canonical = page > 1 ? `${base}?page=${page}` : base;
+  // Solo la prima pagina ha un equivalente nelle altre lingue: il numero di articoli e' diverso.
+  const languages =
+    page === 1
+      ? {
+          ...Object.fromEntries((["it", "en", "fr", "es"] as const).map((l) => [toHreflang(l), `${SITE}${blogIndexPath(l)}`])),
+          "x-default": `${SITE}${blogIndexPath("en")}`,
+        }
+      : undefined;
   return {
     ...BLOG_METADATA[lang],
-    alternates: { canonical },
+    alternates: { canonical, languages },
   };
 }
 

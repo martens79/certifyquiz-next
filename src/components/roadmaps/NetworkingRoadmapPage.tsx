@@ -6,7 +6,7 @@ import RoadmapStepCard from "@/components/roadmaps/RoadmapStepCard";
 type RoadmapQuizSlug = string;
 type RoadmapCertSlug = string;
 
-const PATH_SUMMARY: Record<Locale, { label: string; steps: Array<{ label: string; slug: string }> }> = {
+export const PATH_SUMMARY: Record<Locale, { label: string; steps: Array<{ label: string; slug: string }> }> = {
   en: { label: "Recommended network engineer roadmap", steps: [
     { label: "Networking Foundations", slug: "networking-foundations" },
     { label: "CCST Networking", slug: "cisco-ccst-networking" },
@@ -204,7 +204,7 @@ export default function NetworkingRoadmapPage({
     </main>
   );
 }
-const CONTENT: Record<
+export const CONTENT: Record<
   Locale,
   {
     title: string;
@@ -253,7 +253,7 @@ const CONTENT: Record<
   }
 > = {
   en: {
-    title: "Networking Certification Roadmap 2026",
+    title: "Networking Certification Roadmap",
     subtitle: "From basic networking to real infrastructure skills",
     intro:
       "Networking is the foundation behind cloud, cybersecurity, systems, DevOps, and almost every modern IT role. This roadmap gives you a realistic path: first understand how networks work, then build troubleshooting skills, then move into CCNA-level operations and finally specialize.",
@@ -439,7 +439,7 @@ const CONTENT: Record<
   },
 
   it: {
-    title: "Roadmap Certificazioni Networking 2026",
+    title: "Roadmap Certificazioni Networking",
     subtitle: "Dalle basi di rete a competenze infrastrutturali reali",
     intro:
       "Il networking è la base di cloud, cybersecurity, sistemi, DevOps e quasi ogni ruolo IT moderno. Questa roadmap ti dà un percorso realistico: prima capisci come funzionano le reti, poi sviluppi troubleshooting, poi passi al livello operativo CCNA e infine scegli una specializzazione.",
@@ -625,7 +625,7 @@ const CONTENT: Record<
   },
 
   es: {
-    title: "Ruta de Certificaciones Networking 2026",
+    title: "Ruta de Certificaciones Networking",
     subtitle: "De fundamentos de red a habilidades reales de infraestructura",
     intro:
       "El networking es la base de cloud, ciberseguridad, sistemas, DevOps y casi cualquier rol IT moderno. Esta ruta te da un camino realista: primero entender cómo funcionan las redes, luego desarrollar troubleshooting, después pasar al nivel operativo de CCNA y finalmente especializarte.",
@@ -811,7 +811,7 @@ const CONTENT: Record<
   },
 
   fr: {
-    title: "Parcours Certifications Networking 2026",
+    title: "Parcours Certifications Networking",
     subtitle: "Des bases réseau aux vraies compétences infrastructure",
     intro:
       "Le networking est la base du cloud, de la cybersécurité, des systèmes, du DevOps et de presque tous les rôles IT modernes. Ce parcours vous donne une voie réaliste : comprendre d’abord comment fonctionnent les réseaux, développer le troubleshooting, passer ensuite au niveau opérationnel CCNA, puis vous spécialiser.",
