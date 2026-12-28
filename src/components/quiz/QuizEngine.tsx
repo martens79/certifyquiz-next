@@ -91,6 +91,7 @@ import {
 // ✅ (opzionale) box upsell solo in punti consentiti (fine quiz)
 // Se non ce l’hai ancora, commenta import + uso.
 import PremiumTeaserBox from '@/components/premium/PremiumTeaserBox';
+import ChristmasGateOffer from '@/components/promo/ChristmasGateOffer';
 
 
 import RegistrationGate from '@/components/quiz/RegistrationGate';
@@ -2948,6 +2949,9 @@ const submitAssessmentReport = async () => {
               ? 'Pasar a Premium'
               : 'Go Premium'}
           </Link>
+          {!previewCheckAnswer && !disableTelemetry && isLoggedIn && showPremiumUpsell && (
+            <ChristmasGateOffer lang={lang} slug={context?.certificationSlug} source="post_gate_quiz_limit" />
+          )}
         </div>
       </div>
     </div>
@@ -4256,6 +4260,9 @@ return (
                 : 'Go Premium'}
             </Link>
           </div>
+          {!previewCheckAnswer && !disableTelemetry && isLoggedIn && showPremiumUpsell && (
+            <ChristmasGateOffer lang={lang} slug={context?.certificationSlug} source="locked_wrong_explanation" />
+          )}
         </div>
       );
     }
