@@ -49,7 +49,8 @@
       "release/dp900": false,
       "release/ai103": false,
       "release/acsp-dolphin": false,
-      "fix/christmas-final-conversion-20261228": false
+      "fix/christmas-final-conversion-20261228": false,
+      "fix/business-landing-noindex-20261230": false
     }
   }
 }

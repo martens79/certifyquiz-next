@@ -98,7 +98,9 @@ export function middleware(req: NextRequest) {
   if (/^\/(?:(?:it|en|fr|es)\/)?business(?:\/|$)/.test(pathname)) {
     const response=withLangCookie(NextResponse.next(),detectLocaleFromPath(pathname));
     response.headers.set('Referrer-Policy','no-referrer');
-    response.headers.set('X-Robots-Tag','noindex, nofollow');
+    // `/business` (EN) e' la landing pubblica per le aziende: l'indicizzazione la decide la pagina, che con l'app aperta resta noindex.
+    // Tutto il resto (/business/..., /it/business, ...) e' area privata.
+    if (!/^\/business\/?$/.test(pathname)) response.headers.set('X-Robots-Tag','noindex, nofollow');
     return response;
   }
 
