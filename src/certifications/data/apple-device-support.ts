@@ -1,6 +1,6 @@
-// First independent teaching release. Apple's course pages re-read on 2026-11-15:
-// the exam is now based on iOS/iPadOS/macOS 27 (English first; localised editions announced
-// by Apple for 2027-01-28). Production identity: certification 74, topics 499–507.
+// iOS 27 / macOS 27 edition. Apple's sup020 and sup030 pages re-read live on 2026-12-23:
+// exam based on iOS/iPadOS/macOS 27, about 80 questions, 120 minutes, 75% to pass
+// (localised editions announced by Apple for 2027-01-28). Production identity: certification 74, topics 499–507.
 // No exam code is asserted and no question count is hardcoded here: counts come from the API.
 // Indexing requires verified inventory in each locale.
 
@@ -20,11 +20,23 @@ const AppleDeviceSupport: CertificationData = {
     es: "Apple Device Support (ACSP)",
   },
   level: { it: "Help desk livello 1 e 2", en: "Level 1 and 2 help desk", fr: "Help desk niveaux 1 et 2", es: "Help desk niveles 1 y 2" },
+  metaTitle: {
+    it: "Apple Device Support (ACSP): quiz e simulazione iOS 27",
+    en: "Apple Device Support (ACSP): practice quiz and mock exam",
+    fr: "Apple Device Support (ACSP) : quiz et examen blanc iOS 27",
+    es: "Apple Device Support (ACSP): quiz y simulacro iOS 27",
+  },
+  metaDescription: {
+    it: "Preparati ad Apple Device Support su iOS 27 e macOS 27: quiz con spiegazioni, ripassi per argomento e simulazione da 120 minuti. Materiale originale.",
+    en: "Prepare for Apple Device Support on iOS 27 and macOS 27: quizzes with explanations, topic reviews and a 120-minute mock exam. Original material.",
+    fr: "Préparez Apple Device Support sur iOS 27 et macOS 27 : quiz avec explications, révisions par sujet et examen blanc de 120 minutes. Contenu original.",
+    es: "Prepara Apple Device Support con iOS 27 y macOS 27: quizzes con explicaciones, repasos por tema y simulacro de 120 minutos. Material original.",
+  },
   description: {
-    it: "Primo pacchetto didattico indipendente per Apple Device Support: domande originali distribuite nei nove topic, con spiegazioni e ripassi in EN/IT/FR/ES. Esercitati nell'assistenza a iPhone, iPad e Mac; integra il corso Apple e la pratica su dispositivi.",
-    en: "First independent teaching package for Apple Device Support: original questions across nine topics, with explanations and study reviews in EN/IT/FR/ES. Practise supporting iPhone, iPad and Mac alongside Apple's course and hands-on work.",
-    fr: "Premier package pédagogique indépendant pour Apple Device Support : questions originales réparties sur neuf sujets, avec explications et révisions en EN/IT/FR/ES. Entraînez-vous au support d'iPhone, d'iPad et de Mac avec le cours Apple et la pratique.",
-    es: "Primer paquete didáctico independiente para Apple Device Support: preguntas originales distribuidas entre nueve temas, con explicaciones y repasos en EN/IT/FR/ES. Practica soporte de iPhone, iPad y Mac junto al curso Apple y trabajo práctico.",
+    it: "Preparazione indipendente ad Apple Device Support su iOS 27, iPadOS 27 e macOS 27: domande originali nei nove argomenti del corso, spiegazioni, ripassi e simulazione d'esame in italiano, inglese, francese e spagnolo. Integra il corso Apple e la pratica sui dispositivi.",
+    en: "Independent preparation for Apple Device Support on iOS 27, iPadOS 27 and macOS 27: original questions across the nine course topics, explanations, study reviews and a mock exam in English, Italian, French and Spanish. Use it alongside Apple's course and hands-on practice.",
+    fr: "Préparation indépendante à Apple Device Support sur iOS 27, iPadOS 27 et macOS 27 : questions originales sur les neuf sujets du cours, explications, révisions et examen blanc en français, anglais, italien et espagnol. À utiliser avec le cours Apple et la pratique.",
+    es: "Preparación independiente para Apple Device Support con iOS 27, iPadOS 27 y macOS 27: preguntas originales de los nueve temas del curso, explicaciones, repasos y simulacro de examen en español, inglés, italiano y francés. Complementa el curso de Apple y la práctica.",
   },
   examBlueprint: {
     examName: "Apple Device Support Exam",
@@ -32,7 +44,7 @@ const AppleDeviceSupport: CertificationData = {
     officialSourceName: "Apple Professional Training — Preparing for the Exam",
     officialSourceUrl: "https://it-training.apple.com/support/tutorials/course/sup020/",
     officialExamPageUrl: "https://it-training.apple.com/support/tutorials/course/sup030/",
-    lastVerifiedAt: "2026-11-15",
+    lastVerifiedAt: "2026-12-23",
     domains: [],
   },
 
@@ -169,27 +181,49 @@ const AppleDeviceSupport: CertificationData = {
     guideSections: {
       en: [
         { title: "Who this is for and prerequisites", paragraphs: ["For help desk technicians supporting Apple devices in an organisation. Start with basic iPhone, iPad and Mac use and IT knowledge. Practise on authorised devices; verify backups before recovery exercises."] },
-        { title: "What this first release contains", paragraphs: ["Nine topics follow the current Apple course: foundations; management and identities; iPhone/iPad and Mac recovery; updates, storage and Continuity; networks; privacy and security; diagnostics. The topics contain original single-answer questions with four options, explanations and a study review in all four languages. Translations are versions of the same questions, not additional questions. The quiz card shows the current number of available questions. Review access follows CertifyQuiz's existing free and premium rules."] },
-        { title: "How to study", paragraphs: ["Read a topic review, perform the practical workflow and answer its quiz. Use mixed training to connect topics, then revisit errors and official resources."] },
-        { title: "Current official exam", paragraphs: ["Apple's current preparation article bases the exam on iOS 27, iPadOS 27 and macOS 27; the updated course and exam are available in English, and Apple has announced localised versions for 28 January 2027. Our questions follow the previous edition (iOS 26, iPadOS 26 and macOS Tahoe), so rely on Apple's current objectives. Passing the Apple Device Support Exam earns the Apple Certified Support Professional badge. Check Apple's current objectives and registration information before booking."] },
+        { title: "What you will find", paragraphs: ["Nine topics follow the current Apple course: foundations; management and identities; iPhone/iPad and Mac recovery; updates, storage and Continuity; networks; privacy and security; diagnostics. Each topic has original single-answer questions with four options, explanations and a study review in all four languages. A mock exam and a short initial assessment covering all nine topics help you see where you stand. The quiz card shows the current number of available questions. Access follows CertifyQuiz's existing free and premium rules."] },
+        { title: "How to study", paragraphs: ["Start with the initial assessment, read the review of your weakest topics, perform the practical workflow and answer their quizzes. Use mixed training to connect topics, then take the mock exam and revisit errors and official resources."] },
+        { title: "Current official exam", paragraphs: ["The exam is based on iOS 27, iPadOS 27 and macOS 27. According to Apple it has about 80 scored questions, lasts 120 minutes and requires 75 percent to pass; it uses both single-select and multiple-select questions, while ours are single-answer. The course and exam are available in English, and Apple has announced localised versions for 28 January 2027: until then, some interface names in our translations may differ from Apple's final wording. Passing the Apple Device Support Exam earns the Apple Certified Support Professional badge. This is original material, not an exam dump. Check Apple's current objectives and registration information before booking."] },
       ],
       it: [
         { title: "Destinatari e prerequisiti", paragraphs: ["Per tecnici help desk che assistono dispositivi Apple in un'organizzazione. Parti dall'uso di base di iPhone, iPad e Mac e da conoscenze IT. Esercitati su dispositivi autorizzati e verifica i backup prima degli esercizi di recupero."] },
-        { title: "Contenuto del primo rilascio", paragraphs: ["Nove topic seguono il corso Apple attuale: fondamenti; gestione e identità; recupero iPhone/iPad e Mac; aggiornamenti, spazio e Continuity; reti; privacy e sicurezza; diagnostica. I topic contengono domande originali a risposta singola con quattro opzioni, spiegazioni e un ripasso nelle quattro lingue. Le traduzioni sono versioni delle stesse domande, non domande aggiuntive. La scheda quiz mostra il numero attuale di domande disponibili. L'accesso ai ripassi segue le regole gratuite e premium esistenti di CertifyQuiz."] },
-        { title: "Modalità di studio", paragraphs: ["Leggi il ripasso, esegui la procedura pratica e affronta il quiz del topic. Usa l'allenamento misto per collegare gli argomenti, poi rivedi errori e fonti ufficiali."] },
-        { title: "Esame ufficiale attuale", paragraphs: ["L'articolo Apple attuale basa l'esame su iOS 27, iPadOS 27 e macOS 27; corso ed esame aggiornati sono disponibili in inglese e Apple ha annunciato le versioni localizzate per il 28 gennaio 2027. Le nostre domande seguono l'edizione precedente (iOS 26, iPadOS 26 e macOS Tahoe): fai riferimento agli obiettivi Apple attuali. Superare Apple Device Support Exam assegna il badge Apple Certified Support Professional. Verifica obiettivi e registrazione ufficiali prima di prenotare."] },
+        { title: "Che cosa trovi", paragraphs: ["Nove argomenti seguono il corso Apple attuale: fondamenti; gestione e identità; recupero iPhone/iPad e Mac; aggiornamenti, spazio e Continuity; reti; privacy e sicurezza; diagnostica. Ogni argomento ha domande originali a risposta singola con quattro opzioni, spiegazioni e un ripasso nelle quattro lingue. Una simulazione d'esame e un breve assessment iniziale su tutti e nove gli argomenti ti aiutano a capire a che punto sei. La scheda quiz mostra il numero attuale di domande disponibili. L'accesso segue le regole gratuite e premium esistenti di CertifyQuiz."] },
+        { title: "Modalità di studio", paragraphs: ["Parti dall'assessment iniziale, leggi il ripasso degli argomenti più deboli, esegui la procedura pratica e affronta i relativi quiz. Usa l'allenamento misto per collegare gli argomenti, poi prova la simulazione e rivedi errori e fonti ufficiali."] },
+        { title: "Esame ufficiale attuale", paragraphs: ["L'esame si basa su iOS 27, iPadOS 27 e macOS 27. Secondo Apple ha circa 80 domande valutate, dura 120 minuti e richiede il 75%; usa domande a risposta singola e a risposta multipla, mentre le nostre sono a risposta singola. Corso ed esame sono disponibili in inglese e Apple ha annunciato le versioni localizzate per il 28 gennaio 2027: fino ad allora alcuni nomi dell'interfaccia nelle nostre traduzioni potrebbero differire da quelli definitivi. Superare Apple Device Support Exam assegna il badge Apple Certified Support Professional. Il materiale è originale, non è un dump d'esame. Verifica obiettivi e registrazione ufficiali prima di prenotare."] },
       ],
       fr: [
         { title: "Public et prérequis", paragraphs: ["Pour les techniciens help desk qui assistent des appareils Apple en organisation. Commencez avec l'usage de base d'iPhone, d'iPad et de Mac et des connaissances IT. Pratiquez sur des appareils autorisés et vérifiez les sauvegardes avant récupération."] },
-        { title: "Contenu du premier lancement", paragraphs: ["Neuf sujets suivent le cours Apple actuel : fondamentaux ; gestion et identités ; récupération iPhone/iPad et Mac ; mises à jour, stockage et Continuity ; réseaux ; confidentialité et sécurité ; diagnostic. Les sujets proposent des questions originales à réponse unique, quatre options, des explications et une révision dans les quatre langues. Les traductions sont des versions des mêmes questions, pas des questions supplémentaires. La fiche du quiz indique le nombre actuel de questions disponibles. Les révisions suivent les règles gratuites et premium existantes de CertifyQuiz."] },
-        { title: "Méthode d'étude", paragraphs: ["Lisez la révision, réalisez la procédure puis répondez au quiz du sujet. Reliez les sujets avec l'entraînement mixte et revoyez erreurs et sources officielles."] },
-        { title: "Examen officiel actuel", paragraphs: ["L'article Apple actuel base l'examen sur iOS 27, iPadOS 27 et macOS 27 ; le cours et l'examen mis à jour sont disponibles en anglais et Apple a annoncé des versions localisées pour le 28 janvier 2027. Nos questions suivent l'édition précédente (iOS 26, iPadOS 26 et macOS Tahoe) : fiez-vous aux objectifs Apple actuels. Réussir Apple Device Support Exam attribue le badge Apple Certified Support Professional. Vérifiez objectifs et inscription officiels avant réservation."] },
+        { title: "Ce que vous trouverez", paragraphs: ["Neuf sujets suivent le cours Apple actuel : fondamentaux ; gestion et identités ; récupération iPhone/iPad et Mac ; mises à jour, stockage et Continuity ; réseaux ; confidentialité et sécurité ; diagnostic. Chaque sujet propose des questions originales à réponse unique, quatre options, des explications et une révision dans les quatre langues. Un examen blanc et une courte évaluation initiale sur les neuf sujets vous aident à situer votre niveau. La fiche du quiz indique le nombre actuel de questions disponibles. L'accès suit les règles gratuites et premium existantes de CertifyQuiz."] },
+        { title: "Méthode d'étude", paragraphs: ["Commencez par l'évaluation initiale, lisez la révision de vos sujets les plus faibles, réalisez la procédure puis répondez aux quiz correspondants. Reliez les sujets avec l'entraînement mixte, passez l'examen blanc et revoyez erreurs et sources officielles."] },
+        { title: "Examen officiel actuel", paragraphs: ["L'examen est basé sur iOS 27, iPadOS 27 et macOS 27. Selon Apple, il compte environ 80 questions notées, dure 120 minutes et exige 75 % ; il utilise des questions à réponse unique et à réponses multiples, alors que les nôtres sont à réponse unique. Le cours et l'examen sont disponibles en anglais et Apple a annoncé des versions localisées pour le 28 janvier 2027 : d'ici là, certains noms d'interface de nos traductions peuvent différer de la version définitive. Réussir Apple Device Support Exam attribue le badge Apple Certified Support Professional. Ce contenu est original, ce n'est pas un dump d'examen. Vérifiez objectifs et inscription officiels avant réservation."] },
       ],
       es: [
         { title: "Destinatarios y requisitos previos", paragraphs: ["Para técnicos help desk que asisten dispositivos Apple en organizaciones. Parte del uso básico de iPhone, iPad y Mac y conocimientos IT. Practica en dispositivos autorizados y verifica copias antes de ejercicios de recuperación."] },
-        { title: "Contenido del primer lanzamiento", paragraphs: ["Nueve temas siguen el curso Apple actual: fundamentos; gestión e identidades; recuperación iPhone/iPad y Mac; actualizaciones, espacio y Continuity; redes; privacidad y seguridad; diagnóstico. Los temas contienen preguntas originales de respuesta única con cuatro opciones, explicaciones y un repaso en los cuatro idiomas. Las traducciones son versiones de las mismas preguntas, no preguntas adicionales. La tarjeta del quiz muestra el número actual de preguntas disponibles. Los repasos siguen las reglas gratuitas y premium existentes de CertifyQuiz."] },
-        { title: "Cómo estudiar", paragraphs: ["Lee el repaso, realiza el procedimiento y responde al quiz del tema. Relaciona temas con entrenamiento mixto y revisa errores y fuentes oficiales."] },
-        { title: "Examen oficial actual", paragraphs: ["El artículo Apple actual basa el examen en iOS 27, iPadOS 27 y macOS 27; el curso y el examen actualizados están disponibles en inglés y Apple ha anunciado versiones localizadas para el 28 de enero de 2027. Nuestras preguntas siguen la edición anterior (iOS 26, iPadOS 26 y macOS Tahoe): guíate por los objetivos actuales de Apple. Aprobar Apple Device Support Exam otorga la insignia Apple Certified Support Professional. Comprueba objetivos e inscripción oficiales antes de reservar."] },
+        { title: "Qué encontrarás", paragraphs: ["Nueve temas siguen el curso Apple actual: fundamentos; gestión e identidades; recuperación iPhone/iPad y Mac; actualizaciones, espacio y Continuity; redes; privacidad y seguridad; diagnóstico. Cada tema tiene preguntas originales de respuesta única con cuatro opciones, explicaciones y un repaso en los cuatro idiomas. Un simulacro de examen y una breve evaluación inicial sobre los nueve temas te ayudan a saber en qué punto estás. La tarjeta del quiz muestra el número actual de preguntas disponibles. El acceso sigue las reglas gratuitas y premium existentes de CertifyQuiz."] },
+        { title: "Cómo estudiar", paragraphs: ["Empieza por la evaluación inicial, lee el repaso de tus temas más débiles, realiza el procedimiento y responde a sus quizzes. Relaciona temas con el entrenamiento mixto, haz el simulacro y revisa errores y fuentes oficiales."] },
+        { title: "Examen oficial actual", paragraphs: ["El examen se basa en iOS 27, iPadOS 27 y macOS 27. Según Apple, tiene unas 80 preguntas puntuadas, dura 120 minutos y exige un 75 %; usa preguntas de respuesta única y múltiple, mientras que las nuestras son de respuesta única. El curso y el examen están disponibles en inglés y Apple ha anunciado versiones localizadas para el 28 de enero de 2027: hasta entonces, algunos nombres de la interfaz en nuestras traducciones pueden diferir de los definitivos. Aprobar Apple Device Support Exam otorga la insignia Apple Certified Support Professional. El material es original, no es un dump de examen. Comprueba objetivos e inscripción oficiales antes de reservar."] },
+      ],
+    },
+    faq: {
+      it: [
+        { q: "A chi serve Apple Device Support?", a: "A tecnici di supporto e help desk che assistono utenti di iPhone, iPad e Mac, inclusi Apple Account, iCloud e gestione dei dispositivi." },
+        { q: "Com'è fatto l'esame ufficiale?", a: "Apple indica circa 80 domande valutate, 120 minuti e una soglia minima del 75%. Apple non pubblica i pesi per area." },
+        { q: "Sono domande reali dell'esame?", a: "No. Sono domande originali basate sugli obiettivi pubblici del corso Apple. CertifyQuiz non è affiliato né approvato da Apple Inc." },
+      ],
+      en: [
+        { q: "Who is Apple Device Support for?", a: "Help desk and support technicians who assist iPhone, iPad and Mac users, including Apple Accounts, iCloud and device management." },
+        { q: "What does the official exam look like?", a: "Apple states about 80 scored questions, 120 minutes and a minimum passing score of 75 percent. Apple does not publish weights by area." },
+        { q: "Are these real exam questions?", a: "No. They are original questions based on the public objectives of Apple's course. CertifyQuiz is not affiliated with or endorsed by Apple Inc." },
+      ],
+      fr: [
+        { q: "À qui s'adresse Apple Device Support ?", a: "Aux techniciens de support et d'assistance qui aident les utilisateurs d'iPhone, d'iPad et de Mac, y compris les comptes Apple, iCloud et la gestion des appareils." },
+        { q: "À quoi ressemble l'examen officiel ?", a: "Apple indique environ 80 questions notées, 120 minutes et un seuil minimal de 75 %. Apple ne publie pas de pondération par domaine." },
+        { q: "S'agit-il de vraies questions d'examen ?", a: "Non. Ce sont des questions originales fondées sur les objectifs publics du cours Apple. CertifyQuiz n'est ni affilié à Apple Inc. ni approuvé par elle." },
+      ],
+      es: [
+        { q: "¿A quién va dirigido Apple Device Support?", a: "A técnicos de soporte y help desk que asisten a usuarios de iPhone, iPad y Mac, incluidas las cuentas de Apple, iCloud y la gestión de dispositivos." },
+        { q: "¿Cómo es el examen oficial?", a: "Apple indica unas 80 preguntas puntuadas, 120 minutos y una puntuación mínima del 75 %. Apple no publica pesos por área." },
+        { q: "¿Son preguntas reales del examen?", a: "No. Son preguntas originales basadas en los objetivos públicos del curso de Apple. CertifyQuiz no está afiliado a Apple Inc. ni cuenta con su aprobación." },
       ],
     },
     examReference: Object.fromEntries(["en", "it", "fr", "es"].map(lang => [lang, [

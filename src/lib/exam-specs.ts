@@ -117,6 +117,9 @@ export const EXAM_SPECS_BY_CERT_ID: Record<number, ExamSpec> = {
 
   // 29 — F5 Certified Professional
   29: { questions: 80, durationSec: 120 * 60 },
+
+  // 74 — Apple Device Support: circa 80 domande in 120 minuti (Apple, sup030, verificato il 2026-12-23)
+  74: { questions: 80, durationSec: 120 * 60 },
 };
 
 /* ---------------------------------------------------------------------------
