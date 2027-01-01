@@ -12,6 +12,7 @@
 //   richieste successive;
 // - qualunque errore => `null`.
 
+import { withAi103Copy } from "@/lib/server/ai103-copy";
 import "server-only";
 
 import { CERTS_BY_SLUG } from "@/certifications/registry";
@@ -70,7 +71,8 @@ function toFinderCerts(data: RawCert[], lang: Locale): FinderCert[] | null {
   const seen = new Set<string>();
   const items: FinderCert[] = [];
 
-  for (const raw of data) {
+  for (const row of data) {
+    const raw = row && withAi103Copy(row);
     const slug = normalizeSlug(raw?.slug);
     // Stesse regole di /certifications: niente slug vuoti, duplicati o certificazioni "planned".
     if (!slug || seen.has(slug) || !isPubliclyListed(slug, CERTS_BY_SLUG)) continue;

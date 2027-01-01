@@ -273,6 +273,7 @@ const CATEGORY_META: Record<
 
 const CARD_TITLE_OVERRIDES: Record<string, string> = {
   "plc-fundamentals": "PLC Fundamentals",
+  "azure-ai-102-ai-engineer-associate": "Azure AI-103",
 };
 
 const ROADMAP_BY_CATEGORY: Partial<Record<CategoryKey, string>> = {

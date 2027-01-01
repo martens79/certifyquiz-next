@@ -82,6 +82,10 @@ export const EXAM_SPECS_BY_CERT_ID: Record<number, ExamSpec> = {
   // DP-900: 60 questions is a CertifyQuiz choice; Microsoft assessment duration is 45 minutes.
   52: { questions: 60, durationSec: 45 * 60 },
 
+  // 55 — AI-103: 60 domande e' una scelta CertifyQuiz (come la selezione mock del backend);
+  // Microsoft dichiara 100 minuti e non pubblica il numero di domande.
+  55: { questions: 60, durationSec: 100 * 60 },
+
   /* ===================== DATABASE ===================== */
 
   // 26 — MongoDB

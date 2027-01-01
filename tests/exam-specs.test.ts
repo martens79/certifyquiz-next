@@ -17,6 +17,10 @@ test("DP-900 keeps the internal 60-question policy and the verified 45-minute du
   assert.deepEqual(getExamSpecForCert(52, 300), { questions: 60, durationSec: 2700 });
 });
 
+test("AI-103 keeps the internal 60-question policy and the official 100-minute duration", () => {
+  assert.deepEqual(getExamSpecForCert(55, 300), { questions: 60, durationSec: 6000 });
+});
+
 test("the spec is no longer registered under the non-existent id 12", () => {
   assert.equal(EXAM_SPECS_BY_CERT_ID[12], undefined);
 });

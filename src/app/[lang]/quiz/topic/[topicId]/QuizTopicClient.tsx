@@ -1,6 +1,7 @@
 // src/app/[lang]/quiz/topic/[topicId]/QuizTopicClient.tsx
 "use client";
 
+import { ai103ShortName } from "@/lib/ai103-release";
 import { getEipassUserModule } from "@/lib/eipass-user-release";
 
 import { useCallback, useEffect, useMemo, useState,useRef } from "react";
@@ -373,7 +374,7 @@ const isAssessmentMode = searchParams.get("mode") === "assessment";
       blockSize={10}
       context={{
         kind: "topic",
-        certificationName: certSlug === "eipass" ? "EIPASS 7 Moduli User" : certSlug ? certSlug.toUpperCase() : "CertifyQuiz",
+        certificationName: certSlug === "eipass" ? "EIPASS 7 Moduli User" : certSlug ? ai103ShortName(certSlug) ?? certSlug.toUpperCase() : "CertifyQuiz",
         certificationSlug: certSlug ?? undefined,
         certificationId,
         topicId: numericId,

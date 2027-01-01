@@ -23,7 +23,7 @@ published), source URL and verification date are stored in the registry.
 | Microsoft Power BI Data Analyst | PL-300 | Official Microsoft Learn study guide (percentage ranges) |
 | Microsoft Azure Data Fundamentals | DP-900 | Official Microsoft Learn study guide (percentage ranges) |
 | Microsoft Azure AI Fundamentals | AI-901 (was AI-900, retired 2026-06-30) | Official Microsoft Learn study guide; page copy (title/meta/FAQ) rewritten to AI-901, retirement noted in FAQ |
-| Microsoft Azure AI Apps and Agents Developer Associate | AI-103 (was AI-102 "Azure AI Engineer Associate", retired 2026-06-30) | Official Microsoft Learn study guide; page copy rewritten to the renamed certification, slug/quizRoute kept unchanged for SEO stability |
+| Microsoft Azure AI Apps and Agents Developer Associate | AI-103 (was AI-102 "Azure AI Engineer Associate", retired 2026-06-30) | Official Microsoft Learn study guide; page copy rewritten to the renamed certification, slug/quizRoute kept unchanged for SEO stability; 2026-12-17: DB still stores the AI-102 name, overridden in frontend (`src/lib/ai103-release.ts`); release together with the Production AI-103 import |
 | Cisco CCST Networking | 100-150 | Official Cisco Objective Domains PDF (learningcontent.cisco.com); no official percentage weights published |
 | Cisco CCST Cybersecurity | 100-160 | Official Cisco Objective Domains PDF (learningcontent.cisco.com); no official percentage weights published |
 | Cisco CCNP Enterprise | Core 350-401 ENCOR v1.2 | Official Cisco Exam Topics PDF; Core exam only (documents the shared requirement), `note` field explains the required concentration exam (candidate's choice of 8) is not fixed |

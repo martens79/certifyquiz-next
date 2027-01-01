@@ -7,7 +7,7 @@ const AZURE_AI_102 = {
   officialUrl:
     "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-apps-and-agents-developer-associate/",
 
-  // Verificato il 2026-08-04. Microsoft ha ritirato AI-102 (Azure AI Engineer
+  // Verificato il 2026-12-15 (ritiro AI-102, pesi, punteggio 700, durata 100 minuti). Microsoft ha ritirato AI-102 (Azure AI Engineer
   // Associate) il 2026-06-30 e lo ha sostituito con AI-103, sotto la
   // certificazione RINOMINATA "Azure AI Apps and Agents Developer Associate"
   // (più enfasi su agenti AI e Microsoft Foundry). Slug e quizRoute restano
@@ -21,7 +21,7 @@ const AZURE_AI_102 = {
       "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-103",
     officialExamPageUrl:
       "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-apps-and-agents-developer-associate/",
-    lastVerifiedAt: "2026-08-04",
+    lastVerifiedAt: "2026-12-15",
     domains: [
       { name: "Plan and manage an Azure AI solution", percentageMin: 25, percentageMax: 30 },
       { name: "Implement generative AI and agentic solutions", percentageMin: 30, percentageMax: 35 },
@@ -37,6 +37,8 @@ const AZURE_AI_102 = {
     fr: "Azure AI-103 – Questions d'entraînement AI Apps and Agents Developer",
     es: "Azure AI-103 – Preguntas de práctica AI Apps and Agents Developer",
   },
+
+  practiceName: { it: "AI-103", en: "AI-103", fr: "AI-103", es: "AI-103" },
 
   level: {
     it: "Intermedio",
@@ -156,32 +158,32 @@ const AZURE_AI_102 = {
   extraContent: {
     learn: {
       it: [
-        "Pianificare e proteggere soluzioni Azure AI: risorse, chiavi, identità gestite, container e monitoraggio.",
-        "Usare Azure AI Vision e Custom Vision: analisi immagini, OCR, classificazione e object detection.",
-        "Padroneggiare Azure AI Language: sentiment, NER, CLU, question answering e traduzione.",
-        "Costruire soluzioni vocali con speech-to-text, text-to-speech, SSML e traduzione vocale.",
-        "Implementare RAG con Azure AI Search, Document Intelligence e Azure OpenAI.",
+        "Pianificare e gestire soluzioni Azure AI: scelta di modelli e servizi Foundry, distribuzione, monitoraggio, sicurezza e AI responsabile.",
+        "Implementare soluzioni generative e agentiche: RAG, strumenti, memoria, orchestrazione multi-agente, valutazione e osservabilità.",
+        "Lavorare con la visione artificiale: generazione di immagini e video, comprensione multimodale e Azure Content Understanding.",
+        "Analizzare testo e voce: estrazione di entità e riepiloghi, traduzione, speech-to-text e text-to-speech per agenti.",
+        "Estrarre informazioni: indicizzazione, ricerca semantica, ibrida e vettoriale, OCR e analisi dei documenti.",
       ],
       en: [
-        "Plan and secure Azure AI solutions: resources, keys, managed identities, containers, and monitoring.",
-        "Use Azure AI Vision and Custom Vision: image analysis, OCR, classification, and object detection.",
-        "Master Azure AI Language: sentiment, NER, CLU, question answering, and translation.",
-        "Build speech solutions with speech-to-text, text-to-speech, SSML, and speech translation.",
-        "Implement RAG with Azure AI Search, Document Intelligence, and Azure OpenAI.",
+        "Plan and manage Azure AI solutions: choosing Foundry models and services, deployment, monitoring, security, and responsible AI.",
+        "Implement generative and agentic solutions: RAG, tools, memory, multi-agent orchestration, evaluation, and observability.",
+        "Work with computer vision: image and video generation, multimodal understanding, and Azure Content Understanding.",
+        "Analyze text and speech: entity extraction and summaries, translation, speech-to-text and text-to-speech for agents.",
+        "Extract information: indexing, semantic, hybrid and vector search, OCR, and document analysis.",
       ],
       fr: [
-        "Planifier et sécuriser des solutions Azure AI : ressources, clés, identités managées, conteneurs et supervision.",
-        "Utiliser Azure AI Vision et Custom Vision : analyse d'images, OCR, classification et détection d'objets.",
-        "Maîtriser Azure AI Language : sentiment, NER, CLU, question answering et traduction.",
-        "Créer des solutions vocales avec speech-to-text, text-to-speech, SSML et traduction vocale.",
-        "Implémenter la RAG avec Azure AI Search, Document Intelligence et Azure OpenAI.",
+        "Planifier et gérer des solutions Azure AI : choix des modèles et services Foundry, déploiement, supervision, sécurité et IA responsable.",
+        "Implémenter des solutions génératives et agentiques : RAG, outils, mémoire, orchestration multi-agent, évaluation et observabilité.",
+        "Travailler avec la vision par ordinateur : génération d’images et de vidéos, compréhension multimodale et Azure Content Understanding.",
+        "Analyser le texte et la voix : extraction d’entités et résumés, traduction, speech-to-text et text-to-speech pour les agents.",
+        "Extraire l’information : indexation, recherche sémantique, hybride et vectorielle, OCR et analyse de documents.",
       ],
       es: [
-        "Planificar y proteger soluciones de Azure AI: recursos, claves, identidades administradas, contenedores y monitorización.",
-        "Usar Azure AI Vision y Custom Vision: análisis de imágenes, OCR, clasificación y detección de objetos.",
-        "Dominar Azure AI Language: sentiment, NER, CLU, question answering y traducción.",
-        "Crear soluciones de voz con speech-to-text, text-to-speech, SSML y traducción de voz.",
-        "Implementar RAG con Azure AI Search, Document Intelligence y Azure OpenAI.",
+        "Planificar y gestionar soluciones de Azure AI: elección de modelos y servicios de Foundry, implementación, supervisión, seguridad e IA responsable.",
+        "Implementar soluciones generativas y con agentes: RAG, herramientas, memoria, orquestación multiagente, evaluación y observabilidad.",
+        "Trabajar con visión artificial: generación de imágenes y vídeo, comprensión multimodal y Azure Content Understanding.",
+        "Analizar texto y voz: extracción de entidades y resúmenes, traducción, speech-to-text y text-to-speech para agentes.",
+        "Extraer información: indexación, búsqueda semántica, híbrida y vectorial, OCR y análisis de documentos.",
       ],
     },
 
@@ -247,7 +249,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "AI-103 è la stessa cosa di AI-102?",
-          a: "È il suo successore diretto: Microsoft ha ritirato AI-102 (Azure AI Engineer Associate) il 30/06/2026 e lo ha sostituito con AI-103, sotto la certificazione rinominata \"Azure AI Apps and Agents Developer Associate\", con più enfasi su agenti AI e Microsoft Foundry. Il banco di domande di CertifyQuiz segue in parte gli obiettivi di AI-102: per AI-103 fai riferimento alla guida di studio ufficiale Microsoft.",
+          a: "È il suo successore diretto: Microsoft ha ritirato AI-102 (Azure AI Engineer Associate) il 30/06/2026 e lo ha sostituito con AI-103, sotto la certificazione rinominata \"Azure AI Apps and Agents Developer Associate\", con più enfasi su agenti AI e Microsoft Foundry. Il banco di domande AI-103 di CertifyQuiz è organizzato sulle competenze misurate dal 16 aprile 2026: è materiale di pratica indipendente, non contiene domande d'esame ufficiali.",
         },
         {
           q: "Serve prima AI-901?",
@@ -255,7 +257,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "Quali argomenti copre AI-103?",
-          a: "Copre pianificazione e gestione di soluzioni Azure AI, generative AI e soluzioni agentic, computer vision, analisi testo e knowledge mining/information extraction.",
+          a: "Copre pianificazione e gestione di soluzioni Azure AI, generative AI e soluzioni agentic, computer vision, analisi testo e knowledge mining/information extraction. Secondo Microsoft Learn hai 100 minuti e serve un punteggio di almeno 700.",
         },
       ],
       en: [
@@ -265,7 +267,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "Is AI-103 the same as AI-102?",
-          a: "It is its direct successor: Microsoft retired AI-102 (Azure AI Engineer Associate) on 2026-06-30 and replaced it with AI-103, under the renamed \"Azure AI Apps and Agents Developer Associate\" certification, with more emphasis on AI agents and Microsoft Foundry. The CertifyQuiz question bank partly follows the AI-102 objectives: for AI-103, rely on the official Microsoft study guide.",
+          a: "It is its direct successor: Microsoft retired AI-102 (Azure AI Engineer Associate) on 2026-06-30 and replaced it with AI-103, under the renamed \"Azure AI Apps and Agents Developer Associate\" certification, with more emphasis on AI agents and Microsoft Foundry. The CertifyQuiz AI-103 question bank is organised around the skills measured as of April 16, 2026: it is independent practice material, not official exam questions.",
         },
         {
           q: "Do I need AI-901 first?",
@@ -273,7 +275,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "What topics does AI-103 cover?",
-          a: "It covers planning and managing Azure AI solutions, generative AI and agentic solutions, computer vision, text analysis, and information extraction/knowledge mining.",
+          a: "It covers planning and managing Azure AI solutions, generative AI and agentic solutions, computer vision, text analysis, and information extraction/knowledge mining. According to Microsoft Learn you have 100 minutes and need a score of 700 or greater.",
         },
       ],
       fr: [
@@ -283,7 +285,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "L'AI-103 est-elle la même chose que l'AI-102 ?",
-          a: "C'est son successeur direct : Microsoft a retiré l'AI-102 (Azure AI Engineer Associate) le 30/06/2026 et l'a remplacée par l'AI-103, sous la certification renommée \"Azure AI Apps and Agents Developer Associate\", avec plus d'accent sur les agents IA et Microsoft Foundry. La banque de questions CertifyQuiz suit en partie les objectifs d'AI-102 : pour AI-103, fiez-vous au guide d'étude officiel de Microsoft.",
+          a: "C'est son successeur direct : Microsoft a retiré l'AI-102 (Azure AI Engineer Associate) le 30/06/2026 et l'a remplacée par l'AI-103, sous la certification renommée \"Azure AI Apps and Agents Developer Associate\", avec plus d'accent sur les agents IA et Microsoft Foundry. La banque de questions AI-103 de CertifyQuiz est organisée selon les compétences mesurées au 16 avril 2026 : il s'agit d'un entraînement indépendant, sans questions officielles de l'examen.",
         },
         {
           q: "Faut-il passer AI-901 d'abord ?",
@@ -291,7 +293,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "Quels sujets couvre AI-103 ?",
-          a: "Elle couvre la planification et la gestion de solutions Azure AI, les solutions generative AI et agentic, la vision par ordinateur, l'analyse de texte et le knowledge mining/information extraction.",
+          a: "Elle couvre la planification et la gestion de solutions Azure AI, les solutions generative AI et agentic, la vision par ordinateur, l'analyse de texte et le knowledge mining/information extraction. Selon Microsoft Learn, l'épreuve dure 100 minutes et il faut obtenir au moins 700.",
         },
       ],
       es: [
@@ -301,7 +303,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "¿AI-103 es lo mismo que AI-102?",
-          a: "Es su sucesor directo: Microsoft retiró AI-102 (Azure AI Engineer Associate) el 30/06/2026 y lo reemplazó por AI-103, bajo la certificación renombrada \"Azure AI Apps and Agents Developer Associate\", con más énfasis en agentes de IA y Microsoft Foundry. El banco de preguntas de CertifyQuiz sigue en parte los objetivos de AI-102: para AI-103, guíate por la guía de estudio oficial de Microsoft.",
+          a: "Es su sucesor directo: Microsoft retiró AI-102 (Azure AI Engineer Associate) el 30/06/2026 y lo reemplazó por AI-103, bajo la certificación renombrada \"Azure AI Apps and Agents Developer Associate\", con más énfasis en agentes de IA y Microsoft Foundry. El banco de preguntas AI-103 de CertifyQuiz está organizado según las aptitudes medidas a 16 de abril de 2026: es material de práctica independiente, no preguntas oficiales del examen.",
         },
         {
           q: "¿Necesito AI-901 primero?",
@@ -309,7 +311,7 @@ const AZURE_AI_102 = {
         },
         {
           q: "¿Qué temas cubre AI-103?",
-          a: "Cubre planificación y gestión de soluciones Azure AI, soluciones generative AI y agentic, visión artificial, análisis de texto y knowledge mining/information extraction.",
+          a: "Cubre planificación y gestión de soluciones Azure AI, soluciones generative AI y agentic, visión artificial, análisis de texto y knowledge mining/information extraction. Según Microsoft Learn, dispones de 100 minutos y necesitas al menos 700 puntos.",
         },
       ],
     },

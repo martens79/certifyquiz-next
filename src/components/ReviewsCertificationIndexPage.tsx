@@ -1,3 +1,4 @@
+import { ai103CertName } from "@/lib/ai103-release";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -103,7 +104,8 @@ export async function generateReviewsCertificationMetadata({
   const t = labels[lang];
   // EIPASS Standard is coming soon: no reviews index (404 in every language).
   if (isEipassStandardSlug(certSlug)) return { robots: { index: false, follow: false } };
-  const { certification } = await getCertTopicReviews(certSlug, lang);
+  const { certification: backendCertification } = await getCertTopicReviews(certSlug, lang);
+  const certification = backendCertification && { ...backendCertification, name: ai103CertName(certSlug, backendCertification.name) };
 
   if (!certification) {
     return { title: t.notFoundTitle, robots: { index: false, follow: true } };

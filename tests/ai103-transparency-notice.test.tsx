@@ -269,3 +269,25 @@ test("MockCompleteLink is unchanged and only renders for slugs with a real Compl
   assert.match(src, /packageKind\(o\.productCode\) === "complete" && o\.checkoutAvailable/);
   assert.match(src, /if \(!offerCode \|\| twa\) return null;/);
 });
+
+/* ---------- Rilascio AI-103: nome pubblico e pacchetto ---------- */
+
+test("AI-103 release helpers replace the AI-102 backend name only for the historical slug", async () => {
+  const { AI103_CERT_NAME, AI103_PACKAGE_NOTE, ai103ShortName, ai103PackageNote } = await import("../src/lib/ai103-release.ts");
+  const { withAi103Copy } = await import("../src/lib/server/ai103-copy.ts");
+  const { packageCertificationName } = await import("../src/lib/icdl-package.ts");
+  const row = { slug: AI103_SLUG, name: "Microsoft Azure AI-102 AI Engineer Associate", name_en: "AI-102", id: 55 };
+  const out = withAi103Copy(row);
+  assert.equal(out.name, AI103_CERT_NAME);
+  assert.equal(out.name_en, AI103_CERT_NAME);
+  assert.equal(out.slug, AI103_SLUG);
+  const other = { slug: "ccna", name: "CCNA" };
+  assert.equal(withAi103Copy(other), other);
+  assert.equal(ai103ShortName("ccna"), undefined);
+  assert.equal(ai103PackageNote("ccna", "it"), undefined);
+  for (const lang of LANGS) {
+    assert.equal(packageCertificationName(AI103_SLUG, row.name, lang), "AI-103");
+    assert.match(AI103_PACKAGE_NOTE[lang], /AI-103/);
+    assert.doesNotMatch(AI103_PACKAGE_NOTE[lang], /AI-102|simula|mock/i);
+  }
+});

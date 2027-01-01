@@ -1,5 +1,6 @@
 // src/app/[lang]/quiz/[slug]/mixed/page.tsx
 'use client';
+import { ai103ShortName } from "@/lib/ai103-release";
 import { EIPASS_USER_COPY } from '@/lib/eipass-user-release';
 
 import { useEffect, useMemo, useState, useCallback } from 'react';
@@ -190,7 +191,7 @@ const isAssessmentMode = searchParams.get("mode") === "assessment";
   // rifarebbe il fetch del pool (un nuovo set casuale) a sessione gia' avviata.
   const [poolTotalSettled, setPoolTotalSettled] = useState(false);
 
-  const certName = useMemo(() => currentSlug === "eipass" ? EIPASS_USER_COPY.name[currentLang] : currentSlug.replace(/-/g, " "), [currentSlug, currentLang]);
+  const certName = useMemo(() => currentSlug === "eipass" ? EIPASS_USER_COPY.name[currentLang] : ai103ShortName(currentSlug) ?? currentSlug.replace(/-/g, " "), [currentSlug, currentLang]);
   const copy = COPY[currentLang] ?? COPY.it;
   const isEipassUser = currentSlug === "eipass";
 const { isPremiumUser, premiumLocked, isAdmin, user } = useAuth();
@@ -416,7 +417,7 @@ const isAuthenticated = !!getAccessToken(); // ✅ utente loggato (guest check)
 
   context={{
   kind: 'mixed',
-  certificationName: currentSlug === "eipass" ? EIPASS_USER_COPY.name[currentLang] : currentSlug.toUpperCase(),
+  certificationName: currentSlug === "eipass" ? EIPASS_USER_COPY.name[currentLang] : ai103ShortName(currentSlug) ?? currentSlug.toUpperCase(),
   certificationSlug: resolvedSlug,
   certificationId: certId,
   backHref: withLang(currentLang, `/quiz/${currentSlug}`),
