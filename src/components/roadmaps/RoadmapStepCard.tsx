@@ -32,7 +32,8 @@ type Props = {
 };
 
 function cleanTitle(title: string) {
-  return title.replace(/^[🟢🟡🟠🔴⚫]\s*/, "");
+  // The `u` flag is required: most of these emoji are two UTF-16 code units.
+  return title.replace(/^[🟢🟡🟠🔴🔵🟣⚫⚪]\s*/u, "");
 }
 
 function stepColor(index: number) {
