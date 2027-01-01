@@ -177,6 +177,7 @@ function shortCertName(slug: string) {
     "eipass": "EIPASS 7 Moduli User",
     "ecdl": "ECDL",
     "icdl": "ICDL",
+    "azure-ai-102-ai-engineer-associate": "AI-103",
   };
 
   return map[slug] ?? titleCase(slug.replace(/-/g, " "));

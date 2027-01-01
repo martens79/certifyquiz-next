@@ -1,6 +1,7 @@
 import { resolveQuizInventory, unavailableQuizLabels } from "@/lib/quiz-availability";
 // src/components/CertificationPage.tsx
 import { isAi103Slug } from "@/lib/ai103-public-copy";
+import { ai103CertName, ai103PackageNote } from "@/lib/ai103-release";
 import Image from "next/image";
 import Link from "next/link";
 import type {
@@ -483,7 +484,7 @@ const pageTopics =
           className="mb-8"
         />)}
 
-        <ChristmasCertCard lang={lang} slug={data.slug} name={resources?.certificationName || pageTitle} />
+        <ChristmasCertCard lang={lang} slug={data.slug} name={ai103CertName(data.slug, resources?.certificationName || pageTitle)} />
 
         {/* EIPASS Standard: only the Dolphin Study card (shown only when the backend has an active offer), with an
             explicit Italian-only scope note. No Premium CTA: its client-rendered copy promises "complete preparation". */}
@@ -504,8 +505,8 @@ const pageTopics =
               certificationSlug={data.slug}
               freeQuizHref={hasQuestions ? quizHref : undefined}
               resources={resources}
-              certificationName={data.slug === "eipass" ? EIPASS_USER_COPY.name[lang] : isIcdlSlug(data.slug) || isPl300Slug(data.slug) || isNetworkPlusSlug(data.slug) ? packageCertificationName(data.slug, null, lang) ?? undefined : undefined}
-              scopeNote={data.slug === "eipass" ? EIPASS_USER_COPY.packageNote[lang] : icdlPackageNote(data.slug, lang) ?? pl300PackageNote(data.slug, lang) ?? networkPlusPackageNote(data.slug, lang)}
+              certificationName={data.slug === "eipass" ? EIPASS_USER_COPY.name[lang] : isIcdlSlug(data.slug) || isPl300Slug(data.slug) || isNetworkPlusSlug(data.slug) || isAi103Slug(data.slug) ? packageCertificationName(data.slug, null, lang) ?? undefined : undefined}
+              scopeNote={data.slug === "eipass" ? EIPASS_USER_COPY.packageNote[lang] : icdlPackageNote(data.slug, lang) ?? pl300PackageNote(data.slug, lang) ?? networkPlusPackageNote(data.slug, lang) ?? ai103PackageNote(data.slug, lang)}
             />
 
             <PremiumResourcesCta

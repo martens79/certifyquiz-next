@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { resolveQuizCertSlug } from "@/lib/cert-ids";
+import { ai103ShortName } from "@/lib/ai103-release";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.certifyquiz.com").replace(/\/+$/, "");
 
@@ -10,6 +11,8 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.certifyquiz.com")
 function displayName(slug: string) {
   if (slug === "ccna" || slug === "cisco-ccna") return "CCNA 200-301";
   if (slug === "isc2-cc") return "ISC2 CC";
+  const ai103 = ai103ShortName(slug);
+  if (ai103) return ai103;
   return slug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }
 
