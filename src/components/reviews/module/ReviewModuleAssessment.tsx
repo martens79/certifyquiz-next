@@ -1,5 +1,6 @@
 "use client";
 
+import { ai103ShortName } from "@/lib/ai103-release";
 import { useCallback } from "react";
 
 import QuizEngine from "@/components/quiz/QuizEngine";
@@ -82,7 +83,7 @@ export default function ReviewModuleAssessment({
       durationsByMode={{ assessment: null }}
       context={{
         kind: "topic",
-        certificationName: certSlug.toUpperCase(),
+        certificationName: ai103ShortName(certSlug) ?? certSlug.toUpperCase(),
         certificationSlug: certSlug,
         certificationId,
         topicId,

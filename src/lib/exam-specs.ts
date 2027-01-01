@@ -86,6 +86,10 @@ export const EXAM_SPECS_BY_CERT_ID: Record<number, ExamSpec> = {
   // DP-900: 60 questions is a CertifyQuiz choice; Microsoft assessment duration is 45 minutes.
   52: { questions: 60, durationSec: 45 * 60 },
 
+  // 55 — AI-103: 60 domande e' una scelta CertifyQuiz (come la selezione mock del backend);
+  // Microsoft dichiara 100 minuti e non pubblica il numero di domande.
+  55: { questions: 60, durationSec: 100 * 60 },
+
   /* ===================== DATABASE ===================== */
 
   // 26 — MongoDB
@@ -121,6 +125,9 @@ export const EXAM_SPECS_BY_CERT_ID: Record<number, ExamSpec> = {
 
   // 29 — F5 Certified Professional
   29: { questions: 80, durationSec: 120 * 60 },
+
+  // 74 — Apple Device Support: circa 80 domande in 120 minuti (Apple, sup030, verificato il 2026-12-23)
+  74: { questions: 80, durationSec: 120 * 60 },
 };
 
 /* ---------------------------------------------------------------------------

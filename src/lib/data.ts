@@ -1,3 +1,4 @@
+import { ai103CertName } from "@/lib/ai103-release";
 import { EIPASS_USER_COPY, getEipassUserModule, orderEipassTopics } from "@/lib/eipass-user-release";
 // src/lib/data.ts
 import "server-only";
@@ -543,7 +544,7 @@ export async function getCertBySlug(slug: string, locale: Locale = "it"): Promis
   };
 
   const toCert = (obj: Record<string, unknown>): Cert => {
-    const title = canonSlug === "eipass" ? EIPASS_USER_COPY.name[locale] : pickNameByLocale(obj, locale) || canonSlug;
+    const title = canonSlug === "eipass" ? EIPASS_USER_COPY.name[locale] : ai103CertName(canonSlug, pickNameByLocale(obj, locale) || canonSlug);
 
     return {
   id: getNumber(obj, "id"),
@@ -638,7 +639,7 @@ export async function getCertList(locale: Locale = "it"): Promise<Cert[]> {
       const slug = normalizeSlug(rawSlug);
       if (!slug || !LIVE.has(slug)) continue; // 👈 gate su canonico
 
-      const title = slug === "eipass" ? EIPASS_USER_COPY.name[locale] : pickNameByLocale(raw, locale) || slug;
+      const title = slug === "eipass" ? EIPASS_USER_COPY.name[locale] : ai103CertName(slug, pickNameByLocale(raw, locale) || slug);
       const h1 = title;
       const intro = getString(raw, "intro") ?? getString(raw, "description") ?? "";
       const seoDescription =
@@ -1018,5 +1019,6 @@ export async function getTopicReviewPage(params: {
     return null;
   }
 
-  return res.json();
+  const page = (await res.json()) as TopicReviewPage;
+  return { ...page, certificationName: ai103CertName(certSlug, page.certificationName) };
 }

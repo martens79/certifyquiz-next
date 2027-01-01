@@ -17,6 +17,10 @@ test("DP-900 keeps the internal 60-question policy and the verified 45-minute du
   assert.deepEqual(getExamSpecForCert(52, 300), { questions: 60, durationSec: 2700 });
 });
 
+test("AI-103 keeps the internal 60-question policy and the official 100-minute duration", () => {
+  assert.deepEqual(getExamSpecForCert(55, 300), { questions: 60, durationSec: 6000 });
+});
+
 test("Google Cloud Digital Leader (id 35) uses 50 questions in 90 minutes", () => {
   assert.deepEqual(getExamSpecForCert(35, 300), { questions: 50, durationSec: 5400 });
 });

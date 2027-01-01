@@ -1,4 +1,5 @@
 // src/lib/server/certs.ts
+import { withAi103Copy } from "@/lib/server/ai103-copy";
 import "server-only";
 import { EIPASS_USER_COPY, EIPASS_USER_OFFICIAL_URL } from "@/lib/eipass-user-release";
 
@@ -86,7 +87,7 @@ export async function getCertificationsListRSC(revalidateSeconds = 300) {
     revalidate: revalidateSeconds,
     tags: [CERTS_LIST_TAG],
   });
-  return rows.map((row) => row.id === 3 && row.slug === "eipass" ? { ...row, name: EIPASS_USER_COPY.name.it, name_en: EIPASS_USER_COPY.name.en, name_fr: EIPASS_USER_COPY.name.fr, name_es: EIPASS_USER_COPY.name.es, description: EIPASS_USER_COPY.description.it, description_en: EIPASS_USER_COPY.description.en, description_fr: EIPASS_USER_COPY.description.fr, description_es: EIPASS_USER_COPY.description.es, official_url: EIPASS_USER_OFFICIAL_URL } : row);
+  return rows.map((row) => row.id === 3 && row.slug === "eipass" ? { ...row, name: EIPASS_USER_COPY.name.it, name_en: EIPASS_USER_COPY.name.en, name_fr: EIPASS_USER_COPY.name.fr, name_es: EIPASS_USER_COPY.name.es, description: EIPASS_USER_COPY.description.it, description_en: EIPASS_USER_COPY.description.en, description_fr: EIPASS_USER_COPY.description.fr, description_es: EIPASS_USER_COPY.description.es, official_url: EIPASS_USER_OFFICIAL_URL } : withAi103Copy(row));
 }
 
 /**
@@ -96,10 +97,10 @@ export async function getCertificationsListRSC(revalidateSeconds = 300) {
  */
 export async function getCertificationDetailRSC(slug: string, revalidateSeconds = 86400) {
   try {
-    return await serverJson<CertDetail>(`/certifications/by-slug/${encodeURIComponent(slug)}`, {
+    return withAi103Copy(await serverJson<CertDetail>(`/certifications/by-slug/${encodeURIComponent(slug)}`, {
       revalidate: revalidateSeconds,
       tags: [CERTS_LIST_TAG, certTag(slug)],
-    });
+    }));
   } catch (e: any) {
     if (e.message?.includes("404")) return null;
     throw e;
@@ -113,8 +114,9 @@ export async function getCertificationDetailRSC(slug: string, revalidateSeconds 
  * non deve mai diventare noindex.
  */
 export async function getCertificationDetailResult(slug: string, revalidateSeconds = 300) {
-  return backendGetJson<CertDetail>(`${BASE_URL}/certifications/by-slug/${encodeURIComponent(slug)}`, {
+  const result = await backendGetJson<CertDetail>(`${BASE_URL}/certifications/by-slug/${encodeURIComponent(slug)}`, {
     revalidate: revalidateSeconds,
     tags: [CERTS_LIST_TAG, certTag(slug)],
   });
+  return result.kind === "ok" ? { ...result, data: withAi103Copy(result.data) } : result;
 }

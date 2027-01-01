@@ -5,7 +5,7 @@ import { apiFetch, getToken } from "@/lib/auth";
 import { isCheckoutAllowedHost, CHECKOUT_BLOCKED_NOTICE } from "@/lib/checkout-intent";
 import PurchaseWithdrawalNotice from "@/components/legal/PurchaseWithdrawalNotice";
 import { trackEvent, trackEventOnce } from "@/lib/analytics";
-import { COPY, CHRISTMAS_CAMPAIGN, loginPath, formatMoney } from "@/lib/promo-christmas";
+import { COPY, CHRISTMAS_CAMPAIGN, loginPath, formatMoney, christmasSelection } from "@/lib/promo-christmas";
 import { certPath, pricingPath, type Locale } from "@/lib/paths";
 
 export type PromoOffer = { code: string; certificationSlug: string; certificationName: string; amountMinor: number; currency: string; durationDays: number };
@@ -18,6 +18,7 @@ export default function ChristmasCheckout({ lang, fixedSlug, source, preview = f
   // Acquisto possibile SOLO se il server dichiara "active" e la landing non e' in anteprima (upcoming).
   const canBuy = !preview && offersState === "active";
   const [slug, setSlug] = useState(fixedSlug || "");
+  const selectRef = useRef<HTMLSelectElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [blockedReason, setBlockedReason] = useState<string | null>(null);
@@ -51,6 +52,9 @@ export default function ChristmasCheckout({ lang, fixedSlug, source, preview = f
   }, [offer, canBuy]);
 
   useEffect(() => { if (fixedSlug) setSlug(fixedSlug); }, [fixedSlug]);
+  useEffect(() => {
+    if (!fixedSlug && offers?.length) setSlug((current) => current || christmasSelection(window.location.search, offers));
+  }, [fixedSlug, offers]);
   useEffect(() => { if (offer) trackEventOnce(`promo_offer_view:${offer.code}`, "promo_offer_view", { campaign: CHRISTMAS_CAMPAIGN, source, certification: offer.certificationSlug }); }, [offer, source]);
 
   if (offers === null) return <div className="h-24 animate-pulse rounded-xl bg-slate-200/60 dark:bg-slate-700/40" aria-hidden />;
@@ -60,6 +64,7 @@ export default function ChristmasCheckout({ lang, fixedSlug, source, preview = f
     if (!offer || !canBuy || pending.current) return;
     if (!isCheckoutAllowedHost(window.location.hostname)) { setError(CHECKOUT_BLOCKED_NOTICE); return; }
     if (!getToken()) {
+      trackEvent("promo_login_click", { campaign: CHRISTMAS_CAMPAIGN, source, certification: offer.certificationSlug });
       const back = window.location.pathname + `?cert=${encodeURIComponent(offer.certificationSlug)}`;
       window.location.assign(`${loginPath(lang)}?redirect=${encodeURIComponent(back)}`);
       return;
@@ -92,12 +97,19 @@ export default function ChristmasCheckout({ lang, fixedSlug, source, preview = f
         <div>
           <label htmlFor="xmas-cert" className="block text-sm font-semibold">{t.chooseCert}</label>
           <p className="text-xs opacity-70">{t.chooseHint}</p>
-          <select id="xmas-cert" value={slug} onChange={(e) => { setSlug(e.target.value); idem.current = ""; setError(null); }}
+          <select ref={selectRef} id="xmas-cert" value={slug} onChange={(e) => { setSlug(e.target.value); idem.current = ""; setError(null); }}
             className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
             <option value="">—</option>
             {offers.map((o) => <option key={o.code} value={o.certificationSlug}>{o.certificationName}</option>)}
           </select>
         </div>
+      )}
+      {!offer && !fixedSlug && (
+        <button type="button" disabled={!canBuy} data-testid="christmas-choose-continue"
+          onClick={() => selectRef.current?.focus()}
+          className="w-full rounded-xl bg-red-700 px-5 py-4 text-base font-bold text-white shadow hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+          {canBuy ? t.chooseContinue : t.notYet}
+        </button>
       )}
       {offer && (
         <>

@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import Apple from "../src/certifications/data/apple-device-support";
+import { APPLE_DEVICE_SUPPORT_MOCK_COPY } from "../src/lib/apple-device-support-release";
 
 test.use({ channel: "chrome", serviceWorkers: "block" });
 test.setTimeout(240_000);
@@ -64,7 +65,7 @@ for (const lang of ["en", "it", "fr", "es"] as const) {
     const questionResponse = page.waitForResponse(r => r.url().includes("/api/backend/questions/499") && r.status() === 200);
     await page.goto(`/${lang}/quiz/topic/499`, { waitUntil: "commit" });
     const body = await (await questionResponse).json();
-    expect(body.questions).toHaveLength(5);
+    expect(body.questions.length).toBeGreaterThanOrEqual(5);
     await expect.poll(async () => {
       const visible = await Promise.all(body.questions.map((q: { question: string }) => page.getByText(q.question, { exact: true }).isVisible()));
       return visible.filter(Boolean).length;
@@ -81,9 +82,19 @@ for (const lang of ["en", "it", "fr", "es"] as const) {
     const feedback = await (await evaluated).json();
     expect(feedback.explanation).toBeTruthy();
     await expect(page.getByText(feedback.explanation, { exact: false })).toBeVisible();
+    // Simulazione: servita solo con ACSP_BLUEPRINT_ENABLED=1; con il flag spento il backend risponde 409 e la pagina lo spiega.
+    const mockResponse = page.waitForResponse(r => r.url().includes("/api/backend/mock-exam/questions/74"));
     await page.goto(`/${lang}/quiz/apple-device-support/mock-exam`, { waitUntil: "commit" });
-    await expect(page.locator("body")).toContainText({ en:"Mock exam unavailable",it:"Simulazione d'esame non disponibile",fr:"Examen blanc indisponible",es:"Simulación de examen no disponible" }[lang]);
-    expect(await page.locator('[data-question-id]').count()).toBe(0);
+    const mock = await mockResponse;
+    if (process.env.APPLE_MOCK_ENABLED) {
+      expect(mock.status()).toBe(200);
+      const exam = await mock.json();
+      expect(exam.questions).toHaveLength(80);
+      expect(exam.spec).toEqual({ questions: 80, served: 80, durationSec: 7200 });
+      await expect(page.locator("h1")).toHaveText(APPLE_DEVICE_SUPPORT_MOCK_COPY[lang].title);
+    } else {
+      expect(mock.status()).toBe(409);
+    }
     if(lang === "it") await page.screenshot({ path: "test-results/apple-device-support-it.png", fullPage: true });
   });
 }

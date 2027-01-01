@@ -23,7 +23,7 @@ import SaveResultBanner from "@/components/quiz/SaveResultBanner";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getExamSpecForCert } from "@/lib/exam-specs";
 import { rethrowMockExamLoadError } from "@/lib/mock-exam-errors";
-import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_NOTICE } from "@/lib/apple-device-support-release";
+import { APPLE_DEVICE_SUPPORT_SLUG, APPLE_DEVICE_SUPPORT_MOCK_COPY } from "@/lib/apple-device-support-release";
 import { EIPASS_USER_COPY } from "@/lib/eipass-user-release";
 
 /* --------------------------- normalize API → UI -------------------------- */
@@ -152,6 +152,8 @@ export default function MockExamPage() {
     title: `${EIPASS_USER_COPY.practiceTitle[currentLang]} — ${certName}`,
     desc: EIPASS_USER_COPY.practiceNotice[currentLang],
     note: EIPASS_USER_COPY.practiceNotice[currentLang],
+  } : currentSlug === APPLE_DEVICE_SUPPORT_SLUG ? { ...baseCopy,
+    ...APPLE_DEVICE_SUPPORT_MOCK_COPY[currentLang],
   } : baseCopy;
 
   useEffect(() => {
@@ -215,10 +217,6 @@ export default function MockExamPage() {
 
   if (isResolvingCert) {
     return <div className="mx-auto max-w-3xl p-6 text-center text-sm text-slate-600">Caricamento quiz…</div>;
-  }
-
-  if (currentSlug === APPLE_DEVICE_SUPPORT_SLUG) {
-    return <div className="mx-auto max-w-3xl p-6"><h1 className="text-lg font-semibold">{t.unavailable}</h1><p className="mt-2">{APPLE_DEVICE_SUPPORT_MOCK_NOTICE[currentLang]}</p><a className="mt-4 inline-block underline" href={withLang(currentLang, `/quiz/${currentSlug}`)}>{t.backLabel}</a></div>;
   }
 
   if (!certId) {

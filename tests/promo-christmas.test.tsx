@@ -125,3 +125,46 @@ test("guardia checkout: nessun acquisto senza stato 'active' dal server, landing
   const hook = readFileSync("src/lib/promo-client.ts", "utf8");
   assert.match(hook, /state === "active" \? \(j\.campaign as PromoCampaign\)/); // usePromoCampaign invariato: solo active
 });
+
+import { christmasSelection, christmasOfferHref } from "../src/lib/promo-christmas";
+
+test("deep link e ritorno login: solo slug presenti nelle offerte, tutte le lingue", () => {
+  const offers = [{ certificationSlug: "ccna" }, { certificationSlug: "network-plus" }];
+  for (const lang of LANGS) {
+    const url = new URL(christmasOfferHref(lang, "network-plus"), "https://isolated.test");
+    assert.equal(url.pathname, CHRISTMAS_PATH[lang]);
+    assert.equal(christmasSelection(url.search, offers), "network-plus");
+    assert.equal(christmasSelection("?cert=inesistente", offers), "");
+    assert.equal(christmasSelection("?cert=%2F%2Fexample.test", offers), "");
+    assert.equal(christmasSelection("", offers), "");
+    assert.equal(christmasSelection("?cert=ccna", []), "");
+    assert.equal(christmasOfferHref(lang, null), CHRISTMAS_PATH[lang]);
+    assert.ok(COPY[lang].chooseContinue.length > 5);
+  }
+});
+
+test("checkout: scelta visibile prima dell'offerta e ripristino esplicito, niente checkout anonimo", () => {
+  const co = readFileSync("src/components/promo/ChristmasCheckout.tsx", "utf8");
+  assert.match(co, /christmasSelection\(window\.location\.search, offers\)/);
+  assert.match(co, /!offer && !fixedSlug[\s\S]*?data-testid="christmas-choose-continue"[\s\S]*?selectRef\.current\?\.focus\(\)/);
+  const guest = co.slice(co.indexOf("if (!getToken()) {"), co.indexOf("pending.current = true"));
+  assert.match(guest, /promo_login_click/);
+  assert.match(guest, /window\.location\.assign/);
+  assert.match(guest, /return;/);
+  assert.ok(!guest.includes('method: "POST"') && !guest.includes("promo_checkout_click"));
+  const land = readFileSync("src/components/promo/ChristmasLanding.tsx", "utf8");
+  assert.ok(land.indexOf("<ChristmasCheckout") < land.indexOf("t.includes.map"));
+  assert.match(land, /promo_landing_view/);
+  assert.match(land, /!upcoming && <a href="#christmas-checkout-section"/);
+});
+
+test("CTA quiz: soltanto nei gate Free, non in preview, e link alla promo non al checkout", () => {
+  const quiz = readFileSync("src/components/quiz/QuizEngine.tsx", "utf8");
+  const gate = readFileSync("src/components/promo/ChristmasGateOffer.tsx", "utf8");
+  assert.equal((quiz.match(/!previewCheckAnswer && !disableTelemetry && isLoggedIn && showPremiumUpsell && \(/g) || []).length, 2);
+  assert.match(quiz, /<ChristmasGateOffer .*source="post_gate_quiz_limit"/);
+  assert.match(quiz, /<ChristmasGateOffer .*source="locked_wrong_explanation"/);
+  assert.match(gate, /if \(!campaign \|\| campaign\.durationDays !== 30/);
+  assert.match(gate, /href=\{christmasOfferHref\(lang, slug\)\}/);
+  assert.ok(!gate.includes("POST") && !gate.includes("checkout.stripe"));
+});
