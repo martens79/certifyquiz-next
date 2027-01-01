@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "feat/gcdl-frontend-20261223": false,
+      "feat/gcdl-exam-specs-20261223": false,
       "feat/business-s1b5-admin-20261203": false,
       "fix/google-callback-session-20261130": false,
       "fix/reset-password-en-20261129": false,

@@ -21,6 +21,10 @@ test("AI-103 keeps the internal 60-question policy and the official 100-minute d
   assert.deepEqual(getExamSpecForCert(55, 300), { questions: 60, durationSec: 6000 });
 });
 
+test("Google Cloud Digital Leader (id 35) uses 50 questions in 90 minutes", () => {
+  assert.deepEqual(getExamSpecForCert(35, 300), { questions: 50, durationSec: 5400 });
+});
+
 test("the spec is no longer registered under the non-existent id 12", () => {
   assert.equal(EXAM_SPECS_BY_CERT_ID[12], undefined);
 });
