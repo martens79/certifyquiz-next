@@ -18,3 +18,13 @@ export async function endOfYearPageVisible(): Promise<boolean> {
     return j?.state === "active" || j?.state === "upcoming" || j?.state === "ended";
   } catch { return false; }
 }
+
+/** Happy New Year 2027: la pagina esiste solo se il kill switch del server e' acceso (stato diverso da "disabled"). */
+export async function newYearPageVisible(): Promise<boolean> {
+  try {
+    const r = await fetch(`${API_REMOTE}/billing/newyear/offer`, { cache: "no-store" });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return j?.enabled === true && (j?.state === "active" || j?.state === "upcoming" || j?.state === "ended");
+  } catch { return false; }
+}

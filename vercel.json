@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "feat/newyear-2027-v6-release": false,
       "feat/gcdl-frontend-20261223": false,
       "feat/gcdl-exam-specs-20261223": false,
       "feat/business-s1b5-admin-20261203": false,
